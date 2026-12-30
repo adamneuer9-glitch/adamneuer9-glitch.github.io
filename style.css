@@ -197,3 +197,71 @@ body:has(#sw:not([hidden])) #bact,body:has(#sw:not([hidden])) #bjob{visibility:h
 .mini .odp button:disabled{opacity:.85}
 #netst{margin:10px 0 0;font-size:14px;line-height:1.35;min-height:1.35em;max-width:44ch;opacity:.85}
 #inv{height:54px;padding:0 20px;border:0;border-radius:14px;background:#ffffff26;color:#fff;font:700 17px/1 Archivo,sans-serif}#tip{margin:6px 0 0;font-size:14px;line-height:1.35;max-width:46ch;opacity:.85}
+@media(orientation:landscape) and (pointer:coarse){body:not(.car) #bauto{left:auto;right:calc(96px + var(--r));transform:none}}
+
+/* telefon: bez rozmycia tła, bo Safari liczyłoby je od nowa w każdej klatce */
+@media(pointer:coarse){#hud *,#hud>*,#panel,#panel>div{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}:root{--glass:#0d1014c4}}
+
+/* czat i mikrofon, pięść, rozmowa, wybór startu, pełny ekran */
+#top2{display:flex;gap:8px;right:calc(118px + var(--r));top:calc(14px + var(--t))}#top2 button{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:13px;border:1px solid var(--line);background:var(--glass)}#top2 svg{width:22px;height:22px}#top2 .live{background:#c8322b;border-color:#fff8}.cine #top2,.chatting #top2 #bmic{opacity:.0}.cine #top2{pointer-events:none}
+@media(pointer:fine){#top2{right:auto;left:calc(128px + var(--m) + var(--l))}}
+@media(pointer:coarse){#bfire,.room #walk #bfire{display:grid!important}#bjump,.fight #bjump{right:96px}}
+.skad{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600}.skad span{opacity:.85}.skad button{height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:#0d101499;font-weight:600}.skad button[aria-pressed=true]{background:#fff;color:#111418}
+.gad>div{width:min(720px,100%)}.roz{padding:0 6px 8px}.rlog{display:flex;flex-direction:column;gap:6px;min-height:64px;max-height:30vh;overflow-y:auto;margin-bottom:10px}.rlog p{margin:0;align-self:flex-start;max-width:85%;padding:7px 13px;border-radius:14px;background:#ffffff1a}.rlog .me{align-self:flex-end;background:#2f6f94}
+.gad #pl{grid-template-columns:1fr 1fr;column-gap:10px}.gad .roz{grid-column:1/-1}
+#tip button{height:44px;padding:0 18px;border:0;border-radius:12px;background:#fff;color:#111418;font-weight:700}
+#pelny{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:12px calc(12px + var(--r)) calc(12px + var(--b)) calc(12px + var(--l));background:#07090ce0}#pelny>div{width:min(660px,100%);max-height:100%;overflow-y:auto;touch-action:pan-y;padding:18px 24px;border-radius:20px;background:#171b21;border:1px solid var(--line)}#pelny h2{margin:0 0 10px;font-weight:800;font-size:24px;line-height:1.15}#pelny ol{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:9px}#pelny li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;line-height:1.3}#pelny li svg{width:40px;height:40px;padding:8px;border-radius:11px;background:#2a6fdb}#pelny .note{margin:0 0 12px}#pelny button{height:48px;width:100%;border:0;border-radius:13px;background:var(--amb);color:#1a1203;font-weight:800}
+@media(orientation:landscape) and (pointer:coarse){body:not(.car) #bauto{right:calc(192px + var(--r))}}
+@media(orientation:portrait) and (pointer:coarse){#top2{right:calc(118px + var(--r))}}
+
+/* ---- iPhone: małe ekrany, cele dotyku min. 44 px, klawiatura ---- */
+#gwear,#inv{background:#0d1014a8;border:1px solid var(--line)}
+.skad{flex-wrap:wrap}.skad button{white-space:nowrap}
+#wtab button,.wo button,#wl .org{min-height:44px}.wo .sw{width:44px}#chips button{min-height:44px;border-radius:22px}#cx{height:44px}
+.chatting #top2 #bmic{opacity:1}.chatting #bauto{visibility:hidden}
+@media(pointer:coarse){
+#bact,.fight #bact,.room #bact{bottom:calc(112px + var(--b))}#bjob{bottom:calc(168px + var(--b))}
+#ster>button{width:44px;height:44px}#ster #kh{left:52px}.car #bact{min-height:44px}#bam::after{content:"";position:absolute;inset:-6px}
+body:has(#sw:not([hidden])) #spd{visibility:hidden}}
+@media(orientation:portrait){.skad span{flex-basis:100%}.skad button{padding:0 11px}#title #netst,#title #tip{margin:10px 0 0}}
+@media(orientation:portrait) and (pointer:coarse){#bam{top:-9px}body:not(.car) #bauto{bottom:calc(172px + var(--b))}.car #sw:not([hidden]){bottom:calc(326px + var(--b))}}
+@media(orientation:landscape) and (max-height:460px){
+#title{overflow-y:auto;touch-action:pan-y;justify-content:flex-start;padding:10px calc(20px + var(--r)) calc(10px + var(--b)) calc(20px + var(--l))}#title::after{content:"";margin-bottom:auto}
+#title h1{margin:auto 0 14px;font-size:clamp(44px,18vh,72px);line-height:1}#title p{margin:0 0 12px;font-size:15px;max-width:none}#title .row{flex-wrap:nowrap}#title #nick{width:150px;flex:0 1 190px}#title .row>*{height:50px}#go{padding:0 32px}#gwear,#inv{padding:0 16px;font-size:16px;white-space:nowrap}
+#title #netst{margin:8px 0 0;font-size:14px}#title #tip{margin:8px 0 0}.skad{margin-top:10px}
+#pelny>div{padding:12px 20px 14px}#pelny h2{font-size:21px;margin-bottom:8px}#pelny ol{gap:6px;margin-bottom:6px}#pelny li{font-size:15px}#pelny li svg{width:36px;height:36px}#pelny .note{margin-bottom:8px;font-size:14px}#pelny button{height:46px}
+#chat header{display:flex;position:absolute;right:2px;top:2px;padding:0;z-index:1}#chat header b{display:none}#clog{margin-right:38px}.chatting #walk{visibility:hidden}
+#big{padding-top:34vh}#big strong{font-size:clamp(28px,5.4vw,46px)}#big span{margin-top:8px;font-size:17px}
+.gad #pl{grid-template-columns:repeat(3,1fr)}.gad #pl>button{min-height:46px;padding:4px 8px}.rlog{min-height:40px;max-height:27vh;margin-bottom:8px}.gad .chat{margin-bottom:4px}}
+@media(orientation:landscape) and (pointer:coarse) and (max-height:460px){.car #sw:not([hidden]){grid-template-columns:repeat(6,86px);gap:4px;padding:6px}#sw button{padding:3px 5px}body:has(#sw:not([hidden])) :is(#top,#top2,#obj,#ster>button){visibility:hidden}}
+/* klawiatura ekranowa: okno czatu i rozmowy mieści się nad nią (--vh i --vt ustawia KLAW w nowe.js) */
+.klaw #chat{top:calc(var(--vt) + 4px);height:calc(var(--vh) - 8px);bottom:auto;max-height:none;width:auto;left:calc(12px + var(--l));right:calc(12px + var(--r))}.klaw #chips{display:none}
+.klaw #panel{top:var(--vt);height:var(--vh);bottom:auto;padding-top:4px;padding-bottom:4px}.klaw .gad #pl>button{display:none}@media(orientation:landscape){.klaw #panel.gad header{display:none}}.klaw .gad #pl{padding-top:8px;padding-bottom:6px}.klaw .rlog{min-height:0;max-height:calc(var(--vh) - 90px)}
+@media(pointer:coarse){#whl,#whl.dn{filter:none}#whl{box-shadow:0 6px 14px #0009}#whl.dn{box-shadow:0 0 14px #ffb62e88}} /* cień bez filtra: Safari liczyłoby go przy każdym ruchu kierownicy */
+@media(pointer:coarse){#timer,.talk #timer{top:calc(62px + var(--t));right:calc(118px + var(--r));line-height:30px}} /* zegar misji obok gotówki, nie na przyciskach czatu i mikrofonu */
+@media(orientation:portrait) and (pointer:coarse){#timer,.talk #timer{top:calc(164px + var(--t));right:calc(16px + var(--r))}}
+
+/* ---- mapa, znaczniki, misje, karty sklepów ---- */
+:root{--m:clamp(132px,24vw,186px)}
+#map{border-radius:16px;aspect-ratio:480/372;height:auto;box-shadow:0 0 0 2.5px #fff,0 6px 20px #0007;overflow:hidden}#mm{height:100%}
+#mapn{position:absolute;left:0;right:0;bottom:0;padding:3px 8px 4px;background:#0d1014d9;color:#fff;font-weight:700;font-size:12px;line-height:1.2;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#obj{color:inherit;font-family:inherit;text-align:left;pointer-events:auto;cursor:pointer}
+#gdz{position:absolute;inset:0;pointer-events:none}#gdz>div{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;padding:4px 9px 4px 6px;border-radius:99px;background:#0d1014d1;font-weight:700;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}#gdz i{width:0;height:0;border:6px solid transparent;border-top:0;border-bottom:10px solid currentColor;flex:none}#gdz .kol i{color:#2fe0a0}#gdz .cel{background:#ffb62e;color:#17120a}#gdz .kol span{color:#c3cad3}
+.mlist h3{margin:10px 4px 2px;font-size:14px;font-weight:700;color:var(--dim)}.mlist .note{margin:2px 4px 8px}.zn{display:grid;grid-template-columns:1fr auto;gap:6px;padding:10px;border-radius:14px;background:#6b3fd64d;margin-bottom:4px}.zn b{grid-column:1/-1;font-size:15px}.mlist .zn button{display:block;min-height:46px;padding:0 14px;text-align:center;font-weight:800}.mlist .zn .go{background:var(--amb);color:#17120a}
+.mispan>div{width:min(760px,100%)!important}.misl{display:grid;gap:10px;padding:0 4px 10px}.misl button{display:grid;grid-template-columns:108px minmax(0,1fr);gap:14px;padding:0;border:0;border-radius:16px;background:#ffffff12;text-align:left;overflow:hidden;align-items:center}.misl canvas{width:108px;height:100%;min-height:104px;object-fit:cover;display:block}.misl div{display:grid;gap:2px;padding:10px 12px 10px 0}.misl small,.mist small{font-size:13px;color:var(--dim)}.misl b{font-size:19px;font-weight:800;line-height:1.15}.misl span{font-size:14.5px;line-height:1.35}.misl i{font-style:normal;font-weight:700;color:var(--amb);font-size:14px;margin-top:3px}
+.mis{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;padding:0 6px 6px}.mis:not(:has(canvas)){grid-template-columns:1fr}.mis canvas{width:100%;height:100%;max-height:260px;object-fit:cover;border-radius:16px;display:block}.mist p{margin:4px 0 8px;font-size:16.5px;line-height:1.4;font-weight:600;text-wrap:pretty}.mist ol{margin:0 0 10px;padding-left:22px;font-size:15px;line-height:1.55}.misf{display:flex;flex-wrap:wrap;gap:4px 16px;font-weight:700;font-size:14.5px;margin-bottom:12px}.misf span:first-child{color:var(--amb)}.misb{display:flex;flex-wrap:wrap;gap:8px}.misb button{min-height:48px;padding:0 18px;border:0;border-radius:14px;background:#ffffff1f;font-weight:700}.misb .go{background:var(--amb);color:#17120a;font-weight:800}
+.sklep>div{width:min(780px,100%)!important}.sklep #pl{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:0 16px 18px}.sklep #pl>:not(button){grid-column:1/-1;margin-bottom:0}.sklep #pl>button{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:0 0 10px;border:0;border-radius:16px;background:#ffffff12;overflow:hidden;min-height:0}.sklep #pl>button>*{padding:0 12px}.sklep .ik{display:grid;place-items:center;height:84px;padding:0!important;margin-bottom:6px;font-size:46px;font-style:normal;line-height:1;background:linear-gradient(160deg,#3b4552,#222a33)}.sklep img.ik{width:100%;height:96px;object-fit:cover}.sklep #pl>button>span{font-size:15.5px;font-weight:700;line-height:1.2}.sklep #pl>button>small{font-size:13px;line-height:1.3;color:var(--dim)}.sklep #pl>button>b{align-self:flex-start;margin:auto 12px 0;padding:5px 12px;border-radius:99px;background:var(--amb);color:#17120a;font-size:14.5px;font-weight:800}.sklep .brak{opacity:.55}.sklep #pl>.brak>b{background:#ffffff24;color:#fff}
+.zam{display:grid;justify-items:center;gap:10px;padding:0 6px}.zam output{font-size:34px;font-weight:800;letter-spacing:.12em;font-variant-numeric:tabular-nums}.zam .zle{color:var(--red)}.zamk{display:grid;grid-template-columns:repeat(6,56px);gap:8px}.zamk button{height:50px;border:0;border-radius:14px;background:#ffffff1c;font-size:21px;font-weight:700}
+@media(orientation:portrait){.mis{grid-template-columns:1fr}.mis canvas{height:130px}.zamk{grid-template-columns:repeat(3,64px)}:root{--m:148px}}
+@media(max-height:460px){.sklep .ik{height:64px;font-size:36px}.sklep img.ik{height:78px}.mis canvas{max-height:230px}.mist p{font-size:15.5px;margin-bottom:5px}.mist ol{line-height:1.4;margin-bottom:7px}.misl canvas{min-height:92px}}
+@media(orientation:landscape) and (pointer:coarse){#obj{max-width:min(380px,calc(100vw - var(--m) - var(--l) - var(--r) - 252px))}} /* cel kończy się przed czterema przyciskami */
+/* minimapa 480:372 na telefonie: pasek zdrowia i czat tuż pod nią */
+#objt{min-width:0}#dist{flex:none}
+@media(pointer:coarse){#vit{top:calc(22px + .775*var(--m) + var(--t))}#feed{top:calc(40px + .775*var(--m) + var(--t))}#ban{top:calc(64px + var(--t))}.cine #ban{top:calc(12px + var(--t))}body:has(#sw:not([hidden])) :is(#map,#obj){visibility:hidden}}
+@media(orientation:landscape) and (pointer:coarse) and (max-height:460px){:root{--m:176px}}
+@media(orientation:landscape) and (pointer:coarse) and (max-height:375px){.car{--m:140px}}
+@media(orientation:landscape) and (pointer:coarse) and (max-height:375px){.car #ster{bottom:calc(2px + var(--b));height:180px}#ster #whl{width:132px;height:132px;left:8px}} /* kierunkowskazy pod minimapą */
+@media(orientation:portrait) and (pointer:coarse){#obj{max-width:calc(100vw - var(--m) - 40px)}#ban{top:calc(144px + var(--t))}#stat{top:calc(144px + var(--t))}#timer,.talk #timer{top:calc(198px + var(--t))}}
+
+.sklep #pl{grid-auto-rows:max-content}.sklep #pl>button>b{white-space:nowrap}
+@media(orientation:landscape) and (pointer:coarse){body:not(.cine) #ban{left:calc(26px + var(--m) + var(--l));transform:none;width:min(340px,calc(100vw - var(--m) - var(--l) - var(--r) - 40px))}body:not(.cine) #ban.go{animation-name:ban2}@keyframes ban2{from{transform:translate(0,-120%)}}} /* SMS obok minimapy, nie na niej */

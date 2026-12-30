@@ -88,8 +88,8 @@ const SZK = {
         .replace('#include <color_fragment>', 'float sK=vColor.g>1.5?.18:1.;diffuseColor.rgb*=vColor.rgb*(vColor.g>1.5?.5:1.);')
         .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.08,gl);metalnessFactor=mix(metalnessFactor,.25,gl);')
         .replace('#include <emissivemap_fragment>', 'float sd2=fract(vColor.b*379.);totalEmissiveRadiance+=vec3(1.,.72,.40)*gl*max(step(.5,sd2)*uNight*(.5+sd2*.9),step(.93,sd2)*.12);');
-    }; m.customProgramCacheKey = () => 'szk'; snow(m, .96, '');
-    const o = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { o.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('*0.96', '*0.96*sK'); }; return m;
+    }; m.customProgramCacheKey = () => 'szk2'; snow(m, .96, '');
+    const o = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { o.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('*0.96', '*0.96*sK').replace('float slu=0.', `if(abs(vSnY)<.4&&gl<.5){float al=vSnP.x+vSnP.z,gy=vSnP.y;float st=vn(vec2(al*2.4,gy*.22))*.6+vn(vec2(al*7.,gy*.6))*.4,pl=vn(vec2(al,gy)*.5)*.5+vn(vec2(al,gy)*11.)*.3+vn(vec2(al,gy)*37.)*.2;diffuseColor.rgb*=.70+.24*st+.26*pl;diffuseColor.rgb*=mix(vec3(.56,.53,.50),vec3(1.),smoothstep(.0,1.1+st*.8,gy));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3333))),.18);}else if(gl>.5&&abs(vSnY)<.4){diffuseColor.rgb*=.55+.9*vn(vec2(vSnP.x+vSnP.z,vSnP.y)*.9);}float slu=0.`); }; return m;
   }
 
   /* ---- klocki w układzie planu ---- */

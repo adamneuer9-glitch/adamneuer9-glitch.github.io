@@ -21,7 +21,7 @@
 </main>
 
 <div id="hud">
-  <button id="map" aria-label="Otwórz mapę"><canvas id="mm" width="320" height="320"></canvas></button>
+  <button id="map" aria-label="Otwórz mapę"><canvas id="mm" width="480" height="372"></canvas><span id="mapn"></span></button>
   <div id="vit" role="img" aria-label="Zdrowie"><b id="hp"></b></div>
   <div id="stat">
     <div id="cash"><span id="money"></span><span id="delta"></span></div>
@@ -31,7 +31,8 @@
     <button id="bmenu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M5 8h14M5 16h14"/></svg></button>
     <button id="bchat" aria-label="Telefon"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M11 18h2"/></svg></button>
   </div>
-  <div id="obj" hidden><span id="objt"></span><b id="dist"></b></div>
+  <div id="top2"><button id="bmsg" aria-label="Czat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 9.500h8M8 12.500h5"/></svg></button><button id="bmic" aria-label="Mikrofon" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0013 0M12 18v3"/></svg></button></div>
+  <button id="obj" hidden aria-label="Pokaż misję"><span id="objt"></span><b id="dist"></b></button>
   <div id="timer" hidden></div>
   <div id="net"></div><div id="feed" aria-live="polite"></div><div id="toasts" aria-live="polite"></div>
   <div id="spd" hidden><strong id="kmh">0</strong><span>km/h</span><div class="bar"><b id="chp"></b></div></div>
@@ -48,7 +49,7 @@
   </div>
   <div id="sw" hidden aria-label="Przełączniki w aucie"></div>
   <div id="walk" class="pad">
-    <button id="bfire" aria-label="Cios"><svg viewBox="0 0 24 24"><path d="M6 11V8.500a1.700 1.700 0 013.400 0V7.200a1.700 1.700 0 013.400 0v1a1.700 1.700 0 013.400 0v1.300a1.600 1.600 0 013.200 0V14a6 6 0 01-6 6h-2a6 6 0 01-5-2.700L4 13.500c-.8-1.300.8-2.700 2-1.700l2.500 2.200"/></svg></button>
+    <button id="bfire" aria-label="Cios"><svg viewBox="0 0 24 24"><path d="M5 12V8.500a1.900 1.900 0 013.800 0V7.500a1.900 1.900 0 013.700 0v1a1.900 1.900 0 013.700 0v1a1.800 1.800 0 013.300 1V14c0 3.500-2.500 6-6 6H11c-3.500 0-6-2.500-6-6zM8.800 8.500V11M12.500 8.500V11M16.200 9.500V11M5 12.500c0 1.500 1 2.300 2.500 2.300H12a1.900 1.900 0 000-3.800H8"/></svg></button>
     <button id="bjump" aria-label="Skok"><svg viewBox="0 0 24 24"><path d="M6 11l6-6 6 6M12 5v14"/></svg></button>
   </div>
   <div id="ster">
@@ -74,5 +75,5 @@
 <section id="ward" hidden aria-label="Wygląd postaci"><div id="wspin"></div><div id="wbox"><header><input id="wnick" maxlength="14" autocomplete="off" aria-label="Twoja ksywka" placeholder="Twoja ksywka"><button id="wrnd">Losuj</button><button id="wok">Gotowe</button></header><div id="wl"></div></div></section>
 <section id="panel" hidden><div><header><h2 id="pt"></h2><span id="pcash"></span><button id="px" aria-label="Zamknij"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="pl"></div></div></section>
 <script src="js/three.min.js"></script>
-<script src="js/world.js"></script><script src="js/szkoly.js"></script><script src="js/okolice_dane.js"></script><script src="js/okolice.js"></script><script src="js/gfx.js"></script><script src="js/audio.js"></script><script src="js/actors.js"></script><script src="js/auta_dane.js"></script><script src="js/auta.js"></script><script src="js/ludzie_dane.js"></script><script src="js/ludzie.js"></script><script src="js/ai.js"></script><script src="js/peerjs.min.js"></script><script src="js/pokoj.js"></script><script src="js/net.js"></script><script src="js/missions.js"></script><script src="js/bots.js"></script><script src="js/game.js"></script><script src="js/cabin.js"></script><script src="js/szkola.js"></script><script src="js/places.js"></script><script src="js/latwe.js"></script><script src="js/twarz.js"></script><script src="js/jazda.js"></script>
+<script src="js/world.js"></script><script src="js/szkoly.js"></script><script src="js/okolice_dane.js"></script><script src="js/okolice.js"></script><script src="js/gfx.js"></script><script src="js/grafika.js"></script><script src="js/audio.js"></script><script src="js/actors.js"></script><script src="js/auta_dane.js"></script><script src="js/auta.js"></script><script src="js/ludzie_dane.js"></script><script src="js/ludzie.js"></script><script src="js/ai.js"></script><script src="js/peerjs.min.js"></script><script src="js/pokoj.js"></script><script src="js/net.js"></script><script src="js/missions.js"></script><script src="js/bots.js"></script><script src="js/game.js"></script><script src="js/cabin.js"></script><script src="js/szkola.js"></script><script src="js/places.js"></script><script src="js/latwe.js"></script><script src="js/twarz.js"></script><script src="js/jazda.js"></script><script src="js/nowe.js"></script><script src="js/fabula.js"></script>
 </body></html>

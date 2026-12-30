@@ -30,7 +30,7 @@ class Driver {
   step(dt) {
     const c = this.car, A = this.wp[this.k - 1], B = this.wp[this.k], lx = B.x - A.x, lz = B.z - A.z, L = Math.hypot(lx, lz), ux = lx / L, uz = lz / L, t = (c.x - A.x) * ux + (c.z - A.z) * uz; if (t > L - .6) return this.advance();
     const look = 4.5 + c.speed * .32, q = t + look; let tx, tz; if (q < L) { tx = A.x + ux * q; tz = A.z + uz * q; } else if (this.k === 1) { const D = this.wp[2], m = Math.hypot(D.x - B.x, D.z - B.z), e = Math.min(1, (q - L) / m); tx = lerp(B.x, D.x, e); tz = lerp(B.z, D.z, e); } else { const g = DIRS[this.nd]; tx = B.x + g[0] * (q - L); tz = B.z + g[1] * (q - L); }
-    let v = this.cruise, left = L - t; const turn = this.nd !== this.d;
+    if (this.lat) { tx -= uz * this.lat; tz += ux * this.lat; } let v = this.cruise, left = L - t; const turn = this.nd !== this.d;
     if (turn) v = Math.min(v, this.k === 2 ? (this.wild ? 9 : 5.5) : Math.sqrt((this.wild ? 80 : 32) + 2 * (this.wild ? 11 : 5) * Math.max(0, left)));
     if (!this.wild && this.k === 1 && left < 30 && nodeInner(this.a, this.b)) { const s = lightState(this.d % 2); if (s === 0 || s === 1 && left > 9) v = Math.min(v, Math.sqrt(Math.max(0, 2 * 5 * (left - 1.5)))); }
     if (!this.wild || this.brakeFor) { const f = this.ahead(); if (f < 1e3) { v = Math.min(v, Math.sqrt(Math.max(0, 9 * (f - 2.2)))); if (f < 6 && c.speed < 1) { this.block += dt; if (this.block > 5 && this.hornT !== 1) { this.hornT = 1; if (near(c, 40) && Math.random() < .4) SND.horn(); } if (this.block > 11) { this.ghost = 2.5; this.block = 0; this.hornT = 0; } } else this.block = Math.max(0, this.block - dt * 2); } }
@@ -38,10 +38,10 @@ class Driver {
     if (this.scare > 0) { this.scare -= dt; v = Math.max(v, this.cruise * 1.7); } this.steerTo(tx, tz, v, dt); if (v < 3) this.stuck = 0;
   }
   ahead() {
-    const c = this.car, s = Math.sin(c.h), k = Math.cos(c.h), R = 7 + c.speed * 1.25; let m = 1e4; if (this.ghost > 0) { this.ghost -= G.dt; return m; }
-    const t = (x, z, w, l) => { const dx = x - c.x, dz = z - c.z, f = dx * s + dz * k; if (f < 0 || f > R + l) return; if (Math.abs(dx * k - dz * s) < c.c.W / 2 + w) m = Math.min(m, f - c.c.L / 2 - l); };
-    for (const o of G.cars) if (o !== c && Math.abs(o.x - c.x) < 32 && Math.abs(o.z - c.z) < 32) { const al = Math.abs(Math.cos(o.h - c.h)); t(o.x, o.z, lerp(o.c.L / 2 * .8, o.c.W / 2, al) - .1, lerp(o.c.W / 2, o.c.L / 2, al)); }
-    for (const p of G.people) if (!p.hidden && !p.down && Math.abs(p.x - c.x) < 24 && Math.abs(p.z - c.z) < 24) t(p.x, p.z, .5, .3); return m;
+    const c = this.car, s = Math.sin(c.h), k = Math.cos(c.h), R = 7 + c.speed * 1.25; let m = 1e4; const gh = this.ghost > 0; if (gh) this.ghost -= G.dt;
+    let bo = null; const t = (x, z, w, l, o) => { const dx = x - c.x, dz = z - c.z, f = dx * s + dz * k; if (f < 0 || f > R + l) return; if (Math.abs(dx * k - dz * s) < c.c.W / 2 + w && f - c.c.L / 2 - l < m) { m = f - c.c.L / 2 - l; bo = o; } };
+    if (!gh) for (const o of G.cars) if (o !== c && o !== this.skip && Math.abs(o.x - c.x) < 32 && Math.abs(o.z - c.z) < 32) { const al = Math.abs(Math.cos(o.h - c.h)); t(o.x, o.z, lerp(o.c.L / 2 * .8, o.c.W / 2, al) - .1, lerp(o.c.W / 2, o.c.L / 2, al), o); }
+    for (const p of G.people) if (!p.hidden && !p.down && Math.abs(p.x - c.x) < 24 && Math.abs(p.z - c.z) < 24) t(p.x, p.z, .5, .3, p); this.bo = bo; return m;
   }
 }
 const nodeInner = (a, b) => a > 0 && b > 0 && a < NB && b < NB;
@@ -53,11 +53,13 @@ function randEdge(r0, r1) { // odcinek ulicy w pierścieniu wokół gracza
 }
 const randType = () => { const r = Math.random(); return r < .28 ? 'kompakt' : r < .58 ? 'sedan' : r < .74 ? 'suv' : r < .85 ? 'taxi' : r < .95 ? 'van' : 'sport'; };
 const paintFor = t => t === 'taxi' ? '#eeb01c' : t === 'policja' ? '#e9edf0' : t === 'van' ? rpick(['#e8e4da', '#8b9499', '#2f6f94']) : rpick(PAINT);
+// miejsce parkingowe wpadające w ścianę lub płot pomijamy
+const spotOk = s => ![-1.7, 0, 1.7].some(o => pushCircle({ x: s.x + Math.sin(s.h) * o, z: s.z + Math.cos(s.h) * o }, .95, groundY(s.x, s.z)));
 function populate(dt) {
   if (G.room || (popT -= dt) > 0) return; popT = .22; const pl = G.player, tr = G.cars.filter(c => c.driver instanceof Driver && !c.cop && !c.mission);
   for (const c of [...G.cars]) { if (c === pl.car || c.net || c.mission || c.mine) continue; const d = dist2(c, pl); if (d > (c.parked ? 165 : 175) || c.dead && c.deadT > 14 && d > 30 || c.dead && c.deadT > 40) c.remove(); }
   if (tr.length < (RACE.on ? 3 : CFG.traffic)) { const e = randEdge(G.fresh ? 25 : 85, 150); if (e) { const t = randType(), c = new Car(t, paintFor(t), e.x, e.z, e.h); new Driver(c, e.a, e.b, e.d); c.vx = Math.sin(e.h) * 8; c.vz = Math.cos(e.h) * 8; } }
-  for (const s of parking) { const d = dist2(s, pl); if (s.car && s.car.gone) s.car = null; if (d < 120 && (d > 55 || G.fresh) && !s.car && !(s.t > G.time)) { if (G.cars.some(c => dist2(c, s) < 5)) continue; const t = s.hotel ? 'sport' : randType(); s.car = new Car(t, s.hotel ? '#d9a02b' : paintFor(t), s.x, s.z, s.h); s.car.parked = true; s.t = G.time + 90; break; } }
+  for (const s of parking) { const d = dist2(s, pl); if (s.car && s.car.gone) s.car = null; if (d < 120 && (d > 55 || G.fresh) && !s.car && !(s.t > G.time) && (s.ok ??= spotOk(s))) { if (G.cars.some(c => dist2(c, s) < 5)) continue; const t = s.hotel ? 'sport' : randType(); s.car = new Car(t, s.hotel ? '#d9a02b' : paintFor(t), s.x, s.z, s.h); s.car.parked = true; s.t = G.time + 90; break; } }
   const pd = G.people.filter(p => p.kind === 'ped'); for (const p of [...pd]) if (dist2(p, pl) > 105 || p.down && p.downT > 16) p.remove();
   if (pd.length < CFG.peds) { const a = Math.random() * 6.283, r = G.fresh ? rnd(8, 70) : rnd(48, 85), i = clamp(Math.floor((pl.x + Math.sin(a) * r + HALF) / P), 0, NB - 1), j = clamp(Math.floor((pl.z + Math.cos(a) * r + HALF) / P), 0, NB - 1), s = Math.random() * 4 | 0, q = spot(i, j, s, rnd(-20, 20), rnd(21.8, 23.6)); if (dist2(q, pl) > (G.fresh ? 6 : 42) || !inView(q)) { const p = new Person('ped', rpick(pedPool), q.x, q.z); p.bl = [i, j]; p.side = s; p.dirn = Math.random() < .5 ? 1 : -1; p.sp = rnd(1.15, 1.7); p.off = rnd(21.8, 23.6); } }
 }
@@ -113,11 +115,22 @@ function fighterStep(p, dt) {
   const pl = G.player, d = dist2(p, pl), cop = p.kind === 'cop'; if (!cop && !p.alert) { if (d < (p.sight || 12) && clearLine(p.x, p.z, pl.x, pl.z)) { p.alert = 1; p.onAlert?.(); } p.move(0, 0, 0, dt); return; }
   const los = d < 50 && clearLine(p.x, p.z, pl.x, pl.z), a = Math.atan2(pl.x - p.x, pl.z - p.z); let dx = Math.sin(a), dz = Math.cos(a);
   if (!los) { p.wk = (p.wk || 0) + dt; if (p.v < .8 && p.wk > .6) { p.side2 = Math.random() < .5 ? 1.3 : -1.3; p.wk = 0; } const b = a + (p.side2 || 0); dx = Math.sin(b); dz = Math.cos(b); if (Math.random() < dt * .7) p.side2 = 0; } else p.side2 = 0;
-  if (d > 1.3) p.move(dx, dz, cop ? 5.3 : p.fast || 5, dt); else { p.move(0, 0, 0, dt); p.h = a; }
+  if (d > 1.3) { const e = aroundCars(p, dx, dz, pl); p.move(e[0], e[1], cop ? 5.3 : p.fast || 5, dt); } else { p.move(0, 0, 0, dt); p.h = a; }
   if ((p.cd -= dt) < 0) { if (d < 1.7 && !pl.car && !cop) { p.punch = 1; p.pside = !p.pside; pl.hurt(6, p, { x: dx, z: dz }); SND.punch(); p.cd = rnd(.8, 1.4); } else p.cd = .2; }
 }
+// auto i człowiek: bok karoserii tylko odsuwa, przód potrąca raz, nikt nie zostaje w środku
 function carsVsPeople(dt) {
-  for (const c of G.cars) { const v = Math.hypot(c.vx, c.vz); if (v < 1.2) continue; const s = Math.sin(c.h), k = Math.cos(c.h); for (const p of G.people) { if (p.sit || p.hidden || p.down && p.downT > .1 || Math.abs(p.x - c.x) > 4 || Math.abs(p.z - c.z) > 4 || p.y > c.y + 1.4) continue; const dx = p.x - c.x, dz = p.z - c.z, f = dx * s + dz * k, q = dx * k - dz * s; if (Math.abs(f) > c.c.L / 2 + .3 || Math.abs(q) > c.c.W / 2 + .25) continue;
-    if (p.kind === 'net' || p.god) continue; const mine = c === G.player.car; if (v < 3.5) { const u = q > 0 ? 1 : -1; p.x += k * u * .12; p.z -= s * u * .12; continue; }
-    p.vx = c.vx * .75; p.vz = c.vz * .75; p.vy = clamp(v * .22, 1, 5); p.y += .05; p.hurt(v * (p === G.player ? 3 : 6.5), mine ? G.player : null); if (!p.down && p !== G.player) { p.down = true; p.downT = 0; } c.vx *= .93; c.vz *= .93; SND.hit(.4); if (mine && p !== G.player) { FX.shake = .15; crime(p.kind === 'cop' ? 1.2 : .7, p); panic(p.x, p.z, 26); } } }
+  for (const c of G.cars) { const v = Math.hypot(c.vx, c.vz); if (v < 1.2) continue; const s = Math.sin(c.h), k = Math.cos(c.h), A = c.c.W / 2 + .28, B = c.c.L / 2 + .28; for (const p of G.people) { if (p.sit || p.hidden || p.kind === 'net' || p.down && p.downT > .1 || Math.abs(p.x - c.x) > 5 || Math.abs(p.z - c.z) > 5 || p.y > c.y + 1.4) continue; const dx = p.x - c.x, dz = p.z - c.z, f = dx * s + dz * k, q = dx * k - dz * s; if (Math.abs(f) >= B || Math.abs(q) >= A) continue;
+    const mine = c === G.player.car, sd = q < 0 ? -1 : 1, fd = f < 0 ? -1 : 1, side = A - Math.abs(q) < B - Math.abs(f), nx = side ? k * sd : s * fd, nz = side ? -s * sd : k * fd, vn = c.vx * nx + c.vz * nz, F = side ? f : fd * B, Q = side ? sd * A : q + sd * 2.6 * dt;
+    p.x = c.x + F * s + Q * k; p.z = c.z + F * k - Q * s; pushCircle(p, .34, p.y); if (vn < 3.5 || p.god || p.autoT > G.time) continue; p.autoT = G.time + 1.2;
+    p.vx = c.vx * .75 + k * sd * 3; p.vz = c.vz * .75 - s * sd * 3; p.vy = clamp(v * .22, 1, 5); p.y += .05; p.hurt(vn * (p === G.player ? 3 : 6.5), mine ? G.player : null); if (!p.down && p !== G.player) { p.down = true; p.downT = 0; } c.vx *= .93; c.vz *= .93; SND.hit(.4); if (p === G.player) FX.shake = .3; if (mine && p !== G.player) { FX.shake = .15; crime(p.kind === 'cop' ? 1.2 : .7, p); panic(p.x, p.z, 26); } } }
+}
+// ludzie się nie przenikają: gracz delikatnie odsuwa przechodnia, a mijający się schodzą sobie z drogi
+const PSEP = .5;
+function peopleApart() {
+  if (G.room || GAME.cur) return; const L = G.people.filter(p => !p.sit && !p.hidden && !p.down && !p.ride && !p.car && p.kind !== 'net' && dist2(p, G.player) < 60), fix = p => p.kind === 'npc' || p.god && p !== G.player || p.stand > 0;
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+    const a = L[i], b = L[j]; let dx = b.x - a.x, dz = b.z - a.z; if (Math.abs(dx) > PSEP || Math.abs(dz) > PSEP || Math.abs(a.y - b.y) > 1) continue; let d = Math.hypot(dx, dz); if (d >= PSEP) continue; if (d < .01) { dx = Math.sin(a.id); dz = Math.cos(a.id); d = 1; }
+    const w = fix(a) === fix(b) ? .5 : fix(a) ? 0 : 1, m = PSEP - Math.min(d, PSEP) + .001, t = .35 * m; dx /= d; dz /= d; a.x -= (dx * m - dz * t) * w; a.z -= (dz * m + dx * t) * w; b.x += (dx * m - dz * t) * (1 - w); b.z += (dz * m + dx * t) * (1 - w); if (w) pushCircle(a, .34, a.y); if (w < 1) pushCircle(b, .34, b.y);
+  }
 }

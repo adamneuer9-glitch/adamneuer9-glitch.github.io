@@ -72,7 +72,7 @@ const AU = {
   wav() { const n = 88200, b = new ArrayBuffer(44 + n), v = new DataView(b), s = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0))); s(0, 'RIFF'); v.setUint32(4, 36 + n, true); s(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 44100, true); v.setUint32(28, 88200, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, n, true); return URL.createObjectURL(new Blob([b], { type: 'audio/wav' })); },
   // wołane w trakcie dotknięcia ekranu; cicha pętla przełącza iPhone'a w tryb odtwarzania
   unlock() {
-    if (document.hidden) return; try { navigator.audioSession.type = 'playback'; } catch { }
+    if (document.hidden) return; try { navigator.audioSession.type = this.mic ? 'play-and-record' : 'playback'; } catch { }
     if (this.ios) { if (!this.el) { const e = this.el = document.createElement('audio'); e.loop = true; e.preload = 'auto'; e.setAttribute('playsinline', ''); e.disableRemotePlayback = true; e.src = this.wav(); document.body.append(e); } if (this.el.paused) this.el.play().catch(e => { this.err = e.name; }); }
     if (this.broken || SND.a?.state === 'closed') { SND.a?.close().catch(() => { }); SND.a = SND.cur = null; SND.foot = undefined; SND.wi = null; SND.real = false; this.broken = false; this.bad = 0; this.t0 = -1; SND.start(); SND.mute(SET.mute); }
     if (SND.a && SND.a.state !== 'running') SND.a.resume().catch(() => { });

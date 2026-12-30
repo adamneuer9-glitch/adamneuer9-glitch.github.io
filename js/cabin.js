@@ -16,7 +16,7 @@ const WX = {
     this.r += clamp(this.want() - this.r, -dt * .05, dt * .05); const m = this.mesh, u = m.material.uniforms; m.visible = !G.room; u.t.value = (performance.now() / 1000) % 1000; u.c.value.copy(camera.position); u.r.value = .25 + this.r * .75; u.h.value = POST.r.domElement.height;
   },
   // zimowe powietrze: mleczna mgła, w nocy granatowa
-  sky(sun, hemi) { const r = this.r, n = ENV.night, u = SKY.u, F = scene.fog, d = WX.dusk ||= new T.Color(); d.set('#aab2ba').lerp(C.set('#b98f7c'), u.dusk.value * .5).lerp(C.set('#1b2233'), n); sun.intensity *= lerp(.50, .5, n); sun.color.lerp(C.set('#fff'), .3); sun.color.lerp(C.set('#8fb0ff'), n * .6); hemi.color.lerp(C.set('#7f9fe0'), n * .7); hemi.intensity *= lerp(1.0, 1.55, n);
+  sky(sun, hemi) { const r = this.r, n = ENV.night, u = SKY.u, F = scene.fog, d = WX.dusk ||= new T.Color(); d.set('#aebccb').lerp(C.set('#b98f7c'), u.dusk.value * .5).lerp(C.set('#1b2233'), n); sun.intensity *= lerp(.68, .5, n); sun.color.lerp(C.set('#fff'), .3); sun.color.lerp(C.set('#8fb0ff'), n * .6); hemi.color.lerp(C.set('#7f9fe0'), n * .7); hemi.intensity *= lerp(1.0, 1.55, n);
     u.hor.value.lerp(d, .85); u.top.value.lerp(C.set('#7d8ea3').lerp(TMPC.set('#1a2440'), n), .85); u.sunC.value.multiplyScalar(.35 * (1 - r * .6)); F.color.copy(u.hor.value); F.near = lerp(30, 12, r); F.far = lerp(430, 250, r); }
 };
 
