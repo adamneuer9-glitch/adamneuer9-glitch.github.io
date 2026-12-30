@@ -13,7 +13,7 @@ const RZ = { // n nazwa, p cena, h zdrowie, g prezent, l lombard kupuje i sprzed
 const PLE = {
   get s() { return G.save.ple ||= {}; }, add(k, n = 1) { this.s[k] = (this.s[k] | 0) + n; if (this.s[k] <= 0) delete this.s[k]; G.persist(); }, l(f) { return Object.keys(this.s).filter(k => RZ[k] && f(RZ[k])); },
   use(k) { const r = RZ[k]; if (!(this.s[k] > 0)) return; this.add(k, -1); G.heal(r.h || 0); if (r.b) { G.boost = G.time + r.b; HUD.toast('Przez minutę biegasz szybciej'); } else HUD.toast(`${r.n}: +${r.h} zdrowia`); SND.ding(); },
-  open() { const E = Object.keys(this.s).filter(k => RZ[k]); panel('Plecak', E.map(k => { const r = RZ[k]; return { t: `${r.n} × ${this.s[k]}`, s: r.b ? 'biegasz szybciej przez minutę' : r.h ? `+${r.h} zdrowia` : r.l ? 'sprzedasz w lombardzie' : 'daj komuś w rozmowie', p: r.h ? 'użyj' : '', off: !r.h, go: () => { this.use(k); this.open(); } }; }), false, el('p', 'note', E.length ? 'Jedzenie leczy, prezenty dajesz w rozmowie, a sprzęt sprzedasz w lombardzie.' : 'Pusto. Wejdź do sklepu, piekarni albo lombardu i coś kup.')); }
+  open() { const E = Object.keys(this.s).filter(k => RZ[k]); panel('Plecak', E.map(k => { const r = RZ[k]; return { t: `${r.n} × ${this.s[k]}`, s: r.o || (r.b ? 'biegasz szybciej przez minutę' : r.h ? `+${r.h} zdrowia` : r.l ? 'sprzedasz w lombardzie' : 'daj komuś w rozmowie'), p: r.h ? 'użyj' : r.f ? 'włącz' : '', off: !(r.h || r.f), go: () => { this.use(k); if (!r.f) this.open(); } }; }), false, el('p', 'note', E.length ? 'Jedzenie leczy, prezenty dajesz w rozmowie, a sprzęt sprzedasz w lombardzie.' : 'Pusto. Wejdź do sklepu, piekarni albo lombardu i coś kup.')); }
 };
 
 /* ---- sklepy ---- */

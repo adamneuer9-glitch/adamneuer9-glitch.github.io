@@ -3,12 +3,12 @@
 const HD = {
   L: new T.TextureLoader(), c: {}, nil: null, use: 0,
   one() { return this.nil ||= (() => { const t = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); t.needsUpdate = true; return t; })(); },
-  tex(k, srgb) { return new Promise(ok => { const t = this.L.load(`img/${k}.webp`, () => ok(t), undefined, () => ok(null)); if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; }); },
+  tex(k, srgb) { return new Promise(ok => { const t = this.L.load(`img/${k}.webp`, () => ok(t), undefined, () => ok(null)); if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; }); },
   // tekstury twarzy (i ubrania, gdy body) pobierane dopiero, gdy ktoś stoi blisko
   get(id, body) {
     const c = this.c[id] ||= { u: {}, t: [] }; c.at = ++this.use; const G1 = (n, k, s) => { if (c[n]) return; c[n] = 1; this.tex(k, s).then(t => { if (t) { c.u[n] = t; c.t.push(t); } }); };
     G1('hF', `hd_${id}_f`, 1); G1('hN', `hd_${id}_n`); G1('hE', `hd_${id}_e`, 1); if (MK.can(id)) { G1('hM', `mk_${id}`); G1('hP', `mp_${id}`); } if (body && !LITE && SET.q > 0) G1('hB', `hd_${id}_b`, 1);
-    const L = Object.values(this.c).filter(q => q.t.length); if (L.length > 5) { L.sort((a, b) => a.at - b.at)[0].t.forEach(t => t.dispose()); L[0].at = this.use; } return c.u;
+    const L = Object.values(this.c).filter(q => q.t.length); if (L.length > 8) { L.sort((a, b) => a.at - b.at)[0].t.forEach(t => t.dispose()); L[0].at = this.use; } return c.u;
   }
 };
 /* makijaż: usta m1, cienie m2, kreska m3 i jej kolor m7, róż m4, wykończenie ust m5, załamanie powieki m6, brwi m8, konturowanie m9, rozświetlacz mh, brokat mg, ozdoby md */
@@ -111,7 +111,7 @@ reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(1.06,.99,.96),skinW);`);
   Person.prototype.paint = function (o) { const U = this.mesh.material.userData.U; for (const k of ['m1', 'm2', 'm4', 'm6', 'mh']) { if (o[k]) { const c = lin(o[k]); U[k].value.set(c.r, c.g, c.b, 1); } else U[k].value.w = 0; } { const c = lin(o.m7 || '#0c0b0d'); U.m7.value.set(c.r, c.g, c.b, 1); } U.m3.value.set(o.m3 || 0, o.m5 || 0); U.m8.value.set(o.m8 || 0, o.m9 || 0, o.mg || 0, o.md || 0); U.hD.value = MK.deco(o.md); this.mk = MK.K.some(k => o[k]); };
   Person.prototype.sync = function (dt) {
     const me = this === (WARD.on && WARD.sub || G.player); this.fc = me && WARD.on ? lerp(this.fc || 0, WARD.zt > 0 ? .94 : .55, .08) : 0; sy.call(this, dt); const m = this.mesh; if (!m.visible || this.far) return; const U = m.material.userData.U, cd = this.cd0 ?? 99;
-    if (me ? !this.near : (this.rk < 5 && cd < 6 && (this.name || cd < 3.2))) { const h = HD.get(this.av, this === G.player); for (const k in h) U[k].value = h[k]; U.hK.value.set(h.hB ? 1 : 0, h.hF && h.hN ? 1 : 0, h.hM && h.hP && this.mk ? 1 : 0, h.hE ? 1 : 0); }
+    if (me ? !this.near : (this.rk < 5 && cd < (this.name ? 16 : 11))) { const h = HD.get(this.av, this === G.player || this.rk < (touch ? 3 : 5)); for (const k in h) U[k].value = h[k]; U.hK.value.set(h.hB ? 1 : 0, h.hF && h.hN ? 1 : 0, h.hM && h.hP && this.mk ? 1 : 0, h.hE ? 1 : 0); }
     U.uKey.value = me && WARD.on ? .42 : G.room === 'klub' ? .1 : cd < 4 && !G.room ? .16 : 0; if (cd > 9) return; if ((this.bt = (this.bt ?? Math.random() * 3) - dt) < 0) this.bt = Math.random() < .15 ? .22 : 1.8 + Math.random() * 3.6; const b = this.bt < .17 ? Math.sin(clamp(this.bt / .17, 0, 1) * Math.PI) : 0; U.uF.value.x = this.down ? 1 : Math.min(1, b * 1.35);
     const tk = this.talkT > 0 ? Math.max(0, Math.sin(G.time * 17 + this.id) * .55 + Math.sin(G.time * 9.3) * .45 + .15) : 0; U.uF.value.y = lerp(U.uF.value.y, tk * .0085, .5);
   };
