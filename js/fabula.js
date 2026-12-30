@@ -108,8 +108,8 @@ const WAT = {
   get n() { return G.save.cor | 0; }, get c() { return CORKA[this.n] || null; },
   // fabuła o Idze czeka, aż ktoś ją zacznie w Porcie albo z listy
   get i() { return G.save.mis || G.save.start === 'M' || G.save.wat === 'i' ? STORY[G.save.mis] || null : null; },
-  list() { return [this.c, this.i].filter(Boolean); },
-  get tr() { const w = G.save.wat || (G.save.mis || G.save.start === 'M' ? 'i' : 'c'); return w === '0' ? null : (w === 'i' ? this.i || this.c : this.c || this.i); },
+  list() { if (!this.p2) this.place(); return [this.c, this.i].filter(Boolean); },
+  get tr() { if (!this.p2) this.place(); const w = G.save.wat || (G.save.mis || G.save.start === 'M' ? 'i' : 'c'); return w === '0' ? null : (w === 'i' ? this.i || this.c : this.c || this.i); },
   near() { const l = this.list(), p = PLACE.P(); return l.sort((a, b) => dist2(a.at(), p) - dist2(b.at(), p))[0] || null; },
   key: m => m.side ? 'c' : 'i',
   run(m) { closePanel(); if (PLACE.why()) return HUD.toast(PLACE.why()); if (G.room) PLACE.leave(true); G.save.wat = this.key(m); if (m === STORY[0] && !G.save.mis) G.leaveCar(true); MIS.start(m.side ? m : G.save.mis); },
@@ -118,7 +118,7 @@ const WAT = {
     POI.prezes = wolne(GP(-92, -246.6)); this.p2 = wolne(GP(118, -210)); this.p3 = wolne({ ...POI.pionki }); this.p4 = wolne(GP(-207, 8)); this.p5 = wolne({ ...POI.kozienice }); this.bus = SZK.bus.find(b => b.n === 'Molendy') || POI.molendy; this.p6 = wolne(GP(-548, 128), 1);
   },
   step() {
-    if (!this.pre) { this.place(); const p = this.pre = new Person('npc', LOOKC.prezes, POI.prezes.x, POI.prezes.z, 1.3); p.god = true; p.name = 'Prezes Zaręba'; const r = wolne(GP(-99, -245.5), 2.2, 0), c = this.auto = new Car('suv', '#101114', r.x, r.z, 1.28); c.mission = true; c.god = true; c.lt = 1; }
+    if (!this.pre) { if (!this.p2) this.place(); const p = this.pre = new Person('npc', LOOKC.prezes, POI.prezes.x, POI.prezes.z, 1.3); p.god = true; p.name = 'Prezes Zaręba'; const r = wolne(GP(-99, -245.5), 2.2, 0), c = this.auto = new Car('suv', '#101114', r.x, r.z, 1.28); c.mission = true; c.god = true; c.lt = 1; }
     const h = this.n > 0 && this.n < 5 && !(MIS.cur && MIS.cur.side && MIS.cur.no === 0) || this.n > 5 && !(MIS.cur?.side); this.pre.hidden = h; this.pre.mesh.visible = !h && dist2(this.pre, G.cam) < 90;
   },
   // po zaliczeniu: wiadomość z następnym krokiem
