@@ -1,0 +1,34 @@
+Tekstury chodnika, dachu, blachy, betonu i tynku: na podstawie zdjęć z Poly Haven (polyhaven.com), licencja CC0.
+Pozostałe tekstury wykonane do gry.
+
+
+Postacie i ruch (os_*.webp, js/ludzie_dane.js): Microsoft Rocketbox Avatar Library, zmienione (uproszczone siatki, przepakowane tekstury).
+https://github.com/microsoft/Microsoft-Rocketbox
+
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+Nadwozia samochodów: na podstawie modeli z mint.gg (mint.gg/free-cc0-3d-models), licencja CC0 1.0; bryły przekształcone, tekstury wykonane do gry.
+Felgi, kierownica i fotele: "Car Concept", Eric Chadwick, Darmstadt Graphics Group GmbH (2024), biblioteka glTF Sample Assets (Khronos Group), licencja CC BY 4.0 (creativecommons.org/licenses/by/4.0); siatki uproszczone i przeskalowane.
+Mury, śnieg, deski i niebo: Poly Haven (polyhaven.com: painted_plaster_wall, plaster_grey_04, brown_planks_03, corrugated_iron_02, overcast_soil, belfast_sunset) i ambientCG (ambientcg.com: Bricks023, Snow014, Snow009C), licencja CC0 1.0; obrazy przerobione.
+Okna, witryny, drzewa, chodnik i jezdnia: obrazy wykonane narzędziem ElevenLabs, przerobione do gry.
+
+Obrysy i rozmieszczenie budynków przy szkołach w Garbatce-Letnisku i w Kielcach (ul. Kaczorowskiego): © OpenStreetMap contributors, licencja ODbL (openstreetmap.org/copyright). Elewacje narysowane od nowa na podstawie wyglądu budynków na publicznych zdjęciach; żadne zdjęcie nie jest częścią gry.

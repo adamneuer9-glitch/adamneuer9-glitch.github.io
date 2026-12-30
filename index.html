@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<title>Ferajna</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&display=swap">
+<link rel="stylesheet" href="style.css">
+<meta name="description" content="Gra 3D na telefon i komputer. Zima w Porcie Wilczym, auta, misje i wspólna gra z kolegami.">
+<meta property="og:title" content="Ferajna"><meta property="og:description" content="Zagraj ze mną! Otwórz link i kliknij Graj."><meta property="og:image" content="https://adamneuer9-glitch.github.io/podglad.jpg">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ferajna"><meta name="theme-color" content="#0d1014">
+<style>@media(max-height:430px){#title>p:first-of-type{display:none}#title{padding-bottom:calc(14px + var(--b))}}</style>
+<link rel="apple-touch-icon" href="ikona.png"><link rel="icon" href="ikona.png"></head><body>
+<canvas id="cv"></canvas><div id="hurt"></div><div id="fade"></div>
+
+<main id="title">
+  <h1>Ferajna</h1>
+  <p>Zima w Porcie Wilczym. Twoja siostra zniknęła, a jej ślady kończą się w połowie molo.</p>
+  <div class="row"><input id="nick" maxlength="14" autocomplete="off" aria-label="Twoja ksywka" placeholder="Twoja ksywka"><button id="go" hidden><span id="got">Graj</span></button><button id="gwear" hidden>Postać</button><button id="inv">Zaproś kolegę</button></div>
+  <p id="netst" aria-live="polite"></p>
+  <p id="tip" hidden></p>
+  <div id="load"><span>Budowanie miasta</span><i><b id="bar"></b></i></div>
+</main>
+
+<div id="hud">
+  <button id="map" aria-label="Otwórz mapę"><canvas id="mm" width="320" height="320"></canvas></button>
+  <div id="vit" role="img" aria-label="Zdrowie"><b id="hp"></b></div>
+  <div id="stat">
+    <div id="cash"><span id="money"></span><span id="delta"></span></div>
+    <div id="stars"><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div id="top">
+    <button id="bmenu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M5 8h14M5 16h14"/></svg></button>
+    <button id="bchat" aria-label="Telefon"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M11 18h2"/></svg></button>
+  </div>
+  <div id="obj" hidden><span id="objt"></span><b id="dist"></b></div>
+  <div id="timer" hidden></div>
+  <div id="net"></div><div id="feed" aria-live="polite"></div><div id="toasts" aria-live="polite"></div>
+  <div id="spd" hidden><strong id="kmh">0</strong><span>km/h</span><div class="bar"><b id="chp"></b></div></div>
+  <section id="chat" hidden aria-label="Czat ekipy"><header><b>Ekipa</b><button id="cx" aria-label="Zamknij czat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="clog" aria-live="polite"></div><div id="chips"></div><form id="cform"><input id="ctext" maxlength="80" autocomplete="off" placeholder="Napisz do ekipy" aria-label="Wiadomość"><button>Wyślij</button></form></section>
+  <div id="beat" hidden><b id="bn"></b><div id="ringw"><i id="ringt"></i><i id="ringo"></i><svg id="arr" viewBox="0 0 24 24"><path d="M12 20V5M5 11.500L12 4.500l7 7"/></svg></div><div id="dkeys"><button aria-label="Góra"><svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></svg></button><button aria-label="Prawo"><svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></svg></button><button aria-label="Dół"><svg viewBox="0 0 24 24"><path d="M6 10l6 6 6-6"/></svg></button><button aria-label="Lewo"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button></div></div>
+  <div id="ghost"></div><div id="joy" hidden><i id="knob"></i></div>
+
+  <button id="bact" hidden><kbd>E</kbd><span id="bactt"></span></button>
+  <button id="bauto" hidden><svg viewBox="0 0 24 24"><path d="M12 3l7 17-7-4-7 4z"/></svg><span id="bautot"></span></button>
+  <button id="bjob" hidden><span id="bjobt"></span></button>
+  <div id="cock">
+    <button id="kv" aria-label="Zmień widok"><svg viewBox="0 0 24 24"><path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.500"/></svg><kbd>V</kbd></button>
+    <button id="ks" aria-label="Przełączniki w aucie"><svg viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h2M12 16h8"/><circle cx="16" cy="8" r="2.500"/><circle cx="9" cy="16" r="2.500"/></svg><kbd>Tab</kbd></button>
+  </div>
+  <div id="sw" hidden aria-label="Przełączniki w aucie"></div>
+  <div id="walk" class="pad">
+    <button id="bfire" aria-label="Cios"><svg viewBox="0 0 24 24"><path d="M6 11V8.500a1.700 1.700 0 013.400 0V7.200a1.700 1.700 0 013.400 0v1a1.700 1.700 0 013.400 0v1.300a1.600 1.600 0 013.200 0V14a6 6 0 01-6 6h-2a6 6 0 01-5-2.700L4 13.500c-.8-1.300.8-2.700 2-1.700l2.500 2.200"/></svg></button>
+    <button id="bjump" aria-label="Skok"><svg viewBox="0 0 24 24"><path d="M6 11l6-6 6 6M12 5v14"/></svg></button>
+  </div>
+  <div id="ster">
+    <button id="kl" aria-label="Lewy kierunkowskaz"><svg viewBox="0 0 24 24"><path d="M20 12H4M10 6l-6 6 6 6"/></svg><kbd>Z</kbd></button>
+    <button id="kh" aria-label="Światła awaryjne"><svg viewBox="0 0 24 24"><path d="M12 5l8 14H4z"/></svg><kbd>X</kbd></button>
+    <button id="kr" aria-label="Prawy kierunkowskaz"><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg><kbd>C</kbd></button>
+    <div id="whl" role="slider" aria-label="Kierownica" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0"><svg id="kolo" viewBox="0 0 200 200"><defs><radialGradient id="kg1" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="98"><stop offset=".74" stop-color="#0b0c0f"/><stop offset=".82" stop-color="#3b3f46"/><stop offset=".88" stop-color="#26292f"/><stop offset=".96" stop-color="#101215"/><stop offset="1" stop-color="#050607"/></radialGradient><linearGradient id="kg2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5b616b"/><stop offset=".5" stop-color="#2a2e35"/><stop offset="1" stop-color="#14161a"/></linearGradient><radialGradient id="kg3" cx=".4" cy=".3" r=".8"><stop stop-color="#4a4f58"/><stop offset=".6" stop-color="#1e2126"/><stop offset="1" stop-color="#0c0d10"/></radialGradient></defs>
+      <path fill="url(#kg2)" stroke="#0007" d="M24 88h56l12-10h16l12 10h56v24h-50l-12 14v52h-28v-52l-12-14H24z"/><path fill="#ffffff14" d="M26 90h52l12-10h20l12 10h52v3H26z"/>
+      <circle cx="100" cy="100" r="85" fill="none" stroke="url(#kg1)" stroke-width="24"/><g stroke="#8d949e" stroke-width="1.6" opacity=".55"><path d="M182.0 100.0L185.0 102.5"/><path d="M181.7 107.1L184.4 109.9"/><path d="M180.8 114.2L183.2 117.3"/><path d="M179.2 121.2L181.4 124.5"/><path d="M177.1 128.0L179.0 131.5"/><path d="M174.3 134.7L175.9 138.2"/><path d="M171.0 141.0L172.3 144.7"/><path d="M167.2 147.0L168.1 150.8"/><path d="M162.8 152.7L163.4 156.6"/><path d="M158.0 158.0L158.3 161.9"/><path d="M152.7 162.8L152.7 166.7"/><path d="M147.0 167.2L146.6 171.1"/><path d="M141.0 171.0L140.3 174.9"/><path d="M134.7 174.3L133.6 178.1"/><path d="M128.0 177.1L126.7 180.7"/><path d="M121.2 179.2L119.5 182.7"/><path d="M114.2 180.8L112.2 184.1"/><path d="M107.1 181.7L104.9 184.9"/><path d="M100.0 182.0L97.5 185.0"/><path d="M92.9 181.7L90.1 184.4"/><path d="M85.8 180.8L82.7 183.2"/><path d="M78.8 179.2L75.5 181.4"/><path d="M72.0 177.1L68.5 179.0"/><path d="M65.3 174.3L61.8 175.9"/><path d="M59.0 171.0L55.3 172.3"/><path d="M53.0 167.2L49.2 168.1"/><path d="M47.3 162.8L43.4 163.4"/><path d="M42.0 158.0L38.1 158.3"/><path d="M37.2 152.7L33.3 152.7"/><path d="M32.8 147.0L28.9 146.6"/><path d="M29.0 141.0L25.1 140.3"/><path d="M25.7 134.7L21.9 133.6"/><path d="M22.9 128.0L19.3 126.7"/><path d="M20.8 121.2L17.3 119.5"/><path d="M19.2 114.2L15.9 112.2"/><path d="M18.3 107.1L15.1 104.9"/><path d="M18.0 100.0L15.0 97.5"/><path d="M18.3 92.9L15.6 90.1"/><path d="M19.2 85.8L16.8 82.7"/><path d="M20.8 78.8L18.6 75.5"/><path d="M22.9 72.0L21.0 68.5"/><path d="M25.7 65.3L24.1 61.8"/><path d="M29.0 59.0L27.7 55.3"/><path d="M32.8 53.0L31.9 49.2"/><path d="M37.2 47.3L36.6 43.4"/><path d="M42.0 42.0L41.7 38.1"/><path d="M47.3 37.2L47.3 33.3"/><path d="M53.0 32.8L53.4 28.9"/><path d="M59.0 29.0L59.7 25.1"/><path d="M65.3 25.7L66.4 21.9"/><path d="M72.0 22.9L73.3 19.3"/><path d="M78.8 20.8L80.5 17.3"/><path d="M85.8 19.2L87.8 15.9"/><path d="M92.9 18.3L95.1 15.1"/><path d="M100.0 18.0L102.5 15.0"/><path d="M107.1 18.3L109.9 15.6"/><path d="M114.2 19.2L117.3 16.8"/><path d="M121.2 20.8L124.5 18.6"/><path d="M128.0 22.9L131.5 21.0"/><path d="M134.7 25.7L138.2 24.1"/><path d="M141.0 29.0L144.7 27.7"/><path d="M147.0 32.8L150.8 31.9"/><path d="M152.7 37.2L156.6 36.6"/><path d="M158.0 42.0L161.9 41.7"/><path d="M162.8 47.3L166.7 47.3"/><path d="M167.2 53.0L171.1 53.4"/><path d="M171.0 59.0L174.9 59.7"/><path d="M174.3 65.3L178.1 66.4"/><path d="M177.1 72.0L180.7 73.3"/><path d="M179.2 78.8L182.7 80.5"/><path d="M180.8 85.8L184.1 87.8"/><path d="M181.7 92.9L184.9 95.1"/></g><path d="M92 4.500a96 96 0 0116 0l-1.500 22a74 74 0 00-13 0z" fill="#ffb62e"/>
+      <circle cx="100" cy="102" r="27" fill="url(#kg3)" stroke="#8b929c" stroke-width="1.500"/><path d="M92 114V90h17M92 102h13" fill="none" stroke="#dfe3e8" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/><g fill="#0e1013" stroke="#ffffff30"><rect x="38" y="94" width="18" height="12" rx="4"/><rect x="144" y="94" width="18" height="12" rx="4"/></g></svg></div>
+  </div>
+  <div id="drive" class="pad">
+    <div id="skrz" role="group" aria-label="Skrzynia biegów"><button id="bam" class="on" aria-label="Automatyczna zmiana biegów">A</button><div id="gate"><svg viewBox="0 0 112 96"><path d="M17 26v22M43 26v44M69 26v44M95 26v44M17 48h78"/></svg><b id="galka"></b></div></div>
+    <button id="bhb" aria-label="Hamulec ręczny"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.500"/><path d="M10.500 15.500v-7h2a2 2 0 010 4h-2M3.500 6.500a10 10 0 000 11M20.500 6.500a10 10 0 010 11"/></svg></button>
+    <button id="bbrk" class="ped" aria-label="Hamulec"><i></i></button>
+    <button id="bgas" class="ped" aria-label="Gaz"><i></i></button>
+  </div>
+</div>
+<button id="ban" hidden></button><div id="tut" hidden><i></i><span id="tutt"></span></div>
+<div id="intro" hidden><p>Dziewiąty dzień bez Igi.</p></div><button id="sndhint" hidden>Dotknij, aby włączyć dźwięk</button>
+<div id="say" hidden><b id="who"></b><span id="txt"></span></div>
+<div id="big"></div>
+<section id="ward" hidden aria-label="Wygląd postaci"><div id="wspin"></div><div id="wbox"><header><input id="wnick" maxlength="14" autocomplete="off" aria-label="Twoja ksywka" placeholder="Twoja ksywka"><button id="wrnd">Losuj</button><button id="wok">Gotowe</button></header><div id="wl"></div></div></section>
+<section id="panel" hidden><div><header><h2 id="pt"></h2><span id="pcash"></span><button id="px" aria-label="Zamknij"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="pl"></div></div></section>
+<script src="js/three.min.js"></script>
+<script src="js/world.js"></script><script src="js/szkoly.js"></script><script src="js/okolice_dane.js"></script><script src="js/okolice.js"></script><script src="js/gfx.js"></script><script src="js/audio.js"></script><script src="js/actors.js"></script><script src="js/auta_dane.js"></script><script src="js/auta.js"></script><script src="js/ludzie_dane.js"></script><script src="js/ludzie.js"></script><script src="js/ai.js"></script><script src="js/peerjs.min.js"></script><script src="js/pokoj.js"></script><script src="js/net.js"></script><script src="js/missions.js"></script><script src="js/bots.js"></script><script src="js/game.js"></script><script src="js/cabin.js"></script><script src="js/szkola.js"></script><script src="js/places.js"></script><script src="js/latwe.js"></script><script src="js/twarz.js"></script><script src="js/jazda.js"></script>
+</body></html>
