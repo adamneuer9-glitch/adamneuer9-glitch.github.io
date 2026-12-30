@@ -265,3 +265,7 @@ body:has(#sw:not([hidden])) #spd{visibility:hidden}}
 
 .sklep #pl{grid-auto-rows:max-content}.sklep #pl>button>b{white-space:nowrap}
 @media(orientation:landscape) and (pointer:coarse){body:not(.cine) #ban{left:calc(26px + var(--m) + var(--l));transform:none;width:min(340px,calc(100vw - var(--m) - var(--l) - var(--r) - 40px))}body:not(.cine) #ban.go{animation-name:ban2}@keyframes ban2{from{transform:translate(0,-120%)}}} /* SMS obok minimapy, nie na niej */
+
+#akc{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#05070bd0;padding:20px}#akc>div{max-width:520px;background:#12161d;border-radius:18px;padding:26px 28px;color:#eef2f7;font-size:17px;line-height:1.45}#akc h2{margin:0 0 8px;font-size:25px}#akc ol{margin:12px 0 18px;padding-left:22px}#akc li{margin:6px 0}#akc button{min-height:46px;padding:0 22px;border-radius:12px;background:#ffb62e;color:#14110a;font-weight:800}
+/* duży monitor: czytelne przyciski i mapka */
+@media(pointer:fine) and (min-width:1700px) and (min-height:850px){:root{--m:250px}#bauto,#bact,#bjob,#top2,#obj,#toasts,#tut{zoom:1.35}#bact{bottom:calc(22px + var(--b))}}
