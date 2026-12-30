@@ -110,8 +110,8 @@ const FUN = {
   drift: { n: 'Konkurs driftu', s: '45 sekund bokiem, pobij rekordy ekipy', ask: 'Założę się, że nie pobijesz mnie w drifcie.', go: () => GAME.start('drift') },
   wyscig: { n: 'Wyścig uliczny', s: '9 punktów, 4 auta', ask: 'Ścigamy się od promenady?', go: () => { PLACE.leave(true); Object.assign(G.player, { x: POI.wyscig.x, z: POI.wyscig.z }); G.fresh = 3; RACE.start(); } }
 };
-const busy = () => MIS.cur || RACE.on || TAXI.on || GAME.cur || LAW.stars > 0 || G.caught || G.player.down;
-function openFun() { if (!G.on) return; const no = busy(); panel('Rozrywki', [...(GAME.cur ? [{ t: 'Zakończ: ' + FUN[GAME.cur].n, go() { closePanel(); GAME.stop('Koniec zabawy'); } }] : []), ...Object.values(FUN).map(f => ({ t: f.n, s: f.s, p: 'graj', off: !!no, go() { closePanel(); f.go(); } }))], false, el('p', 'note', no && !GAME.cur ? 'Najpierw skończ to, co teraz robisz.' : 'Przenosimy Cię od razu na miejsce. Gdy brakuje graczy, grają boty z ekipy.')); }
+const busy = () => MIS.cur || RACE.on || TAXI.on || GAME.cur || WSP.on || LAW.stars > 0 || G.caught || G.player.down;
+function openFun() { if (!G.on) return; const no = busy(); panel('Rozrywki', [...(WSP.on ? [{ t: 'Zakończ: ' + WSP.L[WSP.on.k].n, go() { closePanel(); WSP.stop('Koniec zabawy'); } }] : []), ...(GAME.cur ? [{ t: 'Zakończ: ' + FUN[GAME.cur].n, go() { closePanel(); GAME.stop('Koniec zabawy'); } }] : []), ...Object.values(FUN).map(f => ({ t: f.n, s: f.s, p: 'graj', off: !!no, go() { closePanel(); f.go(); } }))], false, el('p', 'note', no && !GAME.cur ? 'Najpierw skończ to, co teraz robisz.' : 'Przenosimy Cię od razu na miejsce. Gdy brakuje graczy, grają boty z ekipy.')); }
 
 const PIT = { x: 287, z: 100, w: 8, l: 14 }, DANCE = { x: 305, z: PIER_Z + 3 };
 let ball, ringG, tiles = [];

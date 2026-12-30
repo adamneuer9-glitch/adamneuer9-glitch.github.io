@@ -46,7 +46,7 @@ const AUTO = {
   goal() { return this.dest || (G.on ? goal() || this.run() : null); },
   // ucieczka: najdalszy od ścigających róg miasta
   run() { const l = (Array.isArray(G.flee) ? G.flee.filter(o => !o.down && !o.gone && !o.dead) : LAW.stars && MIS.cur ? G.cars.filter(c => c.cop) : []); if (!l.length) { this.fl = null; return null; } if (!this.fl || dist2(this.fl, G.player) < 45) { const v = o => Math.min(...l.map(q => dist2(q, o))); this.fl = [[-192, -192], [192, -192], [-192, 192], [192, 192], [0, 0]].map(([x, z]) => ({ x, z, r: 6, run: true })).filter(o => dist2(o, G.player) > 70).sort((a, b) => v(b) - v(a))[0]; } return this.fl; },
-  can() { const g = this.goal(); return !!g && G.on && !G.room && !G.cine && !G.freeze && !G.caught && !RACE.on && !GAME.cur && !G.player.ride && !G.player.down && $('tut').hidden && dist2(g, G.player) > Math.max(3, (g.r || 0) * .8); },
+  can() { const g = this.goal(); return !!g && G.on && !G.room && !G.cine && !G.freeze && !G.caught && !RACE.on && WSP.on?.k !== 'zlodziej' && !GAME.cur && !G.player.ride && !G.player.down && $('tut').hidden && dist2(g, G.player) > Math.max(3, (g.r || 0) * .8); },
   start(d) { this.dest = d || null; if (!this.goal()) return; this.on = true; this.way = d ? null : G.way; this.path = this.drv = null; this.re = this.stuck = this.side = this.still = 0; this.idle = 0; if (!d) SND.ui(); },
   stop() { this.on = false; G.player.god = false; this.dest = null; this.path = this.drv = null; const c = G.player.car; if (c) c.blink = 0; G.tapM && (G.tapM.visible = false); },
   toggle() { this.on ? this.stop() : this.start(); },
