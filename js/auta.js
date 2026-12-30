@@ -45,6 +45,7 @@ vec3 pc=vColor;
 #else
 vec3 pc=uPaint;
 #endif
+pc*=min(1.,.74/max(max(pc.r,max(pc.g,pc.b)),.01));
 float fl=h21(floor(vCp.xz*900.)+floor(vCp.y*900.));diffuseColor.rgb=max(tx-mk.r*(1.-pc*(.95+.1*fl))*min(vec3(1.),tx/max(mk.r,.01)),0.);
 float dn=vn(vCp.zy*vec2(3.,5.))*.6+vn(vCp.zy*17.)*.4;drt=uDirt*clamp(smoothstep(.78,.12,vCp.y+(dn-.5)*.5)*.75+smoothstep(-1.4,-2.3,vCp.z)*.18*dn,0.,.8)*(1.-mk.b*.7);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.29,.275,.25),drt*(.45+.55*dn));
 if(uCab>.5&&!gl_FrontFacing){diffuseColor.rgb=mix(vec3(.03,.031,.034),vec3(.22,.22,.215),smoothstep(-.4,-.8,dot(normalize(vNormal),normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)))*0.+step(.75,normalize(cross(dFdx(vCp),dFdy(vCp))).y*normalize(cross(dFdx(vCp),dFdy(vCp))).y)*.9*step(1.05,vCp.y));mk=vec3(0.);drt=1.;}`)

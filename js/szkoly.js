@@ -255,7 +255,7 @@ const SZK = {
     SZK.walk.Z = [[9, -14], [9, -32], [16, -14], [30, -15], [50, -25], [5, -10], [20, -10], [1, -42]].map(([x, z]) => [x + ox, z + oz]); POI.zse = { x: 9 + ox, z: -12 + oz }; POI.szkZ = { x: 9 + ox, z: -9.6 + oz, h: Math.PI };
   }
 
-  SZK.kit = { Q, uvr, way, fl, glass, planks, plast, bricks, txt, atlasMat, bar: (a, b, w, t) => bar(a, b, w, t, 'wd'), at(x, z, m, r) { ox = x; oz = z; mat = m; reg = r; } };
+  SZK.kit = { o: () => [ox, oz], Q, uvr, way, fl, glass, planks, plast, bricks, txt, atlasMat, bar: (a, b, w, t) => bar(a, b, w, t, 'wd'), at(x, z, m, r) { ox = x; oz = z; mat = m; reg = r; } };
   SZK.build = scene => {
     MAT.szg = atlasMat(atlasG); MAT.szz = atlasMat(atlasZ); MAT.szpave = snow(macro(std('pave', 'pave_n', { roughness: .8 }, 1.1, 1.5), .22), .42, 'soft') || MAT.szpave; MAT.szroad = snow(macro(std('asphalt', 'asphalt_n', { roughness: .84 }, .7, 2), .34, .06), .4, 'soft') || MAT.szroad;
     MAT.siatka = new T.MeshStandardMaterial({ vertexColors: true, alphaTest: .3, side: T.DoubleSide, roughness: .6, map: canvasTex(128, 128, g => { g.clearRect(0, 0, 128, 128); g.fillStyle = '#fff'; for (let i = 0; i < 8; i++) { g.fillRect(i * 16, 0, 3, 128); if (i % 2 === 0) g.fillRect(0, i * 16, 128, 3); } }) });
