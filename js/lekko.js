@@ -11,7 +11,7 @@ const LEK = {
       l = new T.MeshLambertMaterial({ map: m.map, vertexColors: m.vertexColors, side: m.side, alphaTest: m.alphaTest, transparent: m.transparent, opacity: m.opacity, depthWrite: m.depthWrite, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits, emissiveMap: m.emissiveMap });
       l.color = m.color; l.emissive = m.emissive; Object.defineProperty(l, 'emissiveIntensity', { get: () => m.emissiveIntensity, set() { } }); l.userData.tani = 1;
       const fac = /^(glass|plaster|brick|panel|shop)$/.test(key), T0 = /^(tree|leaf|palm|tuft)$/.test(key);
-      if (T0) { l.onBeforeCompile = m.onBeforeCompile; if (key !== 'tree') l.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(.70,.75,.82),.45);'); }; }
+      if (T0) { l.onBeforeCompile = m.onBeforeCompile; if (key !== 'tree') l.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(.70,.75,.82),.45);'); }; }
       else l.onBeforeCompile = s => {
         s.uniforms.uSn = { value: TEX.snieg }; s.uniforms.uAs = { value: TEX.asphalt }; s.uniforms.uNight = NIGHT; s.uniforms.uO = { value: fac ? m.roughnessMap : null };
         s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vQ;varying float vUp;${kol ? 'attribute vec3 rd;varying vec3 vR;' : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvec4 q4=vec4(transformed,1.);vec3 qn=normal;\n#ifdef USE_INSTANCING\nq4=instanceMatrix*q4;qn=mat3(instanceMatrix)*qn;\n#endif\nvQ=(modelMatrix*q4).xyz;vUp=normalize(mat3(modelMatrix)*qn).y;${kol ? 'vR=rd;' : ''}`);
@@ -23,7 +23,8 @@ const LEK = {
         s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vQ;varying float vUp;uniform sampler2D uSn,uAs,uO;uniform float uNight;' + (kol ? 'varying vec3 vR;' : '')).replace('#include <color_fragment>', `${F}\ndiffuseColor.rgb*=1.35;float g=mix(texture2D(uSn,vQ.xz*.23).b,texture2D(uSn,mat2(.788,.616,-.616,.788)*vQ.xz*.171).b,.5+.5*sin(vQ.x*.11+sin(vQ.z*.09)*2.));${S}`);
         if (fac) s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', key === 'shop' ? 'totalEmissiveRadiance=texture2D(emissiveMap,vMapUv).rgb*(.5+uNight*1.3);' : 'vec2 cw=floor(vMapUv*4.);float lt=fract(sin(dot(cw+floor(vColor.rg*91.),vec2(12.99,78.23)))*4375.85);totalEmissiveRadiance=texture2D(emissiveMap,vMapUv).rgb*step(.66,lt)*uNight;');
       };
-      l.customProgramCacheKey = () => 'tani' + (kol ? 'kol' : fac ? key === 'shop' ? 'shop' : 'fac' : key);
+      const f0 = l.onBeforeCompile; l.onBeforeCompile = (s, r) => { f0.call(l, s, r); s.uniforms.uNg = NIGHT; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNg;').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse+=diffuseColor.rgb*mix(vec3(.29,.35,.45),vec3(.05,.07,.13),uNg);'); }; // światło nieba w cieniu
+      l.customProgramCacheKey = () => 'tani2' + (kol ? 'kol' : fac ? key === 'shop' ? 'shop' : 'fac' : key);
     }
     this.C.set(m, l); return l;
   },

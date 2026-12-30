@@ -136,7 +136,7 @@ const WAT = {
   open() {
     if (!G.on) return; if (MIS.cur && !MIS.cur.job) { const m = MIS.cur, w = el('div', 'mis'), d = el('div', 'mist'), ul = el('ol'), [o, co] = this.opis(m); co.forEach(t => ul.append(el('li', '', t))); d.append(el('small', '', m.t ? this.seria(m) : ''), el('p', '', o), ul); w.append(d); return panel(m.t ? this.tyt(m) : 'W trakcie', [{ t: 'Graj dalej', go: closePanel }, { t: 'Przerwij misję', s: 'zaczniesz ją później od nowa', go() { closePanel(); MIS.fail('Przerwana'); } }], false, w); }
     const w = el('div', 'misl'), P0 = PLACE.P(), l = this.list(); if (!this.i && !G.save.mis) l.push(STORY[0]); for (const m of l) { const b = el('button'), t = el('div'); b.type = 'button'; t.append(el('small', '', this.seria(m)), el('b', '', this.tyt(m)), el('span', '', this.opis(m)[0]), el('i', '', `${zl(m.pay)} · ${m === STORY[0] ? 'molo' : Math.round(dist2(m.at(), P0)) + ' m'}`)); b.append(this.img(m, 120, 120), t); b.onclick = () => this.card(m); w.append(b); }
-    panel('Misje', [{ t: 'Szybki zarobek', s: 'taksówka, kurier, magazyn i inne prace', go: () => MENU.praca() }, { t: 'Zabawa', s: 'mecz, berek, disco, drift, wyścig', go: openFun }], false, w); $('panel').classList.add('mispan');
+    panel('Misje', [{ t: 'Szybki zarobek', s: 'taksówka, kurier, magazyn i inne prace', go: () => MENU.praca() }, { t: 'Zabawa', s: 'kulig, pościg, dostawa, mecz i inne', go: openFun }], false, w); $('panel').classList.add('mispan');
   }
 };
 nextM = () => MIS.cur || RACE.on || TAXI.on || GAME.cur ? null : WAT.tr;

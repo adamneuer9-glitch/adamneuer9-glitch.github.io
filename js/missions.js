@@ -14,7 +14,7 @@ const MIS = {
   // po porażce od razu druga próba, bez dojazdu
   again(i) { if (this.cur || panelOpen || (i.side ? WAT.c !== i : G.save.mis !== i)) return; const m = i.side ? i : STORY[i]; panel('Jeszcze raz?', [{ t: 'Spróbuj ponownie', go: () => { closePanel(); const q = m.at(); G.leaveCar(true); Object.assign(G.player, { x: q.x, z: q.z, vx: 0, vz: 0, hp: 100, down: false }); G.player.y = groundY(q.x, q.z); LAW.heat = LAW.stars = 0; G.fresh = 3; this.start(i); } }, { t: 'Później', s: 'misja poczeka na mapie', go: closePanel }], true); },
   // telefon z następnym tropem
-  next(ms = 4500) { const n = G.save.mis; setTimeout(() => { const m = STORY[n]; if (m && G.save.mis === n && !this.cur && m.call) { PHONE.sms(m.who, m.call); } }, ms); },
+  next(ms = 4500) { const n = G.save.mis; setTimeout(() => { if (WSP.on) return this.next(9000); const m = STORY[n]; if (m && G.save.mis === n && !this.cur && m.call) { PHONE.sms(m.who, m.call); } }, ms); },
   end() {
     for (const o of this.junk) { if (o.wipe) o.wipe(); else if (o instanceof Car) { o.mission = false; o.target = false; o.god = false; } else if (o instanceof Person) { o.kind === 'npc' || !o.down ? o.remove() : o.kind = 'ped'; } } this.cur = null; this.waits = []; $('tut').hidden = true; cut(); G.freeze = false; G.flee = false; G.pick = null; WIN14.off = false; const y = npc('Młody'); if (y) y.hidden = false; timeShift = null; G.target = null; G.timer = null; G.noLaw = false; HUD.obj(null); G.persist();
   }
