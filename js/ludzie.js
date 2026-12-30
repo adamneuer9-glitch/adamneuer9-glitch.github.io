@@ -2,6 +2,26 @@
 /* Realistyczne postacie: siatki i ruch z Microsoft Rocketbox (MIT), skórowanie na karcie graficznej. */
 const AVS = { kuba: 'Kuba', oskar: 'Oskar', marek: 'Marek', jin: 'Jin', adam: 'Adam', cien: 'Czarek', lena: 'Lena', sonia: 'Sonia', marta: 'Marta', iza: 'Iza' }, AV_HAIR = ['kuba', 'jin', 'adam', 'lena', 'sonia', 'marta', 'iza', 'ola'];
 for (const k in LUDZIE_D.p) TEX_LIST.push('os_' + k, 'os_' + k + '_n');
+// zimowe dodatki: czapka dopasowana do głowy modelu i szalik, wspólne siatki i materiały
+const CZAPKI = {
+  K: ['#8c2f2b', '#27405f', '#d8d2c4', '#3c4a3a', '#26282d', '#a5702f', '#5f6670', '#6b4560'], M: [], F: new Map(),
+  mat(i) { return this.M[i] ||= new T.MeshStandardMaterial({ color: this.K[i], roughness: .96, side: T.DoubleSide }); },
+  geo() {
+    if (this.g) return this.g; const L = [], R = (g, k) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), a = Math.atan2(z, x), f = 1 + k * Math.cos(a * 22); p.setX(i, x * f); p.setZ(i, z * f); } g.computeVertexNormals(); return g; }; const c = R(new T.SphereGeometry(1, 44, 12, 0, 6.2832, 0, 1.62), .014), b = R(new T.CylinderGeometry(1.05, 1.06, .42, 44, 2, true), .02); b.translate(0, -.02, 0); L.push(c, b);
+    const join = l => { const o = new T.BufferGeometry(), P = [], N = []; for (const g0 of l) { const g = g0.toNonIndexed(); P.push(...g.attributes.position.array); N.push(...g.attributes.normal.array); } o.setAttribute('position', new T.Float32BufferAttribute(P, 3)); o.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); return o; };
+    const pm = new T.IcosahedronGeometry(.24, 2); pm.translate(0, 1.1, 0); const t = new T.TorusGeometry(.082, .034, 7, 22); t.rotateX(Math.PI / 2 + .22); t.scale(1, 1.15, 1); const e = new T.BoxGeometry(.075, .27, .026, 1, 4, 1); e.rotateX(-.10); e.translate(.035, -.13, .118); return this.g = { c: join(L), p: join([...L, pm]), s: join([t, e]) };
+  },
+  // obwód głowy z siatki modelu
+  fit(d) {
+    let f = this.F.get(d.id); if (f) return f; const p = d.lod[0].attributes.position, top = Math.max(...Array.from({ length: p.count }, (_, i) => p.getY(i))); let x0 = 9, x1 = -9, z0 = 9, z1 = -9; for (let i = 0; i < p.count; i++) if (p.getY(i) > top - .12) { const x = p.getX(i), z = p.getZ(i); x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    const w = (x1 - x0) / 2, l = Math.min((z1 - z0) / 2, w * 1.24); f = { top, x: (x0 + x1) / 2, z: z1 - l, w, l }; this.F.set(d.id, f); return f;
+  },
+  daj(p, d) {
+    const G1 = this.geo(), f = this.fit(d), i = p.id * 7 % 8, add = (b, v, g, m) => { const h = new T.Object3D(); h.matrixAutoUpdate = false; h.off = [b, v]; const k = new T.Mesh(g, m); h.add(k); p.mesh.add(h); (p.zima ||= []).push(h); return k; };
+    if (p.id % 4 && f.w < .125 && !/cien|policja/.test(d.id)) { const k = add(5, new T.Vector3(f.x, f.top - .078, f.z), p.id % 3 ? G1.c : G1.p, this.mat(i)); k.scale.set(f.w + .015, .102, f.l + .015); k.rotation.x = -.2; }
+    if (p.id % 2) { const n = d.W[4].elements; add(4, new T.Vector3(n[12], n[13] + .035, n[14] + .012), G1.s, this.mat((i + 3) % 8)); }
+  }
+};
 const LU = {
   N: 22, P: [-1, 0, 1, 2, 3, 4, 4, 6, 7, 8, 4, 10, 11, 12, 1, 14, 15, 16, 1, 18, 19, 20], geo: {}, bin(s, C) { const a = atob(s), u = new Uint8Array(a.length); for (let i = 0; i < a.length; i++) u[i] = a.charCodeAt(i); return C ? new C(u.buffer) : u; },
   // kto to jest: jawne o.av, a dla starych zapisów i strojów stały wybór z cech
@@ -50,7 +70,7 @@ LSkel.B = new T.Bone(); LSkel.I = new T.Matrix4();
   const S1 = 2, S2 = 3, HD = 5, LA = 7, LF = 8, RA = 11, RF = 12, LT = 14, LC = 15, RT = 18, RC = 19;
   Person.prototype.setOutfit = function (o) {
     if (this.mesh) { scene.remove(this.mesh); this.mesh.skeleton.dispose(); this.mesh.material.dispose(); } if (/^(ped|uczen|dziecko)$/.test(this.kind) && !this.md && G.player && G.player !== this && LU.who(o) === G.player.av) { const A = ['marek', 'kuba', 'jin', 'oskar', 'adam', 'lena', 'sonia', 'marta'].filter(k => k !== G.player.av); o = { ...o, av: A[(performance.now() | 0) % A.length] }; } /* przechodzień nie może być klonem gracza */ this.outfit = o; const id = this.av = LU.who(o), d = this.md = LU.model(id), own = o.n && o.price > 0, tint = [o.t1 || own && o.top, o.t2 || own && o.legs, o.t3 || own && o.shoe, o.t4].map(c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : null);
-    const m = this.mesh = new T.SkinnedMesh(d.lod[0], LU.mat(id, tint)); m.bindMode = 'detached'; m.bind(new LSkel(), new T.Matrix4()); m.castShadow = true; m.receiveShadow = true; m.rotation.order = 'YXZ'; m.boundingSphere = d.lod[0].boundingSphere; m.frustumCulled = true; this.b = {}; for (const [n] of BONES) { const h = this.b[n] = new T.Object3D(); m.add(h); } const h = this.b.spine; h.matrixAutoUpdate = false; h.off = [S2, new T.Vector3(0, 1.1, 0)]; this.b.fR.matrixAutoUpdate = false; this.b.fR.off = [13, new T.Vector3().setFromMatrixPosition(d.W[13])]; this.tel = null; this.cl = null; this.ct = this.fa = this.acc = 0; this.k0 = new Float32Array(91); this.k1 = new Float32Array(91); this.age = 9; scene.add(m);
+    const m = this.mesh = new T.SkinnedMesh(d.lod[0], LU.mat(id, tint)); m.bindMode = 'detached'; m.bind(new LSkel(), new T.Matrix4()); m.castShadow = true; m.receiveShadow = true; m.rotation.order = 'YXZ'; m.boundingSphere = d.lod[0].boundingSphere; m.frustumCulled = true; this.b = {}; for (const [n] of BONES) { const h = this.b[n] = new T.Object3D(); m.add(h); } const h = this.b.spine; h.matrixAutoUpdate = false; h.off = [S2, new T.Vector3(0, 1.1, 0)]; this.b.fR.matrixAutoUpdate = false; this.b.fR.off = [13, new T.Vector3().setFromMatrixPosition(d.W[13])]; this.tel = null; this.cl = null; this.ct = this.fa = this.acc = 0; this.k0 = new Float32Array(91); this.k1 = new Float32Array(91); this.age = 9; this.zima = null; if (/^(ped|uczen|dziecko)$/.test(this.kind) || o.czapka) CZAPKI.daj(this, d); scene.add(m);
   };
   Person.prototype.remove = function () { scene.remove(this.mesh); this.mesh.skeleton.dispose(); this.mesh.material.dispose(); const i = G.people.indexOf(this); if (i >= 0) G.people.splice(i, 1); this.gone = true; };
   Person.prototype.pick = function (air) {
@@ -87,11 +107,11 @@ LSkel.B = new T.Bone(); LSkel.I = new T.Matrix4();
       for (let c = 0; c < 4; c++) { const A = I[n + c], B = I[n + 4 + c], C = I[n + 8 + c], t = c === 3 ? 1 : 0; O[o + c * 4] = r0 * A + r1 * B + r2 * C + t * WP[b * 3]; O[o + c * 4 + 1] = r3 * A + r4 * B + r5 * C + t * WP[b * 3 + 1]; O[o + c * 4 + 2] = r6 * A + r7 * B + r8 * C + t * WP[b * 3 + 2]; O[o + c * 4 + 3] = t; }
     }
     if (this.fc) { const c = Math.cos(this.h), s = Math.sin(this.h), hx = WP[HD * 3], hz = WP[HD * 3 + 2]; (this.hp3 ||= new T.Vector3()).set(this.x + hx * c + hz * s, this.y + WP[HD * 3 + 1], this.z - hx * s + hz * c); } else this.hp3 = null; m.skeleton.dirty = true; const tl = (k === 'text' || k === 'phone') && !this.fa; if (tl && !this.tel) { const t = this.tel = new T.Mesh(Person.telG ||= new T.BoxGeometry(.07, .145, .009), Person.telM ||= new T.MeshStandardMaterial({ color: '#0c0d10', roughness: .22 })); this.b.fR.add(t); } if (this.tel) { this.tel.visible = tl; if (tl) LU.telAt(this, k); }
-    for (const h of [this.b.spine, this.b.fR]) if (h.children.length) { h.matrix.fromArray(O, h.off[0] * 16).multiply(M.makeTranslation(h.off[1])); h.matrixWorldNeedsUpdate = true; }
+    if (this.zima) for (const h of this.zima) h.visible = cd < 34; for (const h of this.zima ? [this.b.spine, this.b.fR, ...this.zima] : [this.b.spine, this.b.fR]) if (h.children.length) { h.matrix.fromArray(O, h.off[0] * 16).multiply(M.makeTranslation(h.off[1])); h.matrixWorldNeedsUpdate = true; }
   };
   LSkel.Q = new T.Quaternion();
   // telefon leży w dłoni: oś kości dłoni wskazuje palce
   LU.telAt = (p, k) => { const W = p.md.W[13], t = p.tel; if (t.av === p.av + k) return; t.av = p.av + k; const e = W.elements; t.quaternion.setFromRotationMatrix(M.extractRotation(W)); const ax = i => v1.set(e[i * 4], e[i * 4 + 1], e[i * 4 + 2]); t.position.copy(ax(0)).multiplyScalar(.09); t.position.add(ax(1).multiplyScalar(LU.ty ?? -.03)); t.quaternion.multiply(q1.setFromEuler(eu.set(LU.r?.[0] ?? 0, LU.r?.[1] ?? 0, LU.r?.[2] ?? 1.57))); };
 }
 // przechodnie: stonowane, zimowe kolory
-{ const C1 = ['#6b2a22', '#8a5a2c', '#3f5c3a', '#2f5560', '#2f4470', '#4a3c55', '#b9b1a0', '#5c6066', '#24262b'], C2 = ['#23272e', '#33425a', '#4a4436', '#5b4a38', '#6f7a88']; ['marek', 'kuba', 'jin', 'oskar', 'adam', 'cien', 'stefan', 'stefan', 'lena', 'sonia', 'marta', 'iza', 'sonia', 'adam'].forEach((av, i) => { const o = pedPool[i]; o.av = av; if (i % 3) o.t1 = C1[(i * 5) % C1.length]; if (i % 2) o.t2 = C2[(i * 3) % C2.length]; }); }
+{ const C1 = ['#6b2a22', '#8a5a2c', '#3f5c3a', '#2f5560', '#2f4470', '#4a3c55', '#b9b1a0', '#5c6066', '#24262b', '#7c6a4c', '#39454f'], C2 = ['#23272e', '#33425a', '#4a4436', '#5b4a38', '#6f7a88', '#1b1d21', '#4b5a78'], A = ['marek', 'lena', 'jin', 'sonia', 'adam', 'marta', 'stefan', 'iza', 'kuba', 'cien', 'lena', 'oskar', 'marta', 'adam', 'sonia']; pedPool.forEach((o, i) => { o.av = A[i % A.length]; if (i % 7) o.t1 = C1[(i * 5 + (i / 15 | 0) * 3) % C1.length]; if (i % 4) o.t2 = C2[(i * 3 + (i / 15 | 0)) % C2.length]; }); }

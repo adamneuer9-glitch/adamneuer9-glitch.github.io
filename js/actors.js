@@ -271,7 +271,7 @@ function personGeometry(o) {
 }
 let pMat;
 function randOutfit(i) { const f = i % 2, fit = ['puff', 'hood', 'puff', 'bomber', 'puff'][i % 5], C = ['#2f4a4a', '#3b4030', '#4a5160', '#6b3a34', '#8a6b45', '#2c3a55', '#59606b', '#7d2f3c', '#c9bda6', '#23262e'], a = C[(i * 3 + 1) % 10], b = C[(i * 7 + 4) % 10]; return { skin: SKIN[(i * 3) % 5], hair: HAIR[(i * 5 + 1) % 6], top: a, top2: b === a ? '#c9bda6' : b, legs: ['#1d232e', '#33496e', '#2b2a28', '#1c1d22', '#3a4034', '#454c5a'][(i * 5) % 6], shoe: ['#5b3a26', '#23211f', '#3b2f28'][i % 3], long: f, fit, hs: i % 3 ? (f ? 'beaniel' : 'beanie') : f ? HSF[(i >> 1) % 4] : HS[(i >> 1) % 3], acc: ['scarf', 'pack', 'scarf', '', 'scarf', 'pack', ''][i % 7], sc: C[(i * 5 + 7) % 10], pc: C[(i * 9 + 2) % 10], glove: i % 2 ? '#23211f' : '#3b2f28' }; }
-const pedPool = []; for (let i = 0; i < 14; i++) pedPool.push(randOutfit(i));
+const pedPool = []; for (let i = 0; i < 30; i++) pedPool.push(randOutfit(i));
 class Person {
   constructor(kind, outfit, x, z, h = 0) {
     this.id = ++ids; this.kind = kind; this.x = x; this.z = z; this.h = h; this.y = groundY(x, z); this.vy = 0; this.vx = this.vz = 0; this.hp = 100; this.phase = Math.random() * 6; this.v = 0; this.punch = 0; this.downT = 0;
