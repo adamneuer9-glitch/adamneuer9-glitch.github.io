@@ -36,7 +36,7 @@ const MUZ = {
     if ((this.t -= dt) > 0) return; this.t = .8; if (!this.ok) this.init(); for (const k in this.D) if (!ROOMS[k].g && !G.room && dist2(POI[k], G.player) < 42) { PIO.gotowe(k); break; }
   },
   // psy kolegów
-  koledzy(dt) { for (const [k, d] of this.psy) if (!NET.peers.get(k)?.ps) { scene.remove(d.g); this.psy.delete(k); } for (const [k, r] of NET.peers) { const s = r.ps; if (!s) continue; let d = this.psy.get(k); if (!d) { d = Object.create(PIES); d.g = null; d.sq = 0; d.ph = 0; d.daj('net', s[0], s[1], s[2]); this.psy.set(k, d); } d.cel = s; d.step(dt); } },
+  koledzy(dt) { for (const [k, d] of this.psy) if (!NET.peers.get(k)?.ps) { scene.remove(d.g); this.psy.delete(k); } for (const [k, r] of NET.peers) { const s = r.ps; if (!s) continue; let d = this.psy.get(k); if (d && d.f !== s[4]) { scene.remove(d.g); this.psy.delete(k); d = null; } if (!d) { d = Object.create(PIES); d.g = null; d.K = FUT[s[4] | 0]; d.f = s[4]; d.sq = 0; d.ph = 0; d.daj('net', s[0], s[1], s[2]); this.psy.set(k, d); } d.cel = s; d.step(dt); } },
   bufet() { PIO.kup('Kasa muzeum', ['czeko', 'plakat', 'ksiazka', 'roza'], () => this.bufet(), 'Wstęp wolny. Pamiątki trafiają do plecaka.'); },
   opis(t) { HUD.toast(t); SND.clue(); },
   room(k, q) { this[k](q); },
