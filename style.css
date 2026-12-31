@@ -294,3 +294,6 @@ body:has(#sw:not([hidden])) #spd{visibility:hidden}}
 body:has(#wpas:not([hidden])) #ban{top:calc(92px + var(--t))}
 @media(orientation:portrait) and (pointer:coarse){#wpas{top:calc(122px + var(--t));left:auto;right:14px;transform:none;width:190px}#big{padding-top:30vh}}
 .nowe+*{margin-top:4px}#pl:has(.nowe)>button:last-child{background:var(--amb);border-radius:14px;color:#14181d;text-align:center;justify-content:center;font-weight:700}
+.suwak{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);width:min(440px,80vw);z-index:60;background:rgba(14,18,26,.9);color:#fff;border-radius:16px;padding:14px 18px;display:grid;gap:10px;text-align:center;font-size:17px}
+.suwak div{position:relative;height:26px;border-radius:13px;background:#39465a;overflow:hidden}.suwak i{position:absolute;top:0;bottom:0;background:#3fbf6f}.suwak u{position:absolute;top:0;bottom:0;width:5px;margin-left:-2px;background:#fff}
+.suwak button{min-height:48px;border:0;border-radius:12px;background:#ffc83d;color:#1b1e23;font:800 18px inherit;font-weight:800;font-size:18px}

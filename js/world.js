@@ -36,6 +36,7 @@ function groundY(x, z) {
     const u = ((x + HALF) % P + P) % P, v = ((z + HALF) % P + P) % P;
     y = u > 7 && u < P - 7 && v > 7 && v < P - 7 ? .15 : 0;
   } else y = 0;
+  if (x < -284 || x > 277 || (x > -269 && x < 261)) return y;
   for (const r of RAMPS) {
     const dx = x - r.x, dz = z - r.z; if (dx * dx + dz * dz > 120) continue;
     const s = Math.sin(r.h), c = Math.cos(r.h), f = dx * s + dz * c, q = dx * c - dz * s;
