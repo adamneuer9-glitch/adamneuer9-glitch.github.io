@@ -6,6 +6,8 @@ const LAT = {
   M: { A: '.-', E: '.', G: '--.', I: '..', K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', R: '.-.', S: '...', T: '-', W: '.--' },
   ZN: s => s.replace(/\./g, '• ').replace(/-/g, '▬ ').trim(),
   init() { for (const k in this.D) { const [x, z, h] = this.D[k]; POI[k] = { x, z }; PLACE.doors[k] = { x: x + Math.sin(h) * 1.6, z: z + Math.cos(h) * 1.6, h }; } this.ok = 1; },
+  // własny kolor światła, a bez klucza: kolor kolegi
+  lkol() { if (G.save.lk != null) return G.save.lk | 0; for (const r of NET.peers.values()) if (r.lk != null) return r.lk; return 0; },
   step(dt) {
     if (!this.ok) this.init(); if ((this.t -= dt) < 0) { this.t = .9; if (!G.room) for (const k in this.D) if (!ROOMS[k].g && dist2(POI[k], G.player) < 42) { PIO.gotowe(k); break; } }
     this.snop(dt); if (G.room === 'lat' && this.so) this.so.rotation.y += dt * (this.zg ? 0 : .5); if (this.kut) this.plyn(dt); if (this.q && (G.room !== this.q.room || this.q.mis !== MIS.cur)) this.zamknij(null);
@@ -15,7 +17,7 @@ const LAT = {
   snop(dt) {
     const on = !G.room && !this.zg && ENV.night > .25 && dist2(G.cam, this.gp ||= { x: this.X, z: this.Z }) < 420; if (!on) { if (this.sn) this.sn.visible = false; return; }
     if (!this.sn) { const L = 95, q = [0, Math.PI].map(a => new T.CylinderGeometry(7, .5, L, 14, 1, true).translate(0, L / 2, 0).rotateX(Math.PI / 2).rotateY(a).toNonIndexed()), g = new T.BufferGeometry(), P = [], C = []; for (const u of q) { const p = u.attributes.position; for (let i = 0; i < p.count; i++) { P.push(p.getX(i), p.getY(i), p.getZ(i)); const v = Math.max(0, 1 - Math.hypot(p.getX(i), p.getZ(i)) / L); C.push(v, v, v); } } g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); this.sn = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .2, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false })); this.sn.position.set(this.X, 25.4, this.Z); scene.add(this.sn); }
-    this.sn.visible = true; this.sn.rotation.y += dt * .5; this.sn.material.color.set(this.KOL[G.save.lk | 0]); this.sn.material.opacity = .22 * clamp((ENV.night - .25) * 2, 0, 1);
+    this.sn.visible = true; this.sn.rotation.y += dt * .5; this.sn.material.color.set(this.KOL[this.lkol()]); this.sn.material.opacity = .22 * clamp((ENV.night - .25) * 2, 0, 1);
   },
   /* ---- alfabet Morse’a: odbiór (lampa miga, wybierasz literę) i nadawanie ---- */
   okno(t) { const e = el('div', 'niebo mors'), b = el('b', '', t), l = el('div', 'lampa'), w = el('div', 'slowo'), r = el('div', 'klaw'), x = el('button', 'cicho', 'Zakończ'); x.onclick = () => this.zamknij(null); e.append(b, l, w, r); if (!MIS.cur) e.append(x); document.body.append(e); G.freeze = true; return this.q = { e, b, l, w, r, i: 0, zle: 0, T: [], room: G.room, mis: MIS.cur }; },
