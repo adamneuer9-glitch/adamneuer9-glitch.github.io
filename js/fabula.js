@@ -105,11 +105,11 @@ const CORKA = [
 CORKA.forEach((m, i) => { m.side = 1; m.no = i; });
 
 const WAT = {
-  get n() { return G.save.cor | 0; }, get c() { return CORKA[this.n] || null; }, get q() { return NOCNA[G.save.noc | 0] || null; },
+  get n() { return G.save.cor | 0; }, get c() { return CORKA[this.n] || null; }, S: { n: { k: 'noc', n: 'Nocna zmiana', get l() { return NOCNA; } }, m: { k: 'muz', n: 'Pusta rama', get l() { return RAMA; } } }, sq(s) { const q = this.S[s]; return q ? q.l[G.save[q.k] | 0] || null : null; }, get q() { return this.sq('n') || this.sq('m'); },
   // fabuła o Idze czeka, aż ktoś ją zacznie w Porcie albo z listy
   get i() { return G.save.mis || G.save.start === 'M' || G.save.wat === 'i' ? STORY[G.save.mis] || null : null; },
-  list() { if (!this.p2) this.place(); return [this.c, this.i, this.q].filter(Boolean); },
-  get tr() { if (!this.p2) this.place(); const w = G.save.wat || (G.save.mis || G.save.start === 'M' ? 'i' : 'c'); return w === '0' ? null : (w === 'n' ? this.q || this.c || this.i : w === 'i' ? this.i || this.c || this.q : this.c || this.i || this.q); },
+  list() { if (!this.p2) this.place(); return [this.c, this.i, this.sq('n'), this.sq('m')].filter(Boolean); },
+  get tr() { if (!this.p2) this.place(); const w = G.save.wat || (G.save.mis || G.save.start === 'M' ? 'i' : 'c'); return w === '0' ? null : (this.S[w] ? this.sq(w) || this.c || this.i || this.q : w === 'i' ? this.i || this.c || this.q : this.c || this.i || this.q); },
   near() { const l = this.list(), p = PLACE.P(); return l.sort((a, b) => dist2(a.at(), p) - dist2(b.at(), p))[0] || null; },
   key: m => m.ser || (m.side ? 'c' : 'i'),
   run(m) { closePanel(); if (PLACE.why()) return HUD.toast(PLACE.why()); if (G.room) PLACE.leave(true); G.save.wat = this.key(m); if (m === STORY[0] && !G.save.mis) G.leaveCar(true); MIS.start(m.side ? m : G.save.mis); },
@@ -122,11 +122,11 @@ const WAT = {
     const h = this.n > 0 && this.n < 5 && !(MIS.cur && MIS.cur.side && !MIS.cur.ser && MIS.cur.no === 0) || this.n > 5 && !(MIS.cur?.side); this.pre.hidden = h; this.pre.mesh.visible = !h && dist2(this.pre, G.cam) < 90;
   },
   // po zaliczeniu: wiadomość z następnym krokiem
-  next(o) { if (o?.ser) { const q = this.q; if (q) setTimeout(() => { if (this.q === q && !MIS.cur) PHONE.sms(q.who, q.call); }, 4500); return; } const n = this.n, m = this.c; if (m) setTimeout(() => { if (this.n === n && !MIS.cur) PHONE.sms(m.who, m.call); }, 4500); else if (this.i || !G.save.mis) setTimeout(() => HUD.toast('Nowa historia czeka na liście misji'), 6000); },
+  next(o) { if (o?.ser) { const q = this.sq(o.ser); if (q) setTimeout(() => { if (this.sq(o.ser) === q && !MIS.cur) PHONE.sms(q.who, q.call); }, 4500); return; } const n = this.n, m = this.c; if (m) setTimeout(() => { if (this.n === n && !MIS.cur) PHONE.sms(m.who, m.call); }, 4500); else if (this.i || !G.save.mis) setTimeout(() => HUD.toast('Nowa historia czeka na liście misji'), 6000); },
   // obrazek: wycinek mapy z punktem startu
   img(m, w = 300, h = 150) { const c = el('canvas'), a = m.at(), k = Math.min(3, devicePixelRatio), g = c.getContext('2d'), z = 1.25; c.width = w * k; c.height = h * k; g.scale(k, k); if (mapC) { g.translate(w / 2 - a.x * z, h / 2 - a.z * z); g.scale(z, z); g.drawImage(mapC, -890, -1568, 1288, 2290); } pinAt(g, c.width / 2, c.height / 2, 15 * k, m.side ? '#c4302b' : '#ff7a1a', BANG); return c; },
   opis: m => m.side ? [m.op, m.co] : OPIS[STORY.indexOf(m)] || [m.place, []],
-  tyt: m => m.t[0] + m.t.slice(1).toLowerCase(), seria: m => m.ser ? `Nocna zmiana, część ${m.no + 1} z ${NOCNA.length}` : m.side ? `Córka prezesa, część ${m.no + 1} z ${CORKA.length}` : `Zaginiona Iga, część ${STORY.indexOf(m) + 1} z ${STORY.length}`,
+  tyt: m => m.t[0] + m.t.slice(1).toLowerCase(), seria: m => m.ser ? `${WAT.S[m.ser].n}, część ${m.no + 1} z ${WAT.S[m.ser].l.length}` : m.side ? `Córka prezesa, część ${m.no + 1} z ${CORKA.length}` : `Zaginiona Iga, część ${STORY.indexOf(m) + 1} z ${STORY.length}`,
   // podgląd jednej misji
   card(m, here) {
     const [o, co] = this.opis(m), w = el('div', 'mis'), d = el('div', 'mist'), ul = el('ol'); co.forEach(t => ul.append(el('li', '', t))); d.append(el('small', '', this.seria(m)), el('p', '', o), ul); const f = el('div', 'misf'); f.append(el('span', '', `Nagroda ${zl(m.pay)}`), el('span', '', `${m.place}, ${Math.round(dist2(m.at(), PLACE.P()))} m stąd`)); d.append(f); const L = el('div', 'misb'); w.append(this.img(m, 260, 250), d);

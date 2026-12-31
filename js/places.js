@@ -15,7 +15,9 @@ const ROOMS = {
   // lz: budowane dopiero, gdy ktoś podejdzie; wk: gdzie chodzą klienci
   bied: { n: 'Biedronka', sub: 'Zakupy i praca przy towarze', go: 'Wejdź do Biedronki', lz: 1, wk: [10, 3.2, 4], x: RX, z: 760, w: 26, d: 18, h: 4.4, hr: 13, st: 1, vol: .18, sky: ['#fbfcff', '#a9a49a', .95], sun: ['#fffaf0', 1.9] },
   pol: { n: 'Komisariat', sub: 'Zlecenia od dyżurnego', go: 'Wejdź na komisariat', lz: 1, x: RX, z: 860, w: 18, d: 13, h: 3.5, hr: 12, st: -1, vol: 0, sky: ['#f4f8ff', '#8f9298', .95], sun: ['#fff6ea', 1.8] },
-  dw: { n: 'Dworzec Pionki', sub: 'Pociągi do Garbatki i Bąkowca', go: 'Wejdź na dworzec', lz: 1, x: RX, z: 960, w: 22, d: 12, h: 5.4, hr: 12, st: -1, vol: 0, sky: ['#fff0d8', '#8a7256', .85], sun: ['#ffe9c8', 1.8] }
+  dw: { n: 'Dworzec Pionki', sub: 'Pociągi do Garbatki i Bąkowca', go: 'Wejdź na dworzec', lz: 1, x: RX, z: 960, w: 22, d: 12, h: 5.4, hr: 12, st: -1, vol: 0, sky: ['#fff0d8', '#8a7256', .85], sun: ['#ffe9c8', 1.8] },
+  muz: { n: 'Muzeum w Kozienicach', sub: 'Obrazy, gabloty i pamiątki', go: 'Wejdź do muzeum', lz: 1, x: RX, z: 1060, w: 24, d: 16, h: 5, hr: 12, st: -1, vol: 0, sky: ['#fff2dc', '#8a6a52', .9], sun: ['#ffe8c4', 1.9] },
+  osp: { n: 'Remiza OSP Garbatka', sub: 'Wóz strażacki i dyżury', go: 'Wejdź do remizy', lz: 1, x: RX, z: 1160, w: 22, d: 14, h: 4.8, hr: 12, st: -1, vol: 0, sky: ['#f6faff', '#96938e', .95], sun: ['#fff6ea', 1.9] }
 };
 const R0z = k => ROOMS[k].dance?.z ?? 0, inRoom = p => p.x < -1000;
 /* pomocnicze: napisy na szyldach i ekranach */
@@ -113,7 +115,7 @@ const PLACE = {
       a(B(2.6, 1.05, .8, 4.6, .52, -1.2), '#e2c4bf'); a(B(2.8, .07, .95, 4.6, 1.08, -1.2), '#fbf5f1'); a(B(.44, .3, .04, 4.2, 1.3, -1.25, -.15), '#1b1e23'); S(4.6, -1.2, 2.8, 1, 1.2); sign('Studio Blask', 3.6, .7, 4.6, 2.75, z0 + .04, 0, { bg: '#f3e6e1', fg: '#8a2f5c', wt: 700, res: 1024 }); a(B(3, .42, .9, -2.2, .28, D2 - .8), '#8a4a5c'); a(B(3, .75, .22, -2.2, .7, D2 - .36), '#7a3f50'); for (const s of [-1, 1]) a(B(.2, .6, .9, -2.2 + s * 1.5, .4, D2 - .8), '#7a3f50'); S(-2.2, D2 - .8, 3.3, 1, 1); a(C(.42, .42, .04, -2.2, .46, D2 - 2.1, 24), '#fbf5f1'); a(C(.04, .04, .44, -2.2, .23, D2 - 2.1, 8), '#c99a6a'); a(C(.3, .24, .5, W2 - .8, .25, -D2 + .8, 16), '#fbf5f1'); for (let i = 0; i < 9; i++) a(tr(new T.SphereGeometry(.26, 8, 6), W2 - .8 + Math.sin(i * 2.4) * .24, .75 + i * .11, -D2 + .8 + Math.cos(i * 2.4) * .24), i % 2 ? '#4d6a4a' : '#5f7f58'); for (const x of [-5, 0, 5]) gl(B(2.6, .05, .5, x, h - .02, -1), '#fff2e6', 1.3);
       who({ ...OUTFITS.start, av: 'ola', t1: '#24262b', t2: '#17181c', m1: '#a3121f', m2: '#4a2a1c', m3: 3, m8: 2, m4: '#d06a4a' }, 4.6, -2.2, 0); who({ ...rO(3), av: 'marta' }, -5.6 + .9, z0 + 2.3, Math.PI * .9); who({ ...rO(7), av: 'halina' }, -.4, D2 - 2.4, 2.6); pt(4.6, 0, 'Studio Blask', () => MENU.uroda(), 2.4); pt(-3.2, z0 + 1.9, 'Usiądź do makijażu', () => WARD.salon(), 1.7);
     } else if (R.skl != null) { SKLEPY.room(R, { a, B, C, gl, S, sign, pt, who, floor, wall, exit, g, rO, W2, D2 });
-    } else if (R.lz) { PIO.room(k, { a, B, C, gl, S, sign, pt, who, floor, wall, exit, rO, W2, D2, h, w });
+    } else if (R.lz) { (PIO[k] ? PIO : MUZ).room(k, { g, a, B, C, gl, S, sign, pt, who, floor, wall, exit, rO, W2, D2, h, w });
     } else if (R.szk) { SCHOOL.room(R, { a, B, C, gl, S, sign, pt, who, floor, wall, exit, g, rO, W2, D2 });
     } else {
       floor('pave', null, '#f7f5f0', .12, 14); wall('#eef0f1', '#d9dcde', .25); exit(0, D2 - .02); const SH = [['CIUCHY', '#8c4a34', 'ciuchy'], ['URODA', '#a03a6e', 'uroda'], ['AUTO GADŻETY', '#2b3f63', 'gadzety'], ['SALON AUT', '#15171c', 'salon'], ['GALERIA SZTUKI', '#7a2733', 'sztuka']];
