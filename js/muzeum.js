@@ -91,7 +91,7 @@ async function gas(p, txt) {
 JOBS.list.strazak = { n: 'Strażak', s: 'wozem do 3 pożarów w Garbatce', pay: 'do 900 zł' };
 JOBS.strazak = async function (pay) {
   G.noLaw = true; const D = PLACE.doors.osp, p = G.player; if (dist2(D, p) > 45) { Object.assign(p, { x: D.x, z: D.z, h: D.h, vx: 0, vz: 0 }); p.y = groundY(D.x, D.z); G.fresh = 3; } await say('Ola z OSP', 'Trzy zgłoszenia naraz! Bierz wóz, ja kieruję przez radio.'); const c = MUZ.woz(D), L = [[118, -210], [-207, 8], [-92, -246.6], [60, -300], [-150, -60]].map(q => wolne(GP(...q), 1.6)).filter(q => dist2(q, D) > 60).sort(() => Math.random() - .5).slice(0, 3), b = G.save.osp ? 1.2 : 1; await getIn(c, 'Wsiądź do wozu strażackiego');
-  for (let i = 0; i < 3; i++) { const q = L[i]; G.timer = 40 + dist2(q, c) / 5; await goTo(q, `Pożar ${i + 1} z 3: jedź na sygnale`, { r: 16, slow: true }); await gas(q, 'Wysiądź i podejdź do ognia'); const t = G.timer; G.timer = null; pay((180 + Math.min(120, t * 2.5)) * b); if (i < 2) { HUD.toast('Ugaszone! Następny'); if (p.car !== c) await getIn(c, 'Wracaj do wozu'); } } c.siren = false;
+  for (let i = 0; i < 3; i++) { const q = L[i]; G.timer = 80 + dist2(q, c) / 2.6; await goTo(q, `Pożar ${i + 1} z 3: jedź na sygnale`, { r: 16, slow: true }); await gas(q, 'Wysiądź i podejdź do ognia'); const t = G.timer; G.timer = null; pay((180 + Math.min(120, t * 1.4)) * b); if (i < 2) { HUD.toast('Ugaszone! Następny'); if (p.car !== c) await getIn(c, 'Wracaj do wozu'); } } c.siren = false;
 };
 
 /* ---- Pusta rama: trzy części ---- */

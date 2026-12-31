@@ -105,10 +105,10 @@ const CORKA = [
 CORKA.forEach((m, i) => { m.side = 1; m.no = i; });
 
 const WAT = {
-  get n() { return G.save.cor | 0; }, get c() { return CORKA[this.n] || null; }, S: { n: { k: 'noc', n: 'Nocna zmiana', get l() { return NOCNA; } }, m: { k: 'muz', n: 'Pusta rama', get l() { return RAMA; } }, k: { k: 'kin', n: 'Ostatni seans', get l() { return SEANS; } } }, sq(s) { const q = this.S[s]; return q ? q.l[G.save[q.k] | 0] || null : null; }, get q() { return this.sq('n') || this.sq('m') || this.sq('k'); },
+  get n() { return G.save.cor | 0; }, get c() { return CORKA[this.n] || null; }, S: { n: { k: 'noc', n: 'Nocna zmiana', get l() { return NOCNA; } }, m: { k: 'muz', n: 'Pusta rama', get l() { return RAMA; } }, k: { k: 'kin', n: 'Ostatni seans', get l() { return SEANS; } }, l: { k: 'lis', n: 'List w książce', get l() { return LISTY; } } }, sq(s) { const q = this.S[s]; return q ? q.l[G.save[q.k] | 0] || null : null; }, get q() { return this.sq('n') || this.sq('m') || this.sq('k') || this.sq('l'); },
   // fabuła o Idze czeka, aż ktoś ją zacznie w Porcie albo z listy
   get i() { return G.save.mis || G.save.start === 'M' || G.save.wat === 'i' ? STORY[G.save.mis] || null : null; },
-  list() { if (!this.p2) this.place(); return [this.c, this.i, this.sq('n'), this.sq('m'), this.sq('k')].filter(Boolean); },
+  list() { if (!this.p2) this.place(); return [this.c, this.i, this.sq('n'), this.sq('m'), this.sq('k'), this.sq('l')].filter(Boolean); },
   get tr() { if (!this.p2) this.place(); const w = G.save.wat || (G.save.mis || G.save.start === 'M' ? 'i' : 'c'); return w === '0' ? null : (this.S[w] ? this.sq(w) || this.c || this.i || this.q : w === 'i' ? this.i || this.c || this.q : this.c || this.i || this.q); },
   near() { const l = this.list(), p = PLACE.P(); return l.sort((a, b) => dist2(a.at(), p) - dist2(b.at(), p))[0] || null; },
   key: m => m.ser || (m.side ? 'c' : 'i'),
