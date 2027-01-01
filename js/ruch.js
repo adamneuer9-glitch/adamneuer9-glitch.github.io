@@ -23,7 +23,7 @@ const RUCH = {
   },
   zawroc(u) { const n = u.i - u.dir; u.dir *= -1; u.off *= -1; if (n >= 0 && n < u.r.P.length) u.i = n; },
   auta(tr) {
-    if (tr.length >= Math.min(CFG.traffic, touch ? EKO.v > 1 ? NET.peers.size && SET.lv > 4 ? 2 : 3 : 5 : 9)) return; const q = this.punkt(G.fresh ? 30 : 90, 150, 5); if (!q) return; const [r, i, x, z] = q, dir = Math.random() < .5 ? 1 : -1, A = r.P[dir > 0 ? i : i + 1], B = r.P[dir > 0 ? i + 1 : i], l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, ux = (B[0] - A[0]) / l, uz = (B[1] - A[1]) / l, off = Math.min(1.9, r.w / 4), o = { x: x - uz * off, z: z + ux * off };
+    if (tr.length >= Math.min(CFG.traffic, touch ? EKO.v > 1 ? NET.peers.size && (SET.lv > 4 || !SET.q) ? 2 : 3 : 5 : 9)) return; const q = this.punkt(G.fresh ? 30 : 90, 150, 5); if (!q) return; const [r, i, x, z] = q, dir = Math.random() < .5 ? 1 : -1, A = r.P[dir > 0 ? i : i + 1], B = r.P[dir > 0 ? i + 1 : i], l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, ux = (B[0] - A[0]) / l, uz = (B[1] - A[1]) / l, off = Math.min(1.9, r.w / 4), o = { x: x - uz * off, z: z + ux * off };
     if (dist2(o, G.player) < 110 && inView(o) && !G.fresh || insideSolid(o.x, o.z, 1.1) || G.cars.some(c => dist2(c, o) < 13)) return; const t = randType(), c = new Car(t, paintFor(t), o.x, o.z, Math.atan2(ux, uz)); new UliDriver(c, r, dir > 0 ? i + 1 : i, dir); c.vx = ux * 7; c.vz = uz * 7;
   }
 };

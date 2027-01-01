@@ -290,7 +290,7 @@ class Person {
     const k = 1 - Math.exp(-10 * dt); this.vx = lerp(this.vx, dx * sp, k); this.vz = lerp(this.vz, dz * sp, k); if (Math.hypot(dx, dz) > .1 && !this.lockH) this.h += angDiff(Math.atan2(dx, dz), this.h) * (1 - Math.exp(-12 * dt)); this.phys(dt);
   }
   phys(dt) {
-    this.x += this.vx * dt; this.z += this.vz * dt; if (!this.sit && !this.down && !this.car && !this.ride && !this.hidden) pushCars(this, .28); pushCircle(this, .34, this.y); const g = groundY(this.x, this.z);
+    this.x += this.vx * dt; this.z += this.vz * dt; if (!this.sit && !this.down && !this.car && !this.ride && !this.hidden) pushCars(this, .28); if (!this.kosm) pushCircle(this, .34, this.y); const g = groundY(this.x, this.z);
     if (this.y > g + .02 || this.vy > 0) { this.vy -= 16 * dt; this.y += this.vy * dt; if (this.y <= g) { this.y = g; this.vy = 0; } } else this.y = lerp(this.y, g, 1 - Math.exp(-20 * dt));
     if (this.x > SALX) { bound(this); this.x = Math.min(this.x, wsch(this.x, this.z)); } this.v = Math.hypot(this.vx, this.vz);
   }

@@ -1,0 +1,69 @@
+/* Dodatki do ubrania: plecaki, okulary, słuchawki, czapki, szaliki, łańcuchy. Wszystkie kształty narysowane w kodzie. */
+'use strict';
+const DOD = {
+  S: { dp: 'Plecak', dg: 'Głowa', dk: 'Okulary', ds: 'Szyja' },
+  D: {
+    p_gra: { s: 'dp', n: 'Plecak granatowy', c: '#1f3357', c2: '#c9ced6', price: 180 }, p_czar: { s: 'dp', n: 'Plecak czarny miejski', c: '#17191d', c2: '#3a3e46', price: 260 }, p_braz: { s: 'dp', n: 'Plecak brązowy', c: '#8a5a2c', c2: '#3b2716', price: 320 }, p_roz: { s: 'dp', n: 'Plecak różowy', c: '#d9709a', c2: '#fbe3ec', price: 240 }, p_las: { s: 'dp', n: 'Plecak leśny', c: '#44543a', c2: '#23291e', price: 350 }, p_czer: { s: 'dp', n: 'Plecak czerwony', c: '#a8262c', c2: '#1d1e22', price: 220 },
+    g_sluch: { s: 'dg', n: 'Słuchawki', c: '#1b1d22', c2: '#c7ccd4', price: 420 }, g_slub: { s: 'dg', n: 'Słuchawki białe', c: '#e9ebee', c2: '#a8adb6', price: 460 }, g_dasz: { s: 'dg', n: 'Czapka z daszkiem', c: '#1d2a44', price: 120 }, g_dasc: { s: 'dg', n: 'Czarna z daszkiem', c: '#16171a', price: 120 }, g_zim: { s: 'dg', n: 'Czapka zimowa', m: 4, price: 90 }, g_zimc: { s: 'dg', n: 'Czapka z pomponem', m: 0, pom: 1, price: 110 },
+    o_czar: { s: 'dk', n: 'Okulary przeciwsłoneczne', c: '#101114', l: '#0b0d12', price: 190 }, o_zlo: { s: 'dk', n: 'Okulary w złotej oprawie', c: '#b98a3a', l: '#2a1d12', price: 340 }, o_kor: { s: 'dk', n: 'Okulary zwykłe', c: '#2a2422', l: null, price: 150 },
+    s_zlo: { s: 'ds', n: 'Złoty łańcuch', c: '#d3a23c', lan: 1, price: 900 }, s_sre: { s: 'ds', n: 'Srebrny łańcuch', c: '#c9ced6', lan: 1, price: 500 }, s_sza: { s: 'ds', n: 'Szalik granatowy', m: 1, price: 80 }, s_szc: { s: 'ds', n: 'Szalik czerwony', m: 0, price: 80 }
+  },
+  // stroje ze sklepu niosą swoje dodatki, póki gracz nie wybierze innych
+  A: { pack: ['dp', 'p_braz'], phones: ['dg', 'g_sluch'], shades: ['dk', 'o_czar'], chain: ['ds', 's_zlo'], scarf: ['ds', 's_sza'] },
+  F: new Map(), G: new Map(), M: {},
+  mat(c, m = 0, r = .8) { return this.M[c + m + r] ||= new T.MeshStandardMaterial({ color: c, metalness: m, roughness: r, side: T.DoubleSide }); },
+  szklo(c) { return this.M['s' + c] ||= c ? new T.MeshStandardMaterial({ color: c, roughness: .08, metalness: .35, envMapIntensity: 1.6, transparent: true, opacity: .93 }) : new T.MeshStandardMaterial({ color: '#dfe9f2', roughness: .05, transparent: true, opacity: .16, depthWrite: false }); },
+  // miary twarzy i głowy brane z siatki modelu: oczy, grzbiet nosa, skronie, szyja
+  miary(d) {
+    let f = this.F.get(d.id); if (f) return f; const g = d.lod[0], P = g.attributes.position, U = g.attributes.uv, n = P.count, E = [[0, 0, 0, 0], [0, 0, 0, 0]]; let zn = -9, sx = 0;
+    for (let i = 0; i < n; i++) { const u = U.getX(i) * 1280, v = (1 - U.getY(i)) * 768, y = P.getY(i); if (y < 1.2) continue; for (const s of [0, 1]) if (Math.hypot(u - (s ? 1058 : 990), v - 151) < 15) { const e = E[s]; e[0] += P.getX(i); e[1] += y; e[2] = Math.max(e[2], P.getZ(i)); e[3]++; } }
+    const top = CZAPKI.fit(d), cx = top.x, e = E.map(q => q[3] ? [q[0] / q[3], q[1] / q[3], q[2]] : null), y = e[0] && e[1] ? (e[0][1] + e[1][1]) / 2 : top.top - .125, ro = e[0] && e[1] ? clamp(Math.abs(e[0][0] - e[1][0]) / 2, .028, .036) : .032;
+    let zu = 0, nu = 0; for (let i = 0; i < n; i++) { const Y = P.getY(i), X = P.getX(i) - cx, Z = P.getZ(i); if (Math.abs(Y - y) < .014 && Math.abs(X) < .012) zn = Math.max(zn, Z); if (Math.abs(Y - y + .012) < .03 && Math.abs(Z - top.z) < .045) sx = Math.max(sx, Math.abs(X)); } if (zn < 0) zn = (e[0]?.[2] ?? top.z + .1); sx = clamp(sx || top.w, .07, .105);
+    f = { x: cx, y, ro, zn, sx, zs: top.z, top: top.top, w: top.w, l: top.l, fit: top }; this.F.set(d.id, f); return f;
+  },
+  geo(k, d) {
+    const q = k + d.id; let g = this.G.get(q); if (g) return g; const f = this.miary(d), V = (x, y, z) => new T.Vector3(x, y, z), rura = (L, r, n = 20, zam = false) => new T.TubeGeometry(new T.CatmullRomCurve3(L, zam), n, r, 7, zam);
+    if (k === 'okul') {
+      const R = [], S = [], w = f.ro * .86, h = f.ro * .66, z = f.zn + .006; for (const s of [-1, 1]) {
+        const X = f.x + s * f.ro * 1.04, K = [], wyg = x => z - .004 - Math.pow(Math.abs(x - f.x) / .075, 2) * .02; for (let i = 0; i < 22; i++) { const a = i / 22 * 6.2832, c = Math.cos(a), b = Math.sin(a), e = (v, p) => Math.sign(v) * Math.pow(Math.abs(v), p), x = X + e(c, .72) * w; K.push(V(x, f.y - .002 + e(b, .72) * h * (b < 0 ? 1.08 : .92), wyg(x))); } R.push(rura(K, .0021, 44, true));
+        const o = new T.BufferGeometry(), p = []; for (let i = 0; i < 22; i++) { const a = K[i], b = K[(i + 1) % 22]; p.push(X, f.y - .002, wyg(X) + .002, a.x, a.y, a.z, b.x, b.y, b.z); } o.setAttribute('position', new T.Float32BufferAttribute(p, 3)); o.computeVertexNormals(); S.push(o);
+        R.push(rura([V(X + s * w * .98, f.y + .004, wyg(X + s * w)), V(f.x + s * (f.sx + .003), f.y + .005, f.zs + .05), V(f.x + s * (f.sx + .005), f.y + .002, f.zs - .005), V(f.x + s * (f.sx + .003), f.y - .022, f.zs - .03)], .0021, 18));
+      } R.push(rura([V(f.x - f.ro * .2, f.y + .005, z - .003), V(f.x, f.y + .009, z + .001), V(f.x + f.ro * .2, f.y + .005, z - .003)], .0021, 8)); g = [merge(R.map(r => [r, '#ffffff'])), merge(S.map(r => [r, '#ffffff']))];
+    } else if (k === 'sluch') {
+      const A = [], B = [], x = f.sx + .012, y = f.y - .012, L = []; for (let i = 0; i <= 12; i++) { const a = Math.PI * i / 12; L.push(V(f.x + Math.cos(a) * (Math.max(x, f.w + .008)), y + .02 + Math.sin(a) * (f.top + .012 - y - .02), f.zs - .012)); } const o = rura(L, .0075, 30); o.scale(1, 1, 1); A.push(o);
+      for (const s of [-1, 1]) { const c = new T.CylinderGeometry(.034, .037, .024, 26).rotateZ(Math.PI / 2).translate(f.x + s * (x + .012), y, f.zs - .008), t = new T.TorusGeometry(.027, .0105, 10, 24).rotateY(Math.PI / 2).translate(f.x + s * (x + .001), y, f.zs - .008); A.push(c); B.push(t, new T.CylinderGeometry(.02, .02, .003, 22).rotateZ(Math.PI / 2).translate(f.x + s * (x + .0255), y, f.zs - .008)); } g = [merge(A.map(r => [r, '#ffffff'])), merge(B.map(r => [r, '#ffffff']))];
+    } else if (k === 'dasz') {
+      const c = new T.SphereGeometry(1, 34, 14, 0, 6.2832, 0, 1.6), W = f.w + .012, H = .118, LL = f.l + .008, y0 = f.top - .09; { const p = c.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), u = 1 + .006 * Math.cos(a * 6) * (1 - p.getY(i)); p.setXYZ(i, p.getX(i) * W * u, p.getY(i) * H, p.getZ(i) * LL * u); } } c.rotateX(.1); c.translate(f.x, y0, f.z ?? f.fit.z);
+      const b = new T.PlaneGeometry(1, 1, 16, 6), p = b.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) * 2, v = p.getY(i) + .5, a = u * 1.12, r = 1 + v * .62 * Math.sqrt(Math.max(0, 1 - u * u * .82)); p.setXYZ(i, Math.sin(a) * W * (1 + v * .04), -.004 - u * u * .016 - v * .018, Math.cos(a) * LL * r); } b.computeVertexNormals(); b.translate(f.x, y0 + .002, f.fit.z); g = [merge([[c, '#ffffff'], [b, '#ffffff'], [new T.SphereGeometry(.007, 8, 6).translate(f.x, y0 + H + .002, f.fit.z + .01), '#ffffff']])];
+    } else if (k === 'lan') {
+      const P = d.lod[0].attributes.position, n = d.W[4].elements, Y = n[13], X = n[12], zk = (y, x0, s = 1, w = .018) => { let m = -9; for (let i = 0; i < P.count; i++) if (Math.abs(P.getY(i) - y) < .025 && Math.abs(P.getX(i) - X - x0) < w) m = Math.max(m, s * P.getZ(i)); return m < -8 ? n[14] + s * .06 : s * m; }, L = []; L.push(V(X, Y + .03, zk(Y + .03, 0, -1) - .006)); for (const s of [1, -1]) { const q = [V(X + s * .066, Y + .02, n[14] + .01), V(X + s * .058, Y - .045, zk(Y - .045, s * .058) + .006), V(X + s * .032, Y - .105, zk(Y - .105, s * .032) + .007)]; L.push(...(s > 0 ? [...q, V(X, Y - .135, zk(Y - .135, 0) + .008)] : q.reverse())); }
+      const c = new T.CatmullRomCurve3(L, true), N = 74, R = [], m = new T.Matrix4(), q0 = new T.Quaternion(), q1 = new T.Quaternion(); for (let i = 0; i < N; i++) { const t = new T.TorusGeometry(.0052, .0017, 5, 9), a = c.getPointAt(i / N), b = c.getTangentAt(i / N); q0.setFromUnitVectors(new T.Vector3(1, 0, 0), b); q1.setFromAxisAngle(new T.Vector3(1, 0, 0), i & 1 ? Math.PI / 2 : .3); m.compose(a, q0.multiply(q1), new T.Vector3(1.25, 1, 1)); t.applyMatrix4(m); R.push([t, '#ffffff']); } g = [merge(R)];
+    } this.G.set(q, g); return g;
+  },
+  // co ma na sobie: wybór gracza, a gdy go brak, to, co należy do kupionego stroju
+  co(o) { const r = {}; if (o.price > 0 || o.dstr) for (const a of String(o.acc || '').split(',')) if (this.A[a]) r[this.A[a][0]] = this.A[a][1]; for (const s in this.S) if (o[s] === '-') delete r[s]; else if (this.D[o[s]]?.s === s) r[s] = o[s]; return r; },
+  daj(p, o) {
+    const r = this.co(o), d = p.md; if (!d) return; const add = (b, v, gs, ms) => { const h = new T.Object3D(); h.matrixAutoUpdate = false; h.off = [b, v]; gs.forEach((g, i) => { const m = new T.Mesh(g, ms[i]); m.castShadow = i === 0; h.add(m); }); p.mesh.add(h); (p.zima ||= []).push(h); return h; }, O = new T.Vector3();
+    if (!r.dp && !o.price && o.acc?.includes?.('pack')) { const q = ['p_gra', 'p_czar', 'p_czer', 'p_las', 'p_braz'][p.id % 5]; r.dp = q; } if (r.dp) { const q = this.D[r.dp]; add(3, O, PLECAK.geo(d), [PLECAK.mat(q.c), PLECAK.mat(q.c2)]); }
+    if (r.dg) { const q = this.D[r.dg], f = this.miary(d); if (/^g_slu/.test(r.dg)) add(5, O, this.geo('sluch', d), [this.mat(q.c, .1, .45), this.mat(q.c2, .1, .6)]); else if (/^g_das/.test(r.dg)) add(5, O, this.geo('dasz', d), [this.mat(q.c, 0, .9)]); else { const G1 = CZAPKI.geo(), t = f.fit, h = add(5, new T.Vector3(t.x, t.top - .088, t.z - .002), [q.pom ? G1.p : G1.c], [CZAPKI.mat(q.m)]), k = h.children[0]; k.scale.set(t.w + .005, .106, t.l + .007); k.rotation.x = -.2; } }
+    if (r.dk) { const q = this.D[r.dk]; add(5, O, this.geo('okul', d), [this.mat(q.c, q.l ? .3 : 0, .35), this.szklo(q.l)]); }
+    if (r.ds) { const q = this.D[r.ds]; if (q.lan) add(4, O, this.geo('lan', d), [this.mat(q.c, .95, .28)]); else { const n = d.W[4].elements; add(4, new T.Vector3(n[12], n[13] + .035, n[14] + .012), [CZAPKI.geo().s], [CZAPKI.mat(q.m)]); } }
+  },
+  // zakup i zakładanie; makijaż, włosy i dodatki zostają przy zmianie stroju
+  get ma() { return S0.dod ||= []; },
+  ubior(k) { const w = G.save.wear || {}, n = { av: LU.who(look0()) }; for (const q of ['t4', ...MK.K, ...Object.keys(this.S)]) if (w[q] && w[q] !== '-') n[q] = w[q]; G.save.outfit = k; G.save.wear = n; dress(); SND.ui(); HUD.toast(`Na sobie: ${OUTFITS[k].n}`); G.persist(); },
+  wloz(k, zd) { const s = this.D[k].s; G.save.wear = { av: LU.who(look0()), ...G.save.wear, [s]: zd ? '-' : k }; dress(); SND.ui(); HUD.toast(zd ? `Zdjęte: ${this.D[k].n}` : `Na sobie: ${this.D[k].n}`); G.persist(); },
+  stroje(re) { const w = G.save.wear || {}; return Object.entries(OUTFITS).map(([k, o]) => { const h = G.save.outfits.includes(k), on = G.save.outfit === k && !w.t1 && !w.t2 && !w.t3; return { t: o.n, p: on ? 'na sobie' : h ? 'załóż' : zl(o.price), off: on, go: () => { const f = () => { if (!h) G.save.outfits.push(k); this.ubior(k); re(); }; h ? f() : buy(o.price, f)(); } }; }); },
+  rzeczy(s, re) { const r = this.co(look0()); return Object.entries(this.D).filter(([, q]) => q.s === s).map(([k, q]) => { const on = r[s] === k, h = on || this.ma.includes(k); return { t: q.n, s: on ? 'na sobie' : h ? 'masz w szafie' : '', p: on ? 'zdejmij' : h ? 'załóż' : zl(q.price), go: () => { const f = () => { if (!this.ma.includes(k)) this.ma.push(k); this.wloz(k, on); re(); }; h ? f() : buy(q.price, f)(); } }; }); },
+  sklep(s) { const re = () => this.sklep(s), wr = { t: 'Wróć', go: () => SHOPS.ciuchy() }; panel(s ? { dp: 'Plecaki', dg: 'Czapki i słuchawki', dk: 'Okulary', ds: 'Szaliki i łańcuchy' }[s] : 'Ciuchy z rynku', s ? [...this.rzeczy(s, re), wr] : [...this.dzialy(q => this.sklep(q)), ...this.stroje(() => SHOPS.ciuchy())]); },
+  dzialy(f) { const r = this.co(look0()); return [['dp', 'Plecaki'], ['dg', 'Czapki i słuchawki'], ['dk', 'Okulary'], ['ds', 'Szaliki i łańcuchy']].map(([s, t]) => ({ t, s: r[s] ? `na sobie: ${this.D[r[s]].n}` : 'zakładasz od razu po kupieniu', p: 'zobacz', go: () => f(s) })); }
+};
+SHOPS.ciuchy = () => DOD.sklep();
+PLECAK.daj = () => { }; // plecaki rysuje teraz DOD
+{ const f = Person.prototype.setOutfit; Person.prototype.setOutfit = function (o) { f.call(this, o); try { DOD.daj(this, o); } catch (e) { console.error(e); } }; }
+{ const w0 = wearOf; wearOf = w => { const o = w0(w); if (w && typeof w === 'object') for (const s in DOD.S) if (w[s] === '-' || Object.hasOwn(DOD.D, w[s] || '') && DOD.D[w[s]].s === s) o[s] = w[s]; return o; }; }
+{ // zmiana postaci i losowanie nie gubią dodatków
+  const trz = f => function (...a) { const w = G.save.wear || {}, z = {}; for (const s in DOD.S) if (w[s]) z[s] = w[s]; f.apply(this, a); const n = G.save.wear || {}; if (Object.keys(z).some(s => n[s] !== z[s])) { G.save.wear = { ...n, ...z }; dress(); G.persist(); } }; WARD.set = trz(WARD.set); WARD.rnd = trz(WARD.rnd);
+  const f0 = WARD.fill; WARD.fill = function () { f0.call(this); if (this.job) return; const L = $('wl'), r = DOD.co(look0()); let po = [...L.children].find(d => d.dataset.t === 'ub'); for (const s in DOD.S) { const M = Object.keys(DOD.D).filter(k => DOD.D[k].s === s && (DOD.ma.includes(k) || r[s] === k)); if (!M.length) continue; const d = el('div', 'wr'), o = el('div', 'wo'); d.dataset.t = 'ub'; d.append(el('b', '', DOD.S[s]), o); for (const k of [null, ...M]) { const on = k ? r[s] === k : !r[s], b = el('button', on ? 'on' : '', k ? DOD.D[k].n : 'Bez'); b.setAttribute('aria-pressed', on); b.onclick = () => { if (k) { if (!DOD.ma.includes(k)) DOD.ma.push(k); DOD.wloz(k); } else if (r[s]) { if (!DOD.ma.includes(r[s])) DOD.ma.push(r[s]); DOD.wloz(r[s], true); } this.fill(); }; o.append(b); } d.hidden = po ? po.hidden : false; if (po) d.style.display = po.style.display; L.insertBefore(d, po || null); } };
+}
+if (G.player && G.save.wear) dress();

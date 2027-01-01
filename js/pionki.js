@@ -74,7 +74,7 @@ const PIO = {
 const PIES = {
   x: 0, z: 0, h: 0, v: 0, ph: 0, m: 'brak', bt: 0,
   // inna sierść: pies z adopcji albo Kometa w misji
-  nowy(K) { this.zniknij(); if (this.g) { scene.remove(this.g); this.g = null; } this.K = K || null; }, get imie() { return G.save.psn || 'Bursztyn'; },
+  nowy(K) { this.zniknij(); if (this.g) { scene.remove(this.g); this.g = null; this.psy = 0; } this.K = K || null; }, get imie() { return G.save.psn || 'Bursztyn'; },
   buduj(K) {
     const [F, L, D] = K || this.K || FUT[G.save.psf | 0] || FUT[0], E = '#17130f', s = (r, x, y, z, a = 1, b = 1, c = 1, n = 14) => tr(new T.SphereGeometry(r, n, 10).scale(a, b, c), x, y, z), M = this.mt = new T.MeshStandardMaterial({ vertexColors: true, roughness: .95 }), J = l => merge(l.map(([q, c]) => { q = q.index ? q.toNonIndexed() : q; q.deleteAttribute('uv'); return [q, c]; }));
     const g = this.g = new T.Group(); g.userData.room = true; this.b = new T.Mesh(J([[tr(new T.CapsuleGeometry(.155, .4, 6, 16), 0, .5, -.02, Math.PI / 2), F], [s(.19, 0, .5, .2, .95, 1.08, 1), F], [s(.13, 0, .43, .27, .9, 1, .9), L], [s(.165, 0, .5, -.24, .95, 1, 1), F], [s(.1, 0, .39, 0, 1, .7, 2.2), L]]), M);

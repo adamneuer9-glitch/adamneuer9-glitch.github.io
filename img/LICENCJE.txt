@@ -32,3 +32,8 @@ Mury, śnieg, deski i niebo: Poly Haven (polyhaven.com: painted_plaster_wall, pl
 Okna, witryny, drzewa, chodnik i jezdnia: obrazy wykonane narzędziem ElevenLabs, przerobione do gry.
 
 Obrysy i rozmieszczenie budynków przy szkołach w Garbatce-Letnisku i w Kielcach (ul. Kaczorowskiego): © OpenStreetMap contributors, licencja ODbL (openstreetmap.org/copyright). Elewacje narysowane od nowa na podstawie wyglądu budynków na publicznych zdjęciach; żadne zdjęcie nie jest częścią gry.
+
+Zwierzaki do kupienia (js/zwierz.js): golden retriever Bruno, husky Luna, owczarek niemiecki Reks, kot brytyjski Grafit, rudy kot Imbir, królik Puszek. Bryły, kolory, wzory sierści, oczy i pyszczki powstają w kodzie gry. Źródło: praca własna na potrzeby gry, bez zdjęć, modeli i tekstur z internetu.
+Niunia i Perełka (img/pieski.webp, js/pieski.js): pyszczki ze zdjęć dostarczonych przez właściciela gry, za jego zgodą; bryły i sierść powstają w kodzie.
+Plecaki, czapki, słuchawki, okulary, łańcuchy i szaliki (js/dodatki.js) oraz pędzel i fotel kosmetyczki (js/kosmet.js): praca własna, wykonane w kodzie.
+Rekwizyty misji (js/sprawy.js: skrzynka elektryczna, robot Woltek, termos): praca własna, wykonane w kodzie.

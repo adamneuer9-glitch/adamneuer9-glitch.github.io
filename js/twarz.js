@@ -64,26 +64,26 @@ const MK = {
 uniform sampler2D hB,hF,hN,hE,hM,hP,hD;uniform vec4 hK,m1,m2,m4,m6,m7,m8,mh;uniform vec2 m3;uniform float uKey;
 float fw=0.,eyeW=0.,lipW=0.,skinW=0.,gltW=0.,hiW=0.,decW=0.;vec2 fuv=vec2(0.);
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y);}
-vec3 lakier(vec3 c,vec3 t,float k){float l=dot(c,vec3(.3,.59,.11));return mix(c,t*clamp(pow(l/.36,.7),.35,1.6),k);}`)
+vec3 lakier(vec3 c,vec3 t,float k){float l=dot(c,vec3(.3,.59,.11));vec3 q=mix(t,c*(t+.12)*1.9,.34);return mix(c,q*clamp(pow(l/.36,.85),.3,1.5),k);}`)
         .replace('#include <map_fragment>', `#include <map_fragment>
 vec2 at=vec2(vMapUv.x*1280.,(1.-vMapUv.y)*768.);vec2 hd=(at-vec2(768.,0.))/512.;vec2 fc=(hd-vec2(.24,.10))/.52;fuv=vec2(fc.x,1.-fc.y);vec2 fe=smoothstep(vec2(0.),vec2(.05),fc)*smoothstep(vec2(1.),vec2(.95),fc);float inF=fe.x*fe.y*step(768.,at.x)*step(at.y,512.);fw=inF*hK.y;
 if(at.x<768.)diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(hB,vec2(at.x/768.,vMapUv.y)).rgb,hK.x);
 vec3 fcol=texture2D(hF,fuv).rgb;diffuseColor.rgb=mix(diffuseColor.rgb,fcol,fw);
 vec2 ec=(hd*512.-vec2(100.,444.))/68.;eyeW=smoothstep(31.,28.,distance(at,vec2(902.,478.)))*step(768.,at.x);diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(hE,vec2(ec.x,1.-ec.y)).rgb,eyeW*hK.w);
 diffuseColor.rgb*=1.-eyeW*(.12+.34*smoothstep(7.,24.,distance(at,vec2(902.,478.))));
-if(hK.z>.5){vec3 mk=texture2D(hM,fuv).rgb*inF;vec2 bp=fc-vec2(fc.x<.5?.325:.675,.452);bp.x*=fc.x<.5?-1.:1.;bp=vec2(bp.x*.90-bp.y*.44,bp.x*.44+bp.y*.90);float bl=exp(-bp.x*bp.x/.0040-bp.y*bp.y/.0013)*inF;
+if(hK.z>.5){vec3 mk=texture2D(hM,fuv).rgb*inF;vec2 bp=fc-vec2(fc.x<.5?.325:.675,.452);bp.x*=fc.x<.5?-1.:1.;bp=vec2(bp.x*.90-bp.y*.44,bp.x*.44+bp.y*.90);float bl=exp(-bp.x*bp.x/.0062-bp.y*bp.y/.0024)*inF;
 vec3 mp=texture2D(hP,fuv).rgb*inF;float sx=abs(fc.x-.5);
-diffuseColor.rgb*=1.-m8.y*.17*inF*(exp(-pow((fc.y-.545+(sx-.17)*1.1)/.026,2.)-pow((sx-.215)/.075,2.))+.55*exp(-pow((sx-.034)/.007,2.)-pow((fc.y-.42)/.05,2.))+.5*exp(-pow((sx-.23)/.08,2.)-pow((fc.y-.20)/.05,2.)));
-diffuseColor.rgb=lakier(diffuseColor.rgb,m4.rgb*1.15,bl*m4.w*.46);diffuseColor.rgb=lakier(diffuseColor.rgb,m2.rgb,mk.g*m2.w*.82);diffuseColor.rgb=lakier(diffuseColor.rgb,m6.rgb,mp.g*m6.w*.80);
-hiW=mh.w*inF*(exp(-pow((fc.y-.412+(sx-.17)*.55)/.014,2.)-pow((sx-.195)/.05,2.))+.7*exp(-pow(sx/.007,2.)-pow((fc.y-.43)/.045,2.))+.6*exp(-pow(sx/.016,2.)-pow((fc.y-.553)/.006,2.)));diffuseColor.rgb=mix(diffuseColor.rgb,mh.rgb,hiW*.30);
+diffuseColor.rgb*=1.-m8.y*.11*inF*(exp(-pow((fc.y-.545+(sx-.17)*1.1)/.026,2.)-pow((sx-.215)/.075,2.))+.55*exp(-pow((sx-.034)/.007,2.)-pow((fc.y-.42)/.05,2.))+.5*exp(-pow((sx-.23)/.08,2.)-pow((fc.y-.20)/.05,2.)));
+diffuseColor.rgb=lakier(diffuseColor.rgb,m4.rgb*1.1,bl*m4.w*.30);diffuseColor.rgb=lakier(diffuseColor.rgb,m2.rgb,smoothstep(0.,1.,mk.g)*m2.w*.66);diffuseColor.rgb=lakier(diffuseColor.rgb,m6.rgb,smoothstep(0.,1.,mp.g)*m6.w*.62);
+hiW=mh.w*inF*(exp(-pow((fc.y-.412+(sx-.17)*.55)/.014,2.)-pow((sx-.195)/.05,2.))+.7*exp(-pow(sx/.007,2.)-pow((fc.y-.43)/.045,2.))+.6*exp(-pow(sx/.016,2.)-pow((fc.y-.553)/.006,2.)));diffuseColor.rgb=mix(diffuseColor.rgb,mh.rgb,hiW*.20);
 float brw=mp.r*step(fc.y,.335);diffuseColor.rgb*=1.-brw*m8.x*.27;
-vec2 lq=(fc-vec2(.5,.586))/vec2(.093,.044);float le=length(lq);vec3 lc=m1.rgb;if(m3.y>1.5&&m3.y<2.5)lc=mix(lc*1.55+.03,lc*.55,smoothstep(.25,.95,le));if(m3.y>2.5&&m3.y<3.5)lc*=mix(1.,.38,smoothstep(.66,.88,le));if(m3.y>3.5)lc=lc*1.25+.03;diffuseColor.rgb=lakier(diffuseColor.rgb,lc,mk.r*m1.w*.90);
-float ln=m3.x<.5||m3.x>4.5?0.:m3.x<1.5?pow(mk.b,2.6)*.85:m3.x<2.5?mk.b:max(mk.b,mp.b);if(m3.x>3.5)ln=max(ln,mp.r*step(.355,fc.y));diffuseColor.rgb=mix(diffuseColor.rgb,m7.rgb,ln*.96);
+vec2 lq=(fc-vec2(.5,.586))/vec2(.093,.044);float le=length(lq);vec3 lc=m1.rgb;if(m3.y>1.5&&m3.y<2.5)lc=mix(lc*1.55+.03,lc*.55,smoothstep(.25,.95,le));if(m3.y>2.5&&m3.y<3.5)lc*=mix(1.,.38,smoothstep(.66,.88,le));if(m3.y>3.5)lc=lc*1.25+.03;diffuseColor.rgb=lakier(diffuseColor.rgb,lc,smoothstep(.05,.95,mk.r)*m1.w*.80);
+float ln=m3.x<.5||m3.x>4.5?0.:m3.x<1.5?pow(mk.b,2.6)*.85:m3.x<2.5?mk.b:max(mk.b,mp.b);if(m3.x>3.5)ln=max(ln,mp.r*step(.355,fc.y));diffuseColor.rgb=mix(diffuseColor.rgb,m7.rgb,ln*.86);
 gltW=inF*(step(.5,m8.z)*max(mk.g,mp.g*.8)+step(1.5,m8.z)*.55*exp(-pow((fc.y-.43+(sx-.17)*.5)/.03,2.)-pow((sx-.19)/.06,2.)));
 if(m8.w>.5){vec4 dc=texture2D(hD,fuv);decW=dc.a*inF*(1.-eyeW);diffuseColor.rgb=mix(diffuseColor.rgb,dc.rgb,decW);if(m8.w<1.5)decW=0.;}
 lipW=mk.r*m1.w;}`)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-skinW=(1.-clamp(vKl.x+vKl.y+vKl.z+vKl.w*1.5,0.,1.))*(1.-eyeW);float por=dot(fcol,vec3(.333));roughnessFactor=mix(roughnessFactor,.50+.10*sin(por*90.)*fw,skinW*.8);roughnessFactor=mix(roughnessFactor,m3.y<.5||m3.y>1.5&&m3.y<3.5?.52:m3.y>3.5?.27:.17,lipW);roughnessFactor=mix(roughnessFactor,.28,clamp(hiW*.8+decW,0.,1.));roughnessFactor=mix(roughnessFactor,.07,eyeW);`)
+skinW=(1.-clamp(vKl.x+vKl.y+vKl.z+vKl.w*1.5,0.,1.))*(1.-eyeW);float por=dot(fcol,vec3(.333));roughnessFactor=mix(roughnessFactor,.50+.10*sin(por*90.)*fw,skinW*.8);roughnessFactor=mix(roughnessFactor,m3.y<.5||m3.y>1.5&&m3.y<3.5?.46:m3.y>3.5?.3:.22,lipW);roughnessFactor=mix(roughnessFactor,.28,clamp(hiW*.8+decW,0.,1.));roughnessFactor=mix(roughnessFactor,.07,eyeW);`)
         .replace('#include <normal_fragment_maps>', `vec3 nG=normal;\n${nm}\nnormal=normalize(mix(normal,nG,eyeW));`)
         .replace('#include <alphatest_fragment>', 'float aC=clamp((diffuseColor.a-.42)/max(fwidth(diffuseColor.a),.004)+.5,0.,1.);if(aC<.02)discard;').replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.a=aC;')
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
@@ -98,7 +98,7 @@ float hw=smoothstep(.5,.9,vKl.w)*step(768.,at.x)*step(512.,at.y);if(hw>.01){vec3
 vec3 Hh=normalize(vk+normalize(vk+vec3(-.3,1.,.1)));float a1=dot(Th+normal*(.10+st*.16),Hh),a2=dot(Th-normal*(.18+st*.2),Hh);float s1=pow(max(0.,1.-a1*a1),46.),s2=pow(max(0.,1.-a2*a2),14.);float lum=dot(ambientLightColor+hemisphereLights[0].skyColor,vec3(.12))+uKey*.25;
 reflectedLight.directSpecular+=hw*lum*(vec3(.13)*s1+(diffuseColor.rgb*2.2+.02)*s2)*(.45+.75*st);}
 reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(1.06,.99,.96),skinW);`);
-    }; m.alphaToCoverage = true; m.customProgramCacheKey = () => 'ludzie-hd2'; return m;
+    }; m.alphaToCoverage = true; m.customProgramCacheKey = () => 'ludzie-hd3'; return m;
   };
   // które punkty siatki to powieka, a które dolna warga i broda
   LU.model = function (id) {
@@ -112,16 +112,16 @@ reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(1.06,.99,.96),skinW);`);
   Person.prototype.setOutfit = function (o) { so.call(this, o); this.paint(o); };
   Person.prototype.paint = function (o) { const U = this.mesh.material.userData.U; for (const k of ['m1', 'm2', 'm4', 'm6', 'mh']) { if (o[k]) { const c = lin(o[k]); U[k].value.set(c.r, c.g, c.b, 1); } else U[k].value.w = 0; } { const c = lin(o.m7 || '#0c0b0d'); U.m7.value.set(c.r, c.g, c.b, 1); } U.m3.value.set(o.m3 || 0, o.m5 || 0); U.m8.value.set(o.m8 || 0, o.m9 || 0, o.mg || 0, o.md || 0); U.hD.value = MK.deco(o.md); this.mk = MK.K.some(k => o[k]); };
   Person.prototype.sync = function (dt) {
-    const me = this === (WARD.on && WARD.sub || G.player); this.fc = me && WARD.on ? lerp(this.fc || 0, WARD.zt > 0 ? .94 : .55, .08) : 0; sy.call(this, dt); const m = this.mesh; if (!m.visible || this.far) { if (this.hdq && !me) { this.hdq = 0; const U = m.material.userData.U; U.hK.value.set(0, 0, 0, 0); for (const k of ['hB', 'hF', 'hN', 'hE', 'hM', 'hP']) U[k].value = HD.one(); } return; } const U = m.material.userData.U, cd = this.cd0 ?? 99;
+    const me = this === (WARD.on && WARD.sub || G.player); this.fc = me && WARD.on ? lerp(this.fc || 0, WARD.zt > 0 ? .94 : .55, .08) : this.kosm ? 1 : 0; sy.call(this, dt); const m = this.mesh; if (!m.visible || this.far) { if (this.hdq && !me) { this.hdq = 0; const U = m.material.userData.U; U.hK.value.set(0, 0, 0, 0); for (const k of ['hB', 'hF', 'hN', 'hE', 'hM', 'hP']) U[k].value = HD.one(); } return; } const U = m.material.userData.U, cd = this.cd0 ?? 99;
     if (me ? !this.near : (this.rk < 5 && cd < (this.name ? 16 : 11))) { const h = HD.get(this.av, this === G.player || this.rk < (touch ? 2 : 5)); for (const k in h) U[k].value = h[k]; U.hK.value.set(h.hB ? 1 : 0, h.hF && h.hN ? 1 : 0, h.hM && h.hP && this.mk ? 1 : 0, h.hE ? 1 : 0); this.hdq = 1; } else if (this.hdq && !me) { this.hdq = 0; U.hK.value.set(0, 0, 0, 0); for (const k of ['hB', 'hF', 'hN', 'hE', 'hM', 'hP']) U[k].value = HD.one(); }
-    U.uKey.value = me && WARD.on ? .42 : G.room === 'klub' ? .1 : DYM.cam && cd < 5 ? lerp(.16, .34, ENV.night || 0) : cd < 4 && !G.room ? .16 : 0; if (cd > 9) return; if ((this.bt = (this.bt ?? Math.random() * 3) - dt) < 0) this.bt = Math.random() < .15 ? .22 : 1.8 + Math.random() * 3.6; const b = this.bt < .17 ? Math.sin(clamp(this.bt / .17, 0, 1) * Math.PI) : 0; U.uF.value.x = this.down ? 1 : Math.min(1, b * 1.35);
+    U.uKey.value = me && WARD.on || this.kosm ? .42 : G.room === 'klub' ? .1 : DYM.cam && cd < 5 ? lerp(.16, .34, ENV.night || 0) : cd < 4 && !G.room ? .16 : 0; if (cd > 9) return; if ((this.bt = (this.bt ?? Math.random() * 3) - dt) < 0) this.bt = Math.random() < .15 ? .22 : 1.8 + Math.random() * 3.6; const b = this.bt < .17 ? Math.sin(clamp(this.bt / .17, 0, 1) * Math.PI) : 0; U.uF.value.x = this.down ? 1 : Math.min(1, b * 1.35);
     const tk = this.talkT > 0 ? Math.max(0, Math.sin(G.time * 17 + this.id) * .55 + Math.sin(G.time * 9.3) * .45 + .15) : 0; U.uF.value.y = lerp(U.uF.value.y, tk * .0085, .5);
   };
 }
 /* kreator z zakładkami: postać, makijaż, ubrania */
 Object.assign(WARD, {
   tab: 'kto', f0: WARD.fill, o0: WARD.open, r0: WARD.rnd, s0: WARD.set, c0: WARD.close,
-  open(f) { this.tab = 'kto'; this.o0(f); }, set(k, v) { if (k === 'av') { const S = G.save, m = {}; for (const q of MK.K) if (S.wear?.[q]) m[q] = S.wear[q]; this.s0(k, v); if (MK.can(v) && Object.keys(m).length) { Object.assign(S.wear, m); dress(); G.persist(); this.fill(); } } else this.s0(k, v); },
+  open(f) { this.tab = 'kto'; this.o0(f); if (touch && !this.rs0) { const v = Math.min(devicePixelRatio, 1.8); if (v > G.rs) { this.rs0 = G.rs; PERF.rs(v); } } /* twarz z bliska musi być ostra */ }, set(k, v) { if (k === 'av') { const S = G.save, m = {}; for (const q of MK.K) if (S.wear?.[q]) m[q] = S.wear[q]; this.s0(k, v); if (MK.can(v) && Object.keys(m).length) { Object.assign(S.wear, m); dress(); G.persist(); this.fill(); } } else this.s0(k, v); },
   rnd() { if (this.tab === 'mk' && MK.can(LU.who(look0()))) { const c = (k, p = 1) => Math.random() < p ? rpick(MK.C[k])[1] : null, n = (k, a = 0) => a + (Math.random() * (MK.L[k].length - a) | 0), own = S0.salon || []; return this.mk({ m1: c('m1'), m2: c('m2'), m6: c('m6'), m3: n('m3', 1), m7: c('m7', .4), m4: c('m4', .8), m5: n('m5'), m8: n('m8'), m9: n('m9'), mh: c('mh', .5), mg: own.length ? n('mg') : 0, md: own.includes('ozdoby') && Math.random() < .5 ? n('md') : Math.random() < .2 ? 1 : 0 }); } this.r0(); },
   // przymiarka w salonie (tr) nie zapisuje się, dopóki się za nią nie zapłaci
   mk(o, tr) { const S = G.save; if (tr) this.prev ||= { ...(S.wear || {}) }; else { this.prev = null; this.tryN = null; } S.wear = { av: LU.who(look0()), ...S.wear }; for (const k of MK.K) { delete S.wear[k]; if (o[k]) S.wear[k] = o[k]; } this.dab(); if (!tr) G.persist(); this.fill(); },
@@ -129,7 +129,7 @@ Object.assign(WARD, {
   back() { if (!this.prev) return; G.save.wear = this.prev; this.prev = null; this.tryN = null; this.dab(); },
   buy() { const q = MK.S.find(q => q[0] === this.tryN); if (!q || !this.prev) return; if (G.save.money < q[1]) return HUD.toast('Za mało pieniędzy. Możesz dorobić jako makijażystka'); G.pay(-q[1]); (S0.salon ||= []).push(q[0]); this.prev = null; this.tryN = null; SND.cash(); HUD.toast(`Makijaż „${q[0]}” jest Twój na stałe`); G.persist(); this.fill(); },
   salon() { const av = LU.who(look0()); if (!MK.can(av)) return HUD.toast('Makijaż zrobisz jako Lena, Sonia, Marta albo Iza. Postać zmienisz w menu'); const p = G.player, R = ROOMS.uroda; if (G.room === 'uroda') Object.assign(p, { x: R.x + R.chair[0], z: R.z + R.chair[1], h: 0, vx: 0, vz: 0 }); this.shop = true; this.o0(); if (!this.on) { this.shop = false; return; } this.f = p.h; this.tab = 'mk'; this.fill(); },
-  close() { this.back(); this.shop = false; this.c0(); },
+  close() { this.back(); this.shop = false; if (this.rs0) { PERF.rs(this.rs0); this.rs0 = 0; } this.c0(); },
   fill() {
     if (this.job) return this.jobFill(); this.f0(); const L = $('wl'), av = LU.who(look0()), girl = MK.can(av), w = G.save.wear || {}; if (!girl && this.tab === 'mk') this.tab = 'kto';
     [...L.children].forEach((d, i) => { d.dataset.t = i ? 'ub' : 'kto'; }); const row = n => { const d = el('div', 'wr'), r = el('div', 'wo'); d.dataset.t = 'mk'; d.append(el('b', '', n), r); L.append(d); return r; }, cur = {}; for (const k of MK.K) if (w[k]) cur[k] = w[k]; const put = (k, v) => this.prev ? HUD.toast('To przymiarka. Kup ten makijaż, żeby go zmieniać') : this.mk({ ...cur, [k]: v }), B = (r, t, on, f) => { const b = el('button', on ? 'on' : '', t); b.setAttribute('aria-pressed', !!on); b.onclick = f; r.append(b); };

@@ -59,7 +59,7 @@ diffuseColor.rgb=lTint(diffuseColor.rgb,lB[0],lT[0],vKl.x,.13,.85);diffuseColor.
     for (let b = 0; b < N * 4; b += 4) { let a0 = Q[A + b], a1 = Q[A + b + 1], a2 = Q[A + b + 2], a3 = Q[A + b + 3], b0 = Q[B + b], b1 = Q[B + b + 1], b2 = Q[B + b + 2], b3 = Q[B + b + 3], s = a0 * b0 + a1 * b1 + a2 * b2 + a3 * b3 < 0 ? -k1 : k1; a0 = a0 * k0 + b0 * s; a1 = a1 * k0 + b1 * s; a2 = a2 * k0 + b2 * s; a3 = a3 * k0 + b3 * s; if (first) { o[b] = a0; o[b + 1] = a1; o[b + 2] = a2; o[b + 3] = a3; } else { const g = o[b] * a0 + o[b + 1] * a1 + o[b + 2] * a2 + o[b + 3] * a3 < 0 ? -1 : 1; o[b] += a0 * g; o[b + 1] += a1 * g; o[b + 2] += a2 * g; o[b + 3] += a3 * g; } }
     for (let r = 0; r < 3; r++) { const v = (Q[R + i * 3 + r] * (1 - f) + Q[R + j * 3 + r] * f) / 8000 * w; o[88 + r] = first ? v : o[88 + r] + v; }
   },
-  rank() { if (this.rt === G.time && this.rn === G.people.length) return; this.rt = G.time; this.rn = G.people.length; const L = G.people.filter(p => !p.hidden && !p.hid0); for (const p of L) p.cd0 = p === G.player ? 0 : dist2(p, G.cam) * (CROWD.seen(p.x, p.z, 3) ? 1 : 3); L.sort((a, b) => a.cd0 - b.cd0).forEach((p, i) => { p.rk = i; }); }
+  rank() { if (this.rt === G.time && this.rn === G.people.length) return; this.rt = G.time; this.rn = G.people.length; const L = G.people.filter(p => !p.hidden && !p.hid0); for (const p of L) p.cd0 = p === G.player ? 0 : dist2(p, G.cam) * (CROWD.seen(p.x, p.z, 3) ? 1 : 3) * (p.n?.go ? .45 : 1); L.sort((a, b) => a.cd0 - b.cd0).forEach((p, i) => { p.rk = i; }); }
 };
 class LSkel extends T.Skeleton {
   constructor() { const b = [], v = []; for (let i = 0; i < LU.N; i++) { b.push(LSkel.B); v.push(LSkel.I); } super(b, v); this.dirty = true; }
@@ -96,6 +96,7 @@ LSkel.B = new T.Bone(); LSkel.I = new T.Matrix4();
     OV.fill(null); AIM.fill(null); if (this.kind === 'ped') CROWD.react(this, this.b, step); if (Math.abs(this.lk || 0) > .02) { turn(S2, 0, this.lk * .25, 0); turn(HD, 0, this.lk * .6, 0); } if (this.hitT > 0) turn(S1, .35, 0, 0); if (lod && v > .35) { turn(S1, .32, 0, Math.sin(this.phase) * .1); turn(HD, -.22, 0, 0); }
     if (this.ply && G.room === 'bas') BAS.rece(this, aim, turn, { LA, RA, LF, RF, HD });
     if (this.lina && G.room === 'sil') { const k = this.ciag || 0; aim(LA, .1, -.3 - k * .1, .95); aim(RA, -.2, -.3, .9); aim(LF, -.12, .06 + k * .2, 1 - k * .3); aim(RF, .1, .04 + k * .2, 1 - k * .3); }
+    if (this.maluje) KOSM.rece(this, aim, { LA, RA, LF, RF, d });
     if (this.carry) { aim(LA, .1, -.8, .5); aim(RA, -.1, -.8, .5); aim(LF, -.05, .02, 1); aim(RF, .05, .02, 1); }
     if (this.fear) { const w = Math.sin(G.time * 9 + this.id) * .05; aim(LA, .75, .45 + w, .35); aim(RA, -.75, .45 - w, .35); aim(LF, -.1, 1, .1); aim(RF, .1, 1, .1); turn(S2, .15, 0, 0); }
     if (this.jump > 0) { turn(S1, .3, 0, 0); aim(LA, .8, .1, .4, .8); aim(RA, -.8, .1, .4, .8); } if (this.mad > 0) { aim(RA, -.45, .2, .8); aim(RF, .1, 1, .5 + Math.sin(G.time * 13) * .45); }
