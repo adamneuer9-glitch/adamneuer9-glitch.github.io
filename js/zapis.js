@@ -11,7 +11,7 @@ const TRWA = {
   },
   soon() { if (this.t) return; this.t = setTimeout(() => { this.t = 0; G.persist(); }, 1500); },
   postep() { const s = G.save; return !!(s.mis || s.cor || s.wear || s.pos || s.money !== 150 || s.cars.length || s.outfits.length > 1 || Object.values(s.ple || {}).some(n => n > 0)); },
-  punkt() { const q = G.save.pos; return q && isFinite(q.x + q.z) && !START.wyb ? { x: q.x, z: q.z, h: q.h || 0 } : null; },
+  punkt() { const q = G.save.pos; if (!G.save.kz) { G.save.kz = 1; if (q && q.z > 263 && q.x > -330) q.z += 800; } return q && isFinite(q.x + q.z) && !START.wyb ? { x: q.x, z: q.z, h: q.h || 0 } : null; },
   tytul() { const e = $('gop'); if (!e) return; const j = this.postep(); $('got').textContent = j ? 'Graj dalej' : 'Graj'; e.hidden = !j; e.textContent = j ? ZAPIS.opis({ ...G.save, nick: G.nick }) : ''; }
 };
 { const P = G.persist; G.persist = () => { if (G.on) G.save.pos = TRWA.gdzie(); P(); TRWA.last = performance.now(); }; }

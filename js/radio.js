@@ -1,7 +1,7 @@
 /* Studio radiowe w Kielcach i leśniczówka pod Garbatką: prezenter, leśnik, tropy, sarny, historia „Głos z lasu”. */
 'use strict';
 const RAD = {
-  D: { rad: [161.5, 408.7, -Math.PI / 2], les: (([x, z, h]) => [x + SZK.G.ox + Math.sin(h) * .3, z + SZK.G.oz + Math.cos(h) * .3, h])(WIERNE.wej()) }, t: 0, S: [],
+  D: { rad: [SZK.Z.ox + 171.5, SZK.Z.oz + 98.7, -Math.PI / 2], les: (([x, z, h]) => [x + SZK.G.ox + Math.sin(h) * .3, z + SZK.G.oz + Math.cos(h) * .3, h])(WIERNE.wej()) }, t: 0, S: [],
   init() { { const b = this.D.rad; let d = 0; while (d < 8 && !insideSolid(b[0] + d, b[1])) d += .2; b[0] += d - 1; } for (const k in this.D) { const [x, z, h] = this.D[k]; POI[k] = { x, z }; PLACE.doors[k] = { x: x + Math.sin(h) * 1.6, z: z + Math.cos(h) * 1.6, h }; } this.ok = 1; },
   step(dt) {
     if (!this.ok) this.init(); if ((this.t -= dt) < 0) { this.t = .9; if (!G.room) for (const k in this.D) if (!ROOMS[k].g && dist2(POI[k], G.player) < 42) { PIO.gotowe(k); break; } this.blisko = !G.room && dist2(POI.les, G.player) < 130; if (this.m) this.m.visible = this.blisko; }

@@ -19,11 +19,11 @@ const nodeP = (a, b) => ({ x: a * P - HALF, z: b * P - HALF });
 function spot(i, j, side, along = 0, out = 23) { const c = blockC(i, j), d = DIRS[side]; return { x: c.x + d[0] * out + (d[0] ? 0 : along), z: c.z + d[1] * out + (d[1] ? 0 : along) }; }
 
 const SALX = -2000; // na zachód od tej linii stoją tylko wnętrza budynków
-const ZN = -1852, ZS = 708, XW = -1262, WZ = [-1832, 410], XE = 880, ZM = -290; // XE: wschodni skraj lądu za Garbatką, ZM: dalej na północ nie ma morza
-const wsch = (x, z) => z < ZM ? XE : Math.abs(z - PIER_Z) < 10 ? PIER_X - 1 : 326;
+const ZN = -1852, ZS = 1650, ZL = 352, ZK = 592, XKW = -512, XKE = 548, XW = -1262, WZ = [-1832, 410], XE = 880, ZM = -290; // XE: wschodni skraj lądu za Garbatką, ZM: dalej na północ nie ma morza
+const wsch = (x, z) => z > ZL ? XKE : z < ZM ? XE : Math.abs(z - PIER_Z) < 10 ? PIER_X - 1 : 326;
 // // północny, południowy i zachodni skraj świata; WZ: pas wsi na zachodzie
 function bound(o) { // trzyma w granicach świata, zwraca 1 (x) lub 2 (z), gdy trzeba było cofnąć
-  let h = 0; if (o.z < ZM + 14 && o.x > 290) { if (o.x > XE) { o.x = XE; h = 1; } if (o.z > ZM) { o.z = ZM; h = 2; } } if (o.x < -312) { if (o.z > WZ[0] && o.z < WZ[1]) { if (o.x < XW) { o.x = XW; h = 1; } } else if (o.x < -322) { o.z = clamp(o.z, WZ[0] + .1, WZ[1] - .1); h = 2; } else { o.x = -312; h = 1; } } if (o.z < ZN || o.z > ZS) { o.z = clamp(o.z, ZN, ZS); h = 2; } return h;
+  let h = 0; if (o.z < ZM + 14 && o.x > 290) { if (o.x > XE) { o.x = XE; h = 1; } if (o.z > ZM) { o.z = ZM; h = 2; } } if (o.z > ZL - 14 && o.x > 290) { if (o.x > XKE) { o.x = XKE; h = 1; } if (o.z < ZL) { o.z = ZL; h = 2; } } if (o.x < -312) { if (o.z > ZK) { if (o.x < XKW) { o.x = XKW; h = 1; } } else if (o.z > WZ[0] && o.z < WZ[1]) { if (o.x < XW) { o.x = XW; h = 1; } } else if (o.x < -322) { o.z = o.z > (WZ[1] + ZK) / 2 ? ZK + .1 : clamp(o.z, WZ[0] + .1, WZ[1] - .1); h = 2; } else { o.x = -312; h = 1; } } if (o.z < ZN || o.z > ZS) { o.z = clamp(o.z, ZN, ZS); h = 2; } return h;
 }
 const RAMPS = [
   { x: 268.5, z: -170, h: 0, len: 11, w: 5, ht: 2.4 }, { x: 268.5, z: 120, h: Math.PI, len: 11, w: 5, ht: 2.4 },
@@ -34,7 +34,8 @@ function groundY(x, z) {
   if (x > 262 && x < PIER_X && Math.abs(z - PIER_Z) < 10) return lerp(.15, .7, clamp((x - 262) / 12, 0, 1));
   let y;
   if (z < ZM) { if (SZK.per) for (const q of SZK.per) if (x > q[1] && x < q[2] && z > q[3] && z < q[4] && wRz(q[0], x, z)) return .5; return 0; }
-  if (x > 276) y = .15 - 1.75 * clamp((x - 276) / 54, 0, 1.3) * clamp((z - ZM) / 40, 0, 1);
+  if (z > ZL) return 0;
+  if (x > 276) y = .15 - 1.75 * clamp((x - 276) / 54, 0, 1.3) * clamp((z - ZM) / 40, 0, 1) * clamp((ZL - z) / 40, 0, 1);
   else if (x > 263) y = .15;
   else if (Math.abs(x) < 263 && Math.abs(z) < 263) {
     const u = ((x + HALF) % P + P) % P, v = ((z + HALF) % P + P) % P;
@@ -444,16 +445,16 @@ function buildWorld(scene) {
 }
 const hash2 = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5; return s - Math.floor(s); };
 function vnoise(x, z) { const a = Math.floor(x), b = Math.floor(z), u = smooth(0, 1, x - a), v = smooth(0, 1, z - b); return lerp(lerp(hash2(a, b), hash2(a + 1, b), u), lerp(hash2(a, b + 1), hash2(a + 1, b + 1), u), v); }
-function terrain(scene) { teren(scene, 136, -1780, 276, -2340, 1250); teren(scene, 64, 276, 1420, -2340, ZM); }
+function terrain(scene) { teren(scene, 136, -1780, 276, -2340, 1250); teren(scene, 64, 276, 1420, -2340, ZM); teren(scene, 64, -1780, 276, 1250, 2240); teren(scene, 56, 276, 1420, ZL, 2240); }
 function teren(scene, n, x0, x1, z0, z1) {
   const p = [], c = [], id = [], RD = (x, z, a) => Math.hypot(Math.max(a[0] - x, x - a[1], 0), Math.max(a[2] - z, z - a[3], 0)), U = [], A = new T.Color('#fbfaf2'), B = new T.Color('#6c8456'), D = new T.Color('#c9b9a4'), Q = new T.Color();
-  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n), z = lerp(z0, z1, j / n), e = 430 + Math.min(RD(x, z, [-430, 276, -1880, 760]), RD(x, z, [-1306, x > -290 ? 940 : -290, -1880, z > -20 ? 450 : -10])), h = smooth(440, 720, e) * (z < -1880 || x > 940 ? 1 : smooth(330, 60, x)) * (10 + 44 * vnoise(x / 130 + 9, z / 130) + 12 * vnoise(x / 40, z / 40)); p.push(x, h - .06, z); U.push(x / 5, z / 5); Q.copy(A).lerp(B, clamp(h / 40 + vnoise(x / 20, z / 20) * .5, 0, 1)).lerp(D, smooth(70, 120, h)); c.push(Q.r, Q.g, Q.b); }
+  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n), z = lerp(z0, z1, j / n), e = 430 + Math.min(RD(x, z, [z > 500 ? -560 : -430, z > ZL ? 590 : 276, -1880, 1690]), RD(x, z, [-1306, x > -290 ? 940 : -290, -1880, z > -20 ? 450 : -10])), h = smooth(440, 720, e) * (z < -1880 || x > 940 || z > ZL ? 1 : smooth(330, 60, x)) * (10 + 44 * vnoise(x / 130 + 9, z / 130) + 12 * vnoise(x / 40, z / 40)); p.push(x, h - .06, z); U.push(x / 5, z / 5); Q.copy(A).lerp(B, clamp(h / 40 + vnoise(x / 20, z / 20) * .5, 0, 1)).lerp(D, smooth(70, 120, h)); c.push(Q.r, Q.g, Q.b); }
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i; id.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(id); g.computeVertexNormals();
   // teren w kawałkach ze wspólnymi wierzchołkami: liczy się tylko to, co przed kamerą
   const K = 16, PA = g.attributes.position; for (let b = 0; b < n; b += K) for (let a = 0; a < n; a += K) { const I = [], B = new T.Box3(), v = new T.Vector3(), a1 = Math.min(n, a + K), b1 = Math.min(n, b + K); for (let j = b; j <= b1; j++) for (let i = a; i <= a1; i++) { const q = j * (n + 1) + i; B.expandByPoint(v.fromBufferAttribute(PA, q)); if (i < a1 && j < b1) I.push(q, q + n + 1, q + 1, q + 1, q + n + 1, q + n + 2); } const k = new T.BufferGeometry(); for (const w in g.attributes) k.setAttribute(w, g.attributes[w]); k.setIndex(I); k.boundingBox = B; k.boundingSphere = B.getBoundingSphere(new T.Sphere()); const m = new T.Mesh(k, MAT.grass); m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.ter = 1; scene.add(m); }
-  if (x0 === 276) return;
-  const s = new T.PlaneGeometry(75, 1700, 40, 85); s.rotateX(-Math.PI / 2); s.translate(313, 0, ZM + 850); const sp = s.attributes.position; for (let i = 0; i < sp.count; i++) sp.setY(i, .15 - 1.75 * clamp((sp.getX(i) - 276) / 54, 0, 1.3) * clamp((sp.getZ(i) - ZM) / 40, 0, 1) - (sp.getZ(i) < ZM + 1 ? .3 : 0)); s.computeVertexNormals(); { const u = s.attributes.uv, c = []; for (let i = 0; i < sp.count; i++) { u.setXY(i, sp.getX(i) / 4, sp.getZ(i) / 4); const w = smooth(303, 311, sp.getX(i)); c.push(...col('#f0dcb4').map(q => q * (1 - w * .45))); } s.setAttribute('color', new T.Float32BufferAttribute(c, 3)); }
+  if (x0 === 276 || z0 > 0) return;
+  const s = new T.PlaneGeometry(75, 1700, 40, 85); s.rotateX(-Math.PI / 2); s.translate(313, 0, ZM + 850); const sp = s.attributes.position; for (let i = 0; i < sp.count; i++) sp.setY(i, .15 - 1.75 * clamp((sp.getX(i) - 276) / 54, 0, 1.3) * clamp((sp.getZ(i) - ZM) / 40, 0, 1) * clamp((ZL - sp.getZ(i)) / 40, 0, 1) - (sp.getZ(i) < ZM + 1 || sp.getZ(i) > ZL - 1 ? .3 : 0)); s.computeVertexNormals(); { const u = s.attributes.uv, c = []; for (let i = 0; i < sp.count; i++) { u.setXY(i, sp.getX(i) / 4, sp.getZ(i) / 4); const w = smooth(303, 311, sp.getX(i)); c.push(...col('#f0dcb4').map(q => q * (1 - w * .45))); } s.setAttribute('color', new T.Float32BufferAttribute(c, 3)); }
   const sand = new T.Mesh(s, MAT.sand); sand.receiveShadow = true; scene.add(sand);
 }
 let lightInst = [];
