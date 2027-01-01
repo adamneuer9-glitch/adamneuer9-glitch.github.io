@@ -91,7 +91,6 @@ function context() { // co robi przycisk akcji
   { const q = !MIS.cur && !RACE.on && !TAXI.on && (SCHOOL.near() || PIO.near()); if (q) return q; }
   if (!MIS.cur) for (const [k, s, t] of [['zapiekanki1', 'zapiekanka', 'Zapiekanki'], ['zapiekanki2', 'zapiekanka', 'Zapiekanki'], ['tuning', 'tuning', 'Tuning'], ['ciuchy', 'ciuchy', 'Ciuchy'], ['salon', 'salon', 'Salon aut'], ['dom', 'dom', 'Dom']]) if (n(POI[k], 2.6)) return { t, f: SHOPS[s], i: 'shop' };
   { const c = nearCar(), t = nc || !MIS.cur && !RACE.on && !TAXI.on && ROZ.near(); if (t && !c) return t.d && DRZWI.przed(t.d) || t; }
-  if (!MIS.cur) { const z = PREZ.ctx(); if (z) return z; }
   const q = nearCar(); if (!q) { const d = PIES.near(); if (d) return d; } if (!q || q !== G.target?.want) { /* auto obok drzwi: wygrywa to, co bliżej */ const w = DRZWI.dalej(); if (w && (!q || w.d <= doAuta(q))) return w; } return q ? { t: q.taxi ? 'Wsiądź do taksówki' : q.bot ? `Jedź z: ${q.bot.n}` : q.net ? 'Wsiądź do kolegi' : 'Wsiądź', f: () => G.enter(q), i: 'car' } : null;
 }
 function act() { context()?.f(); }
