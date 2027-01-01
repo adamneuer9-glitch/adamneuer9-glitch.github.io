@@ -161,6 +161,7 @@ function sign(idx, x, y, z, side, w = 6, h = 1.5) {
   quad(b, [q(-1, y), q(1, y), q(1, y + h), q(-1, y + h)], [d[0], 0, d[1]], [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], [1, 1, 1]);
 }
 
+const DEKO = []; // drzwi bez wnętrza: [x, z, nazwa, rodzaj]
 const SKLEP = []; // wejścia do sklepów pod szyldami
 // czy punkt stoi w przejściu od jezdni do drzwi sklepu (w: połowa szerokości przejścia)
 const uDrzwi = (x, z, w) => SKLEP.find(s => { const d = DIRS[s.side], a = x - s.x, b = z - s.z, f = a * d[0] + b * d[1]; return f > .2 && f < 8 && Math.abs(a * d[1] - b * d[0]) < w; });
