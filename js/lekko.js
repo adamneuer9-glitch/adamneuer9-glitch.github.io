@@ -11,7 +11,9 @@ const LEK = {
       l = new T.MeshLambertMaterial({ map: m.map, vertexColors: m.vertexColors, side: m.side, alphaTest: m.alphaTest, transparent: m.transparent, opacity: m.opacity, depthWrite: m.depthWrite, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits, emissiveMap: m.emissiveMap });
       l.color = m.color; l.emissive = m.emissive; Object.defineProperty(l, 'emissiveIntensity', { get: () => m.emissiveIntensity, set() { } }); l.userData.tani = 1;
       const fac = /^(glass|plaster|brick|panel|shop)$/.test(key), T0 = /^(tree|leaf|palm|tuft)$/.test(key);
-      if (T0) { l.onBeforeCompile = m.onBeforeCompile; if (key !== 'tree') l.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.67,.74),.27);'); }; }
+      if (T0) { l.onBeforeCompile = key === 'tree' ? m.onBeforeCompile : s => { s.uniforms.uSn = { value: TEX.snieg }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vQ;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvec4 q4=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nq4=instanceMatrix*q4;\n#endif\nvQ=q4.xyz;vQ.y=position.y;');
+        // krzaki i żywopłoty: liść z cieniem od dołu i śnieg na wierzchu
+        s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vQ;uniform sampler2D uSn;').replace('#include <normal_fragment_begin>', 'float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb*=1.25;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.66,.71,.78),smoothstep(.5,.95,vQ.y+(texture2D(uSn,vQ.xz*.9+vQ.y*.4).b-.6)*1.1)*.85);'); }; }
       else l.onBeforeCompile = s => {
         s.uniforms.uSn = { value: TEX.snieg }; s.uniforms.uAs = { value: TEX.asphalt }; s.uniforms.uNight = NIGHT; s.uniforms.uO = { value: fac ? m.roughnessMap : null };
         s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vQ;varying float vUp;${kol ? 'attribute vec3 rd;varying vec3 vR;' : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvec4 q4=vec4(transformed,1.);vec3 qn=normal;\n#ifdef USE_INSTANCING\nq4=instanceMatrix*q4;qn=mat3(instanceMatrix)*qn;\n#endif\nvQ=(modelMatrix*q4).xyz;vUp=normalize(mat3(modelMatrix)*qn).y;${kol ? 'vR=rd;' : ''}`);
@@ -24,7 +26,7 @@ const LEK = {
         if (fac) s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', key === 'shop' ? 'totalEmissiveRadiance=texture2D(emissiveMap,vMapUv).rgb*(.5+uNight*1.3);' : 'vec2 cw=floor(vMapUv*4.);float lt=fract(sin(dot(cw+floor(vColor.rg*91.),vec2(12.99,78.23)))*4375.85);totalEmissiveRadiance=texture2D(emissiveMap,vMapUv).rgb*step(.66,lt)*uNight;');
       };
       const f0 = l.onBeforeCompile; l.onBeforeCompile = (s, r) => { f0.call(l, s, r); s.uniforms.uNg = NIGHT; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNg;').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse+=diffuseColor.rgb*mix(vec3(.29,.35,.45),vec3(.05,.07,.13),uNg);'); }; // światło nieba w cieniu
-      l.customProgramCacheKey = () => 'tani7' + (min ? 'm' : '') + (kol ? 'kol' : fac ? key === 'shop' ? 'shop' : 'fac' : key);
+      l.customProgramCacheKey = () => 'tani8' + (min ? 'm' : '') + (kol ? 'kol' : fac ? key === 'shop' ? 'shop' : 'fac' : key);
     }
     C.set(m, l); return l;
   },
