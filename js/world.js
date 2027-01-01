@@ -53,6 +53,7 @@ function solid(x, z, sx, sz, h) {
     const k = key(a, c); (grid.get(k) || grid.set(k, []).get(k)).push(b);
   }
 }
+function bezPnia(x, z) { for (const d of [-1, 1]) for (const e of [-1, 1]) { const l = grid.get(key(Math.floor((x + d * .3) / CELL), Math.floor((z + e * .3) / CELL))); if (l) for (let i = l.length; i--;) { const b = l[i]; if (b.x1 - b.x0 < .7 && b.z1 - b.z0 < .7 && Math.abs(b.x0 + b.x1 - 2 * x) < .02 && Math.abs(b.z0 + b.z1 - 2 * z) < .02) l.splice(i, 1); } } }
 function eachSolid(x, z, r, fn) {
   const a0 = Math.floor((x - r) / CELL), a1 = Math.floor((x + r) / CELL), c0 = Math.floor((z - r) / CELL), c1 = Math.floor((z + r) / CELL);
   for (let a = a0; a <= a1; a++) for (let c = c0; c <= c1; c++) { const l = grid.get(key(a, c)); if (l) for (const b of l) fn(b); }

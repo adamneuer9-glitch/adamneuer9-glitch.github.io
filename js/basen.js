@@ -5,8 +5,10 @@ const BAS = {
   init() { for (const k in this.D) { const [x, z, h] = this.D[k]; POI[k] = { x, z }; PLACE.doors[k] = { x: x + Math.sin(h) * 1.6, z: z + Math.cos(h) * 1.6, h }; } this.ok = 1; },
   step(dt) {
     if (!this.ok) this.init(); if ((this.t -= dt) < 0) { this.t = .9; if (!G.room) for (const k in this.D) if (!ROOMS[k].g && dist2(POI[k], G.player) < 42) { PIO.gotowe(k); break; } }
+    { const p = G.player, w = this.wWodzie(p); if (w && !this.pia) { this.pia = 1; p.setOutfit({ ...look0(), ...this.PIA }); } else if (this.pia && G.room !== 'bas') { this.pia = 0; dress(); } for (const q of BOTS.l) { const m = q.m; if (!m || m.gone) continue; if (!m.pia && this.wWodzie(m)) { m.pia = m.outfit; m.setOutfit({ ...m.outfit, ...this.PIA }); } else if (m.pia && G.room !== 'bas') { m.setOutfit(m.pia); m.pia = null; } } }
     if (G.room === 'bas' && this.wt) { this.wt.offset.set(Math.sin(G.time * .21) * .05 + G.time * .008, Math.cos(G.time * .17) * .05); } if (this.w) this.plyn(dt); if (this.r) this.ratuj(dt);
   },
+  PIA: { t1: '#16324a', t2: '#16324a', t3: '#101820', t4: '#16324a' },
   room(k, q) { this[k](q); },
   wWodzie(p) { const R = ROOMS.bas, x = p.x - R.x, z = p.z - R.z; return G.room === 'bas' && x > this.X0 && x < this.X1 && z > this.Z0 && z < this.Z1; },
   // w wodzie: stoi zanurzony po pierś, a gdy płynie, kładzie się na wodzie
@@ -56,7 +58,7 @@ const BAS = {
     a(B(.16, 1.5, 4.8, W2 - .1, 4.6, -1), '#14202a'); sign('50 m  00:18.4', 4.2, .9, W2 - .24, 4.6, -1, -Math.PI / 2, { bg: '#14202a', fg: '#ffb84a', glow: 1, k: 1.3 }); sign('PŁYWALNIA DELFIN', 9, .9, -4, 5.4, D2 - .06, Math.PI, { bg: N, fg: '#fff', k: 1.3 }); for (let i = 0; i < 12; i++) { a(B(.86, 2, .5, -18.72 + 0, 1, -2 + i * .92).translate(0, 0, 0), ['#2f9fc4', '#f2c230', '#eef4f5'][i % 3]); a(B(.05, .12, .04, -18.27, 1.1, -2.3 + i * .92), '#33424c'); } S(-18.7, 3, 1, 11.4, 2.1); sign('SZAFKI', 2.4, .42, -W2 + .06, 2.5, 3, Math.PI / 2, { bg: N, fg: '#fff', k: 1.3 });
     // kasa
     a(B(3.6, 1.1, .8, 7.6, .55, 8.6), N); a(B(3.8, .07, 1, 7.6, 1.13, 8.6), '#f7fafa'); S(7.6, 8.6, 3.8, 1, 1.2); a(B(.44, .32, .04, 8.3, 1.36, 8.6), '#1b2228'); a(B(1, 2, .8, 10.4, 1, D2 - .6), '#d8323c'); gl(B(.7, 1, .03, 10.4, 1.3, D2 - 1.02), '#ffe7c2', 1.1); S(10.4, D2 - .6, 1, .8, 2); sign('KASA', 1.8, .4, 7.6, 2.9, D2 - .06, Math.PI, { bg: '#f2c230', fg: '#14202a', k: 1.2 });
-    who({ ...LOOKB.wiola }, 7.6, 9.7, Math.PI); for (const [i, x, z] of [[4, -9, -6], [9, -2, 0], [15, 3, -4], [21, -12, 1.8]]) who({ ...rO(i), fit: 'tee', hs: 'fade' }, x, z, i, { e: ['machanie', 'fala'] }); for (const [i, x, r] of [[6, -11.6, 0], [12, -6.2, 1], [18, -.8, 0], [24, 2.8, 1]]) who(rO(i), x, 9.6 + r * .95, Math.PI, { sit: 1, y: .1 + r * .5, w: 1 }); who(rO(27), 11, 3.5, -1.2, { walk: 1 }); pt(7.6, 6.9, 'Pływalnia', () => this.kasa(), 1.9);
+    who({ ...LOOKB.wiola }, 7.6, 9.7, Math.PI); for (const [i, x, z] of [[4, -9, -6], [9, -2, 0], [15, 3, -4], [21, -12, 1.8]]) who({ ...rO(i), fit: 'tee', hs: 'fade', ...this.PIA }, x, z, i, { e: ['machanie', 'fala'] }); for (const [i, x, r] of [[6, -11.6, 0], [12, -6.2, 1], [18, -.8, 0], [24, 2.8, 1]]) who(rO(i), x, 9.6 + r * .95, Math.PI, { sit: 1, y: .1 + r * .5, w: 1 }); who(rO(27), 11, 3.5, -1.2, { walk: 1 }); pt(7.6, 6.9, 'Pływalnia', () => this.kasa(), 1.9);
   },
   /* ---- pokój zagadek ---- */
   zag({ a, B, C, gl, S, sign, g, pt, who, floor, wall, exit, rO, W2, D2, h }) {
