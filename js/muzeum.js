@@ -3,7 +3,7 @@
 /* ---- droga do celu w pomieszczeniu ---- */
 const SALA = {
   w(x, z) { let h = false; eachSolid(x, z, .5, b => { if (!h && b.h >= .4) { const a = x - clamp(x, b.x0, b.x1), c = z - clamp(z, b.z0, b.z1); if (a * a + c * c < .137) h = true; } }); return h; },
-  cel() { const R = ROOMS[G.room], t = G.target; if (!R) return null; if (t && t.x < -1000 && Math.abs(t.z - R.z) < R.d) return t; if (MIS.cur || !(G.way || t)) return null; const e = R.pts.find(q => q.t === 'Wyjdź na ulicę'); return e ? this.e = { x: e.x, z: e.z, r: 1.4, out: 1 } : null; },
+  cel() { const R = ROOMS[G.room], t = G.target; if (!R) return null; if (t && t.x < SALX && Math.abs(t.z - R.z) < R.d) return t; if (MIS.cur || !(G.way || t)) return null; const e = R.pts.find(q => q.t === 'Wyjdź na ulicę'); return e ? this.e = { x: e.x, z: e.z, r: 1.4, out: 1 } : null; },
   line(p, q) { const l = dist2(p, q), n = Math.ceil(l / .2); for (let i = 1; i < n; i++) if (this.w(lerp(p.x, q.x, i / n), lerp(p.z, q.z, i / n))) return false; return true; },
   path(p, t) {
     const R = ROOMS[G.room], S = .4, W = Math.ceil(R.w / S) + 1, H = Math.ceil(R.d / S) + 1, X = R.x - R.w / 2, Z = R.z - R.d / 2, C = q => [clamp(Math.round((q.x - X) / S), 0, W - 1), clamp(Math.round((q.z - Z) / S), 0, H - 1)], F = new Int32Array(W * H).fill(-2), V = {}, ok = (i, j) => V[j * W + i] ??= !this.w(X + i * S, Z + j * S), [a, b] = C(p), g = C(t); let s = null; for (let d = 0; d < 4 && !s; d++) for (let j = -d; j <= d && !s; j++) for (let i = -d; i <= d; i++) if (a + i >= 0 && b + j >= 0 && a + i < W && b + j < H && ok(a + i, b + j)) { s = [a + i, b + j]; break; } if (!s) return null;
@@ -11,7 +11,7 @@ const SALA = {
     const L = []; for (let k = best; k >= 0; k = F[k]) L.push({ x: X + k % W * S, z: Z + (k / W | 0) * S }); L.reverse(); const o = [{ x: p.x, z: p.z }]; let i = 0; while (i < L.length - 1) { let j = L.length - 1; while (j > i + 1 && !this.line(L[i], L[j])) j--; o.push(L[j]); i = j; } o.hit = bd < 5; return o;
   }
 };
-{ const p0 = NAV.path; NAV.path = function (p, t, r) { return G.room && p.x < -1000 ? SALA.path(p, t) : p0.call(this, p, t, r); }; const g0 = AUTO.goal; AUTO.goal = function () { return G.room ? SALA.cel() : g0.call(this); }; }
+{ const p0 = NAV.path; NAV.path = function (p, t, r) { return G.room && p.x < SALX ? SALA.path(p, t) : p0.call(this, p, t, r); }; const g0 = AUTO.goal; AUTO.goal = function () { return G.room ? SALA.cel() : g0.call(this); }; }
 
 /* ---- obraz „Zimowa puszcza”; i = 1 ma ukrytego lisa ---- */
 const malowidlo = (n, i) => canvasTex(512, 340, (c, w, h) => {

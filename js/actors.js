@@ -292,7 +292,7 @@ class Person {
   phys(dt) {
     this.x += this.vx * dt; this.z += this.vz * dt; if (!this.sit && !this.down && !this.car && !this.ride && !this.hidden) pushCars(this, .28); pushCircle(this, .34, this.y); const g = groundY(this.x, this.z);
     if (this.y > g + .02 || this.vy > 0) { this.vy -= 16 * dt; this.y += this.vy * dt; if (this.y <= g) { this.y = g; this.vy = 0; } } else this.y = lerp(this.y, g, 1 - Math.exp(-20 * dt));
-    if (this.x > -1000) { bound(this); this.x = Math.min(this.x, wsch(this.x, this.z)); } this.v = Math.hypot(this.vx, this.vz);
+    if (this.x > SALX) { bound(this); this.x = Math.min(this.x, wsch(this.x, this.z)); } this.v = Math.hypot(this.vx, this.vz);
   }
   sync(dt) {
     const m = this.mesh, b = this.b; { const cd = dist2(this, G.cam); m.visible = !this.hidden && !this.hid0 && !this.near && cd < 130 && (cd > 1.25 || G.room || this === G.player); m.castShadow = cd < 32; if (m.visible) CROWD.person(this, m, cd, dt); } if (!m.visible) return; m.position.set(this.x, this.y, this.z); m.rotation.y = this.h;

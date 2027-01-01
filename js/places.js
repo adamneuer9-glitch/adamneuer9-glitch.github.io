@@ -4,7 +4,7 @@ Object.assign(OUTFITS, {
   sport: { n: 'Dres treningowy', top: '#14b8a6', top2: '#ffffff', legs: '#14161b', shoe: '#c9ff3d', price: 900, fit: 'hood', acc: 'phones' }, skate: { n: 'Koszula skejta', top: '#7c5cff', top2: '#ffd23f', legs: '#3b3f46', shoe: '#ffffff', price: 1400, fit: 'tee', short: 1, acc: 'chain' }, klub: { n: 'Srebrna kurtka klubowa', top: '#cfd6e2', top2: '#ff2a9d', legs: '#15161c', shoe: '#ff2a9d', price: 3600, fit: 'bomber', acc: 'shades,chain' }
 });
 const S0 = G.save; S0.bank = Object.assign({ acc: 0, loan: 0, day: 0 }, S0.bank); S0.jobs ||= {}; S0.art ||= {}; S0.gad ||= { glow: [], horn: ['zwykly'] }; S0.horn ||= 'zwykly';
-const gameDay = () => Math.floor(Date.now() / DAY), RX = -1500;
+const gameDay = () => Math.floor(Date.now() / DAY), RX = -3000;
 const ROOMS = {
   klub: { n: 'Klub Fala', x: RX, z: 0, w: 28, d: 20, h: 6.2, hr: 0, st: 'klub', vol: .62, sky: ['#a99ac4', '#4b3a5c', 2.6], sun: ['#ffd9c0', 1.25] },
   bank: { n: 'Bank Portowy', x: RX, z: 120, w: 24, d: 17, h: 6, hr: 12, st: -1, vol: 0, sky: ['#fff4e2', '#8f8372', .75], sun: ['#fff0d8', 1.9] },
@@ -19,7 +19,7 @@ const ROOMS = {
   muz: { n: 'Muzeum w Kozienicach', sub: 'Obrazy, gabloty i pamiątki', go: 'Wejdź do muzeum', lz: 1, x: RX, z: 1060, w: 24, d: 16, h: 5, hr: 12, st: -1, vol: 0, sky: ['#fff2dc', '#8a6a52', .9], sun: ['#ffe8c4', 1.9] },
   osp: { n: 'Remiza OSP Garbatka', sub: 'Wóz strażacki i dyżury', go: 'Wejdź do remizy', lz: 1, x: RX, z: 1160, w: 22, d: 14, h: 4.8, hr: 12, st: -1, vol: 0, sky: ['#f6faff', '#96938e', .95], sun: ['#fff6ea', 1.9] }
 };
-const R0z = k => ROOMS[k].dance?.z ?? 0, inRoom = p => p.x < -1000;
+const R0z = k => ROOMS[k].dance?.z ?? 0, inRoom = p => p.x < SALX;
 /* pomocnicze: napisy na szyldach i ekranach */
 function txtMesh(t, w, h, o = {}) {
   const W = o.res || 512, H = Math.round(W * h / w), x = canvasTex(W, H, g => { g.fillStyle = o.bg || '#0d1014'; if (o.bg !== 'none') g.fillRect(0, 0, W, H); g.textAlign = 'center'; g.textBaseline = 'middle'; const L = [].concat(t); let f = H / L.length * .74; do { g.font = `${o.wt || 800} ${f}px Archivo,"Arial Narrow",sans-serif`; f *= .95; } while (Math.max(...L.map(q => g.measureText(q).width)) > W * .9); g.fillStyle = o.fg || '#fff'; if (o.glow) { g.shadowColor = o.fg || '#fff'; g.shadowBlur = H * .16; } L.forEach((q, i) => { g.fillText(q, W / 2, H * (i + .53) / L.length); if (o.glow) g.fillText(q, W / 2, H * (i + .53) / L.length); }); }, false);
