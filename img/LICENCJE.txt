@@ -37,3 +37,4 @@ Zwierzaki do kupienia (js/zwierz.js): golden retriever Bruno, husky Luna, owczar
 Niunia, Perełka i Benio (img/pieski.webp, js/pieski.js): pyszczki ze zdjęć dostarczonych przez właściciela gry, za jego zgodą; bryły i sierść powstają w kodzie.
 Plecaki, czapki, słuchawki, okulary, łańcuchy i szaliki (js/dodatki.js) oraz pędzel i fotel kosmetyczki (js/kosmet.js): praca własna, wykonane w kodzie.
 Rekwizyty misji (js/sprawy.js: skrzynka elektryczna, robot Woltek, termos): praca własna, wykonane w kodzie.
+Oczy psów, kotów i królika ze sklepu: malowane w kodzie gry (js/zwierz.js, okoMat), praca własna, bez zdjęć i cudzych grafik.
