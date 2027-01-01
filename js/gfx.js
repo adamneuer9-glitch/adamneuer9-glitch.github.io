@@ -122,6 +122,7 @@ function makeMaterials() {
   for (const s of ['glass', 'plaster', 'brick', 'panel']) MAT[s] = facadeMat(s);
   MAT.shop = facadeMat('', true);
   MAT.flat = macro(std(null, null, { roughness: .78 }), .30, .9);
+  MAT.plask = macro(std(null, null, { roughness: .9 }), .30, .9); // płaskie i odśnieżone: podkłady, perony, boiska
   MAT.mark = std(null, null, { roughness: .75, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, transparent: true, opacity: .9 });
   MAT.mark.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMk;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMk=position;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMk;' + VN).replace('#include <color_fragment>', '#include <color_fragment>\n{float w=vn(vMk.xz*.7)*.45+vn(vMk.xz*3.7)*.35+vn(vMk.xz*17.)*.2;diffuseColor.rgb*=.50+.38*w;diffuseColor.a*=smoothstep(.22,.62,w);}'); };
   MAT.bank = snow(std(null, null, { roughness: 1, color: '#85827e' }), .96, 'soft');

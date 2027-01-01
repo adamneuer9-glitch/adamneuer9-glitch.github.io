@@ -4,7 +4,7 @@ const PIO = {
   t: 0,
   // drzwi na zewnątrz: [x, z, kierunek wyjścia]
   D: { bied: [-764, -851.6, 0], pol: [-810, -1040.6, Math.PI], dw: [-461.6, -757, Math.PI / 2] },
-  init() { for (const k in this.D) { const [x, z, h] = this.D[k]; POI[k] = { x, z }; PLACE.doors[k] = { x: x + Math.sin(h) * 1.6, z: z + Math.cos(h) * 1.6, h }; } this.st = [{ n: 'Pionki', get x() { return PLACE.doors.dw.x; }, get z() { return PLACE.doors.dw.z; }, h: Math.PI / 2 }, { n: 'Garbatka-Letnisko', ...wolne(GP(112, 24)), h: -Math.PI / 2 }, { n: 'Bąkowiec', ...wolne(GP(124.5, -1008)), h: Math.PI / 2 }]; },
+  init() { for (const k in this.D) { const [x, z, h] = this.D[k]; POI[k] = { x, z }; PLACE.doors[k] = { x: x + Math.sin(h) * 1.6, z: z + Math.cos(h) * 1.6, h }; } this.st = [{ n: 'Pionki', get x() { return PLACE.doors.dw.x; }, get z() { return PLACE.doors.dw.z; }, h: Math.PI / 2 }, { n: 'Garbatka-Letnisko', ...wolne(GP(24, -436)), h: -Math.PI / 2 }, { n: 'Bąkowiec', ...wolne(GP(824.5, -1318)), h: Math.PI / 2 }]; },
   // wnętrze powstaje dopiero, gdy ktoś podchodzi do drzwi: gra szybciej startuje i nie zacina się przy wejściu
   step(dt) { PIES.step(dt); if ((this.t -= dt) > 0) return; this.t = .7; if (!this.st) this.init(); for (const k in this.D) if (!ROOMS[k].g && !G.room && dist2(POI[k], G.player) < 42) { this.gotowe(k); break; } },
   gotowe(k) { const R = ROOMS[k]; if (R.g) return; PLACE.build(k); try { const t = ren.getRenderTarget(); ren.setRenderTarget(POST.on ? POST.rt : null); ren.compile(R.g, camera, scene); ren.setRenderTarget(t); } catch (e) { console.error(e); } },

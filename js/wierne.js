@@ -1,15 +1,13 @@
 /* Wierne okolice szkół: Plastyk przy Radiowej 3, hale za boiskiem elektryka, Willa Nadleśnictwa, wiata z ładowarkami.
    Układ z OpenStreetMap (© contributors, ODbL), wygląd ze zdjęć. */
 'use strict';
-{ // droga do Willi Nadleśnictwa
-  OKO.G.r.push([4.2, 0, [-124, -9, -105, 38, -98, 50, -91, 70]], [4.2, 0, [-66, -175, -65, -150, -61, -135, -59, -102, -52, -91]], [3.6, 0, [63, -160, 112, -155.5]]); }
 const WIERNE = {
   // prostokąty, w których nie wolno sadzić drzew: [x0, x1, z0, z1] w metrach planu
-  Z0: [[-5, 25, 146, 208], [0, 59, 226, 257], [60, 119, 240, 257], [43, 105, 92, 139], [-94, -11, 80, 140], [44, 98, 46, 66], [-9, 21, 104, 124], [23, 39, 97, 121], [44, 68, 86, 113], [-10, 67, 9, 17]], G0: [[-155, -118, -40, 4]],
+  Z0: [[-5, 25, 146, 208], [0, 59, 226, 257], [60, 119, 240, 257], [43, 105, 92, 139], [-94, -11, 80, 140], [44, 98, 46, 66], [-9, 21, 104, 124], [23, 39, 97, 121], [44, 68, 86, 113], [-10, 67, 9, 17]], G0: [],
   drzewo(k, x, z) {
     if (this[k + '0'].some(r => x > r[0] && x < r[1] && z > r[2] && z < r[3])) return false;
     for (const b of WIE[k].b) if (Math.hypot(b[4][0] - x, b[4][1] - z) < Math.max(b[4][2], b[4][3]) * .55 + 1.6) return false;
-    const L = [...WIE[k].f.map(f => [1.8, f[1]]), ...(k === 'G' ? OKO.G.r.slice(-3).map(r => [r[0], r[2]]) : [])];
+    const L = [...WIE[k].f.map(f => [1.8, f[1]]), ];
     for (const [w, c] of L) for (let i = 0; i + 3 < c.length; i += 2) { const dx = c[i + 2] - c[i], dz = c[i + 3] - c[i + 1], t = clamp(((x - c[i]) * dx + (z - c[i + 1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); if (Math.hypot(x - c[i] - dx * t, z - c[i + 1] - dz * t) < w / 2 + .7) return false; }
     return true;
   },
@@ -51,8 +49,8 @@ const WIERNE = {
     /* zieleń ze zdjęcia: szpaler za boiskami, drzewa przy halach i wokół Plastyka */
     for (const [x0, x1, z0, z1, n] of [[44, 126, 69, 85, 24], [-10, 42, 80, 96, 14], [106, 126, 96, 134, 9], [20, 42, 122, 134, 5], [-101, -90, 80, 134, 9], [-88, -78, 22, 44, 5], [4, 38, 100, 104, 3]]) for (let i = 0; i < n; i++) { const x = lerp(x0, x1, R()), z = lerp(z0, z1, R()); if (insideSolid(x + ox, z + oz, 2) || !this.drzewo('Z', x, z) || R() < .02) continue; trees.push([x + ox, z + oz, 1 + R() * .7, R() < .82 ? 0 : 1]); solid(x + ox, z + oz, .6, .6, 4); }
     /* Willa Nadleśnictwa z 1926 roku: ganek od podjazdu i zdobione kominy */
-    { const { ox, oz } = M.G; K.at(ox, oz, 'oko', A.D); const [x, z] = this.wej(), b = (a, y, v, w, h, d, c, m = 'flat') => box(m, x + v + ox, y, z + a + oz, d, h, w, c, { su: 2, sv: 2 }); tile(x + ox, z + oz); b(0, 0, .9, 4.4, .42, 2.2, '#8a6240'); for (const s of [-1, 1]) { b(s * 2, .4, 1.8, .2, 2.7, .2, '#6a4a32'); b(s * 1.45, 1.1, 1.85, 1, .1, .1, '#efe8d8'); b(s * 1.45, .7, 1.85, 1, .08, .08, '#efe8d8'); b(s * 1.5, 2.8, 1.85, .9, .22, .08, '#efe8d8'); } b(0, 3.05, .95, 4.9, .14, 2.5, '#6a4a32'); b(0, 3.18, .95, 5, .18, 2.6, '#eef4fa'); b(0, .42, .03, 1.3, 2.35, .1, '#4a3020'); b(0, 1.5, .1, .8, .9, .04, '#33485a'); lamps.push({ x: x + 4 + ox, z: z + 4 + oz, h: 0, y: 0 }); }
+    { const { ox, oz } = M.G; K.at(ox, oz, 'oko', A.D); const [x, z, hh] = this.wej(); tile(x + ox, z + oz); obrocone(x + ox, z + oz, Math.PI / 2 - hh, x + ox, z + oz, () => { const b = (a, y, v, w, h, d, c, m = 'flat') => box(m, x + v + ox, y, z + a + oz, d, h, w, c, { su: 2, sv: 2 }); tile(x + ox, z + oz); b(0, 0, .9, 4.4, .42, 2.2, '#8a6240'); for (const s of [-1, 1]) { b(s * 2, .4, 1.8, .2, 2.7, .2, '#6a4a32'); b(s * 1.45, 1.1, 1.85, 1, .1, .1, '#efe8d8'); b(s * 1.45, .7, 1.85, 1, .08, .08, '#efe8d8'); b(s * 1.5, 2.8, 1.85, .9, .22, .08, '#efe8d8'); } b(0, 3.05, .95, 4.9, .14, 2.5, '#6a4a32'); b(0, 3.18, .95, 5, .18, 2.6, '#eef4fa'); b(0, .42, .03, 1.3, 2.35, .1, '#4a3020'); b(0, 1.5, .1, .8, .9, .04, '#33485a'); lamps.push({ x: x + 4 + ox, z: z + 4 + oz, h: 0, y: 0 }); }); }
   },
-  // punkt na wschodniej ścianie willi (od podjazdu), w metrach planu
-  wej() { const p = WIE.G.b.find(b => b[2])[3]; let w = null; for (let i = 0; i < p.length; i += 2) { const j = (i + 2) % p.length, l = Math.abs(p[j + 1] - p[i + 1]); if (Math.abs(p[j] - p[i]) < 1.5 && l > 5 && (!w || p[i] > w[0])) w = [Math.max(p[i], p[j]), (p[i + 1] + p[j + 1]) / 2]; } return w; }
+  // ściana willi od strony drogi: środek w metrach planu i kierunek
+  wej() { const d = FRONT(WIE.G.b[0], 5); return [d.sx, d.sz, d.h]; }
 };

@@ -121,7 +121,7 @@ const ROZ = {
 
 /* ---- skąd zaczynasz i szybka podróż ---- */
 const START = {
-  P: { G: ['Garbatka', () => ({ x: SZK.G.ox - 58, z: SZK.G.oz - 236.6, h: -1.85 }), null, 'GARBATKA-LETNISKO'], Z: ['Kielce, ZSE', () => ({ x: POI.szkZ.x, z: POI.szkZ.z - 20, h: 0 }), 'szkZ', 'KIELCE, ZSE'], M: ['Port Wilczy', () => ({ x: POI.dom.x, z: POI.dom.z - .5, h: 0 }), null, 'PORT WILCZY'] },
+  P: { G: ['Garbatka', () => ({ x: SZK.G.ox + 143.6, z: SZK.G.oz - 809.6, h: -2.7 }), null, 'GARBATKA-LETNISKO'], Z: ['Kielce, ZSE', () => ({ x: POI.szkZ.x, z: POI.szkZ.z - 20, h: 0 }), 'szkZ', 'KIELCE, ZSE'], M: ['Port Wilczy', () => ({ x: POI.dom.x, z: POI.dom.z - .5, h: 0 }), null, 'PORT WILCZY'] },
   get k() { return this.P[G.save.start] ? G.save.start : 'G'; },
   near() { const p = PLACE.P(); return p.z < -266 ? 'G' : p.z > 290 ? 'Z' : 'M'; },
   put(k, o) { const s = o || this.P[k][1](), p = G.player; let q = s; if (insideSolid(s.x, s.z)) for (let i = 1; i < 60; i++) { const a = i * 2.4, r = i * .3, x = s.x + Math.sin(a) * r, z = s.z + Math.cos(a) * r; if (!insideSolid(x, z)) { q = { x, z }; break; } } Object.assign(p, { x: q.x, z: q.z, h: s.h, vx: 0, vz: 0, vy: 0 }); p.y = groundY(q.x, q.z); G.yaw = s.h; G.pitch = .16; G.cdd = undefined; G.fresh = 3; },

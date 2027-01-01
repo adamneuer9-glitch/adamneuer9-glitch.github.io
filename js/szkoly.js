@@ -4,7 +4,7 @@
 'use strict';
 const SZK = {
   // przesunięcie: metr na planie = metr w grze
-  G: { ox: 10, oz: -335 }, Z: { ox: -10, oz: 310 }, LOTS: [[-335, 262, -1580, -263], [-905, -325, -665, -30], [-335, 262, 263, 730]], steps: [],
+  G: { ox: 10, oz: -335 }, Z: { ox: -10, oz: 310 }, LOTS: [[-455, 900, -1880, -263], [-905, -325, -1880, -30], [-335, 262, 263, 730]], steps: [],
   inLot(x, z) { return this.LOTS.some(l => x > l[0] && x < l[1] && z > l[2] && z < l[3]); },
   gy(x, z) { for (const s of this.steps) if (x > s[0] && x < s[1] && z > s[2] && z < s[3]) return clamp(Math.ceil((z - s[2]) / .42) * .15, 0, s[4]); return null; }
 };
@@ -154,7 +154,14 @@ const SZK = {
     for (const s of [-1, 1]) { const N = d[0] ? [0, hw / l, s * h / l] : [s * h / l, hw / l, 0]; Q('sm', [P(s * (hw + .5), out + .3, y - .5 * h / hw), P(s * (hw + .5), -back, y - .5 * h / hw), P(0, -back, y + h), P(0, out + .3, y + h)], N); Q('bd', [P(s * (hw + .5), out + .3, y - .5 * h / hw - .07), P(0, out + .3, y + h - .07), P(0, -.2, y + h - .07), P(s * (hw + .5), -.2, y - .5 * h / hw - .07)], [-N[0], -N[1], -N[2]]); bar(P(s * (hw + .55), out + .3, y - .55 * h / hw), P(0, out + .3, y + h + .02), .14, .42); }
     const q = P(0, out + .3, 0); fin(q[0], y + h, q[2], .95); for (const s of [-1, 1]) { const e = P(s * (hw + .5), out + .3, 0); geo('flat', new T.SphereGeometry(.2, 8, 6), e[0] + ox, y - .5 * h / hw - .2, e[2] + oz, '#9a5a26'); }
   }
+  // szkoła jest budowana prosto i dopiero cała obracana o 48°, tak jak stoi naprawdę
+  SZK.KAT = 48 * Math.PI / 180; SZK.mod = (x, z) => { const c = Math.cos(SZK.KAT), s = Math.sin(SZK.KAT); x += 26.3; z += 34.4; return [x * c - z * s + 20 + SZK.G.ox, x * s + z * c - 640 + SZK.G.oz]; };
   function garbatka(scene) {
+    obrocone(SZK.G.ox - 26.3, SZK.G.oz - 34.4, SZK.KAT, SZK.G.ox + 20, SZK.G.oz - 640, () => szkolaG(scene));
+    SZK.walk = { G: [[-10, 24], [-8, 44], [-10, 52], [-13, 34], [-6, 30], [-9, -1], [12, -2], [-9, -24]].map(q => SZK.mod(...q)) };
+    { const a = SZK.mod(-7, 51), b = SZK.mod(-10, 20.6); POI.garbatka = { x: a[0], z: a[1] }; POI.szkG = { x: b[0], z: b[1], h: -SZK.KAT }; }
+  }
+  function szkolaG(scene) {
     ({ ox, oz } = SZK.G); mat = 'szg'; reg = RG_; LOTK = '|G';
     /* szkoła: litera U z dziedzińcem otwartym na ulicę */
     const H2 = PL + 2 * FH, H3 = PL + 3 * FH;
@@ -195,25 +202,8 @@ const SZK = {
     fl('szpave', -10, .03, 34, 14, 33, '#a8a39a'); fl('szpave', -10, .032, 19.6, 22, 3.4, '#a8a39a'); for (const s of [-1, 1]) { const x = -10 + s * 8.6; for (let i = 0; i < 26; i++) bushes.push([x + s * (RN() - .2) * 1.3 + ox, 22.5 + i * .75 + oz, .62 + RN() * .2, .45]); for (const z of [25, 30, 35, 40]) { B('bd', x - s * 1.3, .42, z, .5, .08, 1.9); B('dk', x - s * 1.3, 0, z, .08, .42, 1.6); B('bd', x - s * 1.05, .6, z, .07, .35, 1.9); S0(x - s * 1.3, z, .6, 1.9, .8); } lamp(-10 + s * 6.4, 27, s > 0 ? -1.571 : 1.571); lamp(-10 + s * 6.4, 39, s > 0 ? -1.571 : 1.571); }
     B('br', -21, 0, 49, 9.6, 2.5, .5, 9.6); F('sg', 2, -21, .06, 49.27, 9.4, 2.42); F('sg', 0, -21, .06, 48.73, 9.4, 2.42); S(-21, 49, 9.6, .5, 2.5); B('br', -2.6, 0, 49, .7, 2.3, .7); S0(-2.6, 49, .7, .7, 2.3); fence(-47, 49, -26, 49); fence(-2.2, 49, 20, 49); fence(-47, 49, -47, -30); fence(20, 49, 20, 45.5);
     box('flat', 2 + ox, 0, 46 + oz, .1, 9, .1, '#d8dadb'); box('flat', 4 + ox, 0, 46 + oz, .1, 9, .1, '#d8dadb'); box('flat', 2.75 + ox, 7.8, 46 + oz, 1.4, .45, .03, '#eceae6'); box('flat', 2.75 + ox, 7.35, 46 + oz, 1.4, .45, .03, '#b3202c'); box('flat', 4.75 + ox, 7.35, 46 + oz, 1.4, .9, .03, '#2f6a3c');
-    /* drogi i parkingi */
-    way('szroad', [[-50, 74], [-50, -92], [2, -92], [14, -80], [10, -52], [64, -46], [108, -43]], 6, '#6f6e6d', .02, 9); way('szroad', [[-50, 53], [63, 53], [63, 8], [50, -4], [48, -46]], 6, '#6f6e6d', .024, 9); way('szroad', [[-10, 74], [-10, 53]], 6, '#6f6e6d', .028, 9); way('szroad', [[108, 74], [108, -100]], 7, '#6f6e6d', .022, 9); way('szpave', [[-44, 48.6], [64, 48.6]], 1.8, '#a09a90');
-    for (const [x0, x1, z] of [[-42, -14, 60], [-6, 62, 60]]) { fl('szroad', (x0 + x1) / 2, .03, z, x1 - x0, 6, '#77706a', 5); for (let x = x0; x <= x1; x += 2.8) mk(x, z, .12, 5); for (let x = x0 + 1.4; x < x1; x += 2.8) if (RN() < .42) park(x, z, RN() < .5 ? 0 : Math.PI); } fl('szroad', -56.5, .026, -10, 6, 60, '#77706a', 5); for (let z = -40; z <= 20; z += 2.8) { mk(-57, z, 5, .12); if (RN() < .35) park(-57, z + 1.4, 1.571); }
-    for (let k = -4; k < 5; k += 1.1) mk(-10 + k * .62, 49.9, .42, 2.6, '#e6e3da'); for (const x of [-44, -28, 6, 24, 42, 60]) lamp(x, 56.6, 0); for (const z of [20, 0, -20, -44, -64]) lamp(-46.6, z, -1.571);
-    /* korty i boisko (w Garbatce po drugiej stronie ulicy, tu obok parkingu) */
-    fl('szroad', -82, .03, 24, 22, 38, '#6d5146', 4); fl('szroad', -82, .03, -18, 22, 34, '#4b5f55', 4); for (const [z, L, W] of [[24, 23.8, 11], [-18, 26, 14]]) { for (const s of [-1, 1]) { mk(-82 + s * W / 2, z, .1, L, '#efefe8'); mk(-82, z + s * L / 2, W, .1, '#efefe8'); } mk(-82, z, W, .1, '#efefe8'); fence(-93, z - (z > 0 ? 19 : 17), -93, z + (z > 0 ? 19 : 17), 3.6, '#4d6b55'); fence(-71, z - (z > 0 ? 19 : 17), -71, z + (z > 0 ? 14 : 12), 3.6, '#4d6b55'); fence(-93, z - (z > 0 ? 19 : 17), -71, z - (z > 0 ? 19 : 17), 3.6, '#4d6b55'); fence(-93, z + (z > 0 ? 19 : 17), -71, z + (z > 0 ? 19 : 17), 3.6, '#4d6b55'); }
-    fence(-87.8, 24, -76.2, 24, 1, '#d8d8d2'); for (const s of [-1, 1]) { const z = -18 + s * 13.4; box('flat', -82 + ox, 0, z + s + oz, .16, 3.4, .16, '#3b4043'); box('flat', -82 + ox, 2.7, z + oz, 1.8, 1.1, .06, '#e6e6e0'); geo('flat', new T.TorusGeometry(.23, .025, 5, 14).rotateX(1.571), -82 + ox, 3.02, z - s * .3 + oz, '#d8622c'); }
-    /* fotowoltaika */
-    for (let j = 0; j < 4; j++) for (let i = 0; i < 9; i++) { const x = -106 + i * 4.3, z = -88 + j * 7, a = 1.95; Q('pv', [[x - 2.1, .7, z + a], [x + 2.1, .7, z + a], [x + 2.1, 2.5, z - a], [x - 2.1, 2.5, z - a]], [0, .9, .42], null, [2, 2, 2]); if (i % 2 === 0) { box('flat', x + ox, 0, z - 1.4 + oz, .1, 2.2, .1, '#8b9095'); box('flat', x + ox, 0, z + 1.4 + oz, .1, .9, .1, '#8b9095'); } if (!i) S0(-88.8, z, 38.6, 3.4, 2); }
-    /* domy: Willa Słoneczna i sąsiedzi */
-    const dom = (x, z, w, d, fl_, name) => { const h = .5 + fl_ * 3; for (const [s, X, Z, l] of [[0, x, z - d / 2, w], [2, x, z + d / 2, w], [1, x + w / 2, z, d], [3, x - w / 2, z, d]]) { F('br', s, X, 0, Z, l, .5, Math.max(1, Math.round(l / 5))); F('vn', s, X, .5, Z, l, h - .5, Math.max(1, Math.round(l / 3.2)), fl_); } roofG(x - w / 2, x + w / 2, z - d / 2, z + d / 2, h, 3, w > d ? 0 : 1, [0, 0], .9); gableG(2, x, z + d / 2, h, w > d ? 5 : w, w > d ? 2 : 3, .8, 3); if (w > d) for (const s of [-1, 1]) Q('ch', [[x + s * w / 2, h, z + s * d / 2], [x + s * w / 2, h, z - s * d / 2], [x + s * w / 2, h + 2.5, z], [x + s * w / 2, h + 2.5, z]], [s, 0, 0]); vent(x + 1.6, h + 2, z - 1, .8, 2.2, '#8a4a36'); S(x, z, w, d, 7); if (name) { B('bd', x, 0, z + d / 2 + 1.6, 4.6, .4, 3); for (const s of [-1, 1]) B('bd', x + s * 2.1, .4, z + d / 2 + 2.9, .22, 2.7, .22); roofG(x - 2.2, x + 2.2, z + d / 2 + .2, z + d / 2 + 3, 3.1, .9, 1, [0, 0], .4); } };
-    dom(65.6, -76, 12.4, 15, 2, 1); dom(87, -90, 9, 9, 2); dom(95.6, 1.6, 11, 17.6, 2); dom(76.6, -19.4, 10, 7, 1); fence(56, -40, 56, -84, 1.3, '#6d5a44'); fence(66, 14, 102, 14, 1.3, '#6d5a44');
-    /* skwer Szymanowskiego i stacja */
-    { const p = []; for (let i = 0; i <= 18; i++) p.push([84 + Math.cos(i * .349) * 5.5, 34 + Math.sin(i * .349) * 5.5]); way('szpave', p, 2.2, '#a09a90'); way('szpave', [[66, 34], [78, 34]], 2, '#a09a90'); way('szpave', [[90, 34], [104, 34]], 2, '#a09a90'); for (let i = 0; i < 12; i++) bushes.push([84 + Math.cos(i * .52) * 3 + ox, 34 + Math.sin(i * .52) * 3 + oz, .55, .45]); B('br', 84, 0, 34, 1.4, 1.1, 1); F('pw', 2, 84, .3, 34.52, 1.35, .6); S0(84, 34, 1.4, 1, 1.2); bench_(84, 41.4); bench_(76.6, 29.5); lamp(80, 41, 0); lamp(92, 28, 0); }
-    { const x = 128; fl('szroad', x + 8, .02, -12, 6, 150, '#7a6f66', 4); for (let z = -86; z < 62; z += 1.6) B('dk', x + 8, .02, z, 2.6, .14, .26); for (const s of [-.72, .72]) box('metal', x + 8 + s + ox, .14, -12 + oz, .08, .16, 150, '#7d7f82'); B('gf', x + 2.4, 0, 6, 4, .75, 74); fl('szpave', x + 2.4, .77, 6, 4, 74, '#a8a39a'); S0(x + 2.4, 6, 4, 74, .75); for (const z of [-20, 24]) { for (const q of [-1.6, 1.6]) box('flat', x + 1.4 + ox, .7, z + q + oz, .1, 2.6, .1, '#3b4043'); F('st', 3, x + 1.36, 2.3, z, 4.2, .8); F('st', 1, x + 1.44, 2.3, z, 4.2, .8); } dom(x - 7, 24, 8, 17, 1); F('st', 3, x - 11.2, 2.75, 24, 5, .8); B('br', x + 8, 0, 63.5, 3.4, 1.3, 1); S0(x + 8, 63.5, 3.4, 1, 1.3); way('szpave', [[112, 24], [116, 24]], 3, '#a09a90'); }
-    /* las i zieleń */
-    for (const [x, z] of [[-30, 46], [12, 46.5], [-36, 46], [-5, -20], [3, -5], [44, 5], [52, -20], [46, -60], [28, -58], [56, -66], [100, -30], [100, 24], [70, 6], [98, 46], [70, 46]]) T_(x, z, .8 + RN() * .5, RN() < .4 ? 1 : 0); for (let i = 0; i < 210; i++) { const x = lerp(-126, 150, RN()), z = lerp(-104, 60, RN()); if ((z > -94 && x > -112 && x < 140 && !(x > -70 && x < -61 && z < 40) && !(x < -96 && z > -56)) || insideSolid(x + ox, z + oz, .5) || x > 130 && x < 142 && z > -90) continue; T_(x, z, 1.2 + RN() * .8, RN() < .8 ? 1 : 0); }
-    SZK.walk = { G: [[-10, 24], [-8, 44], [-10, 52], [-13, 34], [-6, 30], [-9, -1], [12, -2], [-9, -24]].map(([x, z]) => [x + ox, z + oz]) };
-    POI.garbatka = { x: -7 + ox, z: 51 + oz }; POI.szkG = { x: -10 + ox, z: 20.6 + oz, h: 0 };
+    for (const x of [-44, -28, 6, 24, 42]) lamp(x, 51.6, 0); for (const z of [20, 0, -20, -44]) lamp(-46.6, z, -1.571);
+    for (const [x, z] of [[-30, 46], [12, 46.5], [-36, 46], [-5, -20], [3, -5]]) T_(x, z, .8 + RN() * .5, RN() < .4 ? 1 : 0);
   }
 
   /* ---- Elektryk ---- */
@@ -267,4 +257,4 @@ const SZK = {
 }
 
 // drogi i place szkół na mapie
-SZK.map = R => { for (const [o, l] of [[SZK.G, [[-53, 50, 116, 6], [-53, -95, 6, 169], [47, -48, 6, 60], [47, 8, 19, 45], [-13, 50, 6, 24], [-44, 57, 106, 6], [105, -100, 7, 174], [-21, 18, 22, 33], [-60, -40, 7, 60]]], [SZK.Z, [[-17, 13, 5, 47], [-17, 13, 76, 5], [134, -48, 8, 74], [134, 47, 8, 55], [-50, -41, 57, 6], [2, -34, 14, 30]]]]) for (const [x, z, w, h] of l) R('#ffffff', x + o.ox, z + o.oz, w, h); const g = SZK.G, z = { ox: SZK.Z.ox - 1, oz: SZK.Z.oz - 4 }; R('#cfe3c6', g.ox - 94, g.oz + 4, 24, 40); R('#cfe3c6', g.ox - 94, g.oz - 36, 24, 36); R('#cfe3c6', g.ox - 11, g.oz - 27, 25, 27); R('#e6b7ae', z.ox - 7, z.oz + 55, 44, 23); R('#c9cdd2', z.ox - 7, z.oz + 23, 44, 26); R('#cfe3c6', z.ox + 17, z.oz - 33, 78, 27); R('#8b9095', g.ox + 134.500, g.oz - 86, 3, 149); };
+SZK.map = R => { for (const [o, l] of [[SZK.Z, [[-17, 13, 5, 47], [-17, 13, 76, 5], [134, -48, 8, 74], [134, 47, 8, 55], [-50, -41, 57, 6], [2, -34, 14, 30]]]]) for (const [x, z, w, h] of l) R('#ffffff', x + o.ox, z + o.oz, w, h); const z = { ox: SZK.Z.ox - 1, oz: SZK.Z.oz - 4 }; R('#e6b7ae', z.ox - 7, z.oz + 55, 44, 23); R('#c9cdd2', z.ox - 7, z.oz + 23, 44, 26); R('#cfe3c6', z.ox + 17, z.oz - 33, 78, 27); };

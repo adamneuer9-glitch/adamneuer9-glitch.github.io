@@ -18,9 +18,11 @@ const nodeP = (a, b) => ({ x: a * P - HALF, z: b * P - HALF });
 // punkt na chodniku kwartału, side: 0 N, 1 E, 2 S, 3 W
 function spot(i, j, side, along = 0, out = 23) { const c = blockC(i, j), d = DIRS[side]; return { x: c.x + d[0] * out + (d[0] ? 0 : along), z: c.z + d[1] * out + (d[1] ? 0 : along) }; }
 
-const ZN = -1545, ZS = 708, XW = -876, WZ = [-1525, -52]; // północny, południowy i zachodni skraj świata; WZ: pas wsi na zachodzie
+const ZN = -1852, ZS = 708, XW = -876, WZ = [-1832, -52], XE = 880, ZM = -290; // XE: wschodni skraj lądu za Garbatką, ZM: dalej na północ nie ma morza
+const wsch = (x, z) => z < ZM ? XE : Math.abs(z - PIER_Z) < 10 ? PIER_X - 1 : 326;
+// // północny, południowy i zachodni skraj świata; WZ: pas wsi na zachodzie
 function bound(o) { // trzyma w granicach świata, zwraca 1 (x) lub 2 (z), gdy trzeba było cofnąć
-  let h = 0; if (o.x < -312) { if (o.z > WZ[0] && o.z < WZ[1]) { if (o.x < XW) { o.x = XW; h = 1; } } else if (o.x < -322) { o.z = clamp(o.z, WZ[0] + .1, WZ[1] - .1); h = 2; } else { o.x = -312; h = 1; } } if (o.z < ZN || o.z > ZS) { o.z = clamp(o.z, ZN, ZS); h = 2; } return h;
+  let h = 0; if (o.z < ZM + 14 && o.x > 290) { if (o.x > XE) { o.x = XE; h = 1; } if (o.z > ZM) { o.z = ZM; h = 2; } } if (o.x < -312) { if (o.z > WZ[0] && o.z < WZ[1]) { if (o.x < XW) { o.x = XW; h = 1; } } else if (o.x < -322) { o.z = clamp(o.z, WZ[0] + .1, WZ[1] - .1); h = 2; } else { o.x = -312; h = 1; } } if (o.z < ZN || o.z > ZS) { o.z = clamp(o.z, ZN, ZS); h = 2; } return h;
 }
 const RAMPS = [
   { x: 268.5, z: -170, h: 0, len: 11, w: 5, ht: 2.4 }, { x: 268.5, z: 120, h: Math.PI, len: 11, w: 5, ht: 2.4 },
@@ -30,7 +32,8 @@ function groundY(x, z) {
   if (x < -1000) return Math.abs(z + 8.25) < 1.75 && Math.abs(x + 1501) < 6 ? .5 : 0;
   if (x > 262 && x < PIER_X && Math.abs(z - PIER_Z) < 10) return lerp(.15, .7, clamp((x - 262) / 12, 0, 1));
   let y;
-  if (x > 276) y = .15 - 1.75 * clamp((x - 276) / 54, 0, 1.3);
+  if (z < ZM) { if (SZK.per) for (const q of SZK.per) if (x > q[1] && x < q[2] && z > q[3] && z < q[4] && wRz(q[0], x, z)) return .5; return 0; }
+  if (x > 276) y = .15 - 1.75 * clamp((x - 276) / 54, 0, 1.3) * clamp((z - ZM) / 40, 0, 1);
   else if (x > 263) y = .15;
   else if (Math.abs(x) < 263 && Math.abs(z) < 263) {
     const u = ((x + HALF) % P + P) % P, v = ((z + HALF) % P + P) % P;
@@ -54,6 +57,16 @@ function solid(x, z, sx, sz, h) {
   }
 }
 function bezPnia(x, z) { for (const d of [-1, 1]) for (const e of [-1, 1]) { const l = grid.get(key(Math.floor((x + d * .3) / CELL), Math.floor((z + e * .3) / CELL))); if (l) for (let i = l.length; i--;) { const b = l[i]; if (b.x1 - b.x0 < .7 && b.z1 - b.z0 < .7 && Math.abs(b.x0 + b.x1 - 2 * x) < .02 && Math.abs(b.z0 + b.z1 - 2 * z) < .02) l.splice(i, 1); } } }
+// buduje coś prosto, a potem obraca o kąt a wokół (px, pz) i stawia w (tx, tz): bryły, światła, drzewa i kolizje
+function obrocone(px, pz, a, tx, tz, fn) {
+  const c = Math.cos(a), s = Math.sin(a), R = (x, z) => [(x - px) * c - (z - pz) * s + tx, (x - px) * s + (z - pz) * c + tz], był = new Map(), K = [], s0 = solid, L = [trees, lamps, bushes, parking, DEKO], n = L.map(q => q.length); for (const [k, b] of chunks) był.set(k, b.p.length);
+  solid = (...q) => { K.push(q); }; try { fn(); } finally { solid = s0; }
+  for (const [k, b] of chunks) for (let i = był.get(k) || 0; i < b.p.length; i += 3) { const q = R(b.p[i], b.p[i + 2]), u = b.n[i], v = b.n[i + 2]; b.p[i] = q[0]; b.p[i + 2] = q[1]; b.n[i] = u * c - v * s; b.n[i + 2] = u * s + v * c; }
+  L.forEach((A, j) => { for (let i = n[j]; i < A.length; i++) { const e = A[i]; if (Array.isArray(e)) [e[0], e[1]] = R(e[0], e[1]); else { [e.x, e.z] = R(e.x, e.z); e.h -= a; } } });
+  for (const [x, z, sx, sz, h] of K) { if (Math.max(sx, sz) < 1.3) { const q = R(x, z); solid(q[0], q[1], sx, sz, h); continue; } const P = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => R(x + u * sx / 2, z + v * sz / 2)); pasy(P, h); }
+}
+// kolizja z dowolnego wielokąta: pasy co 1,5 m
+function pasy(P, h) { let z0 = 1e9, z1 = -1e9; for (const p of P) { z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); } const n = Math.max(1, Math.ceil((z1 - z0) / 1.5)), s = (z1 - z0) / n; for (let i = 0; i < n; i++) { const z = z0 + (i + .5) * s, X = []; for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length]; if (a[1] > z !== b[1] > z) X.push(a[0] + (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1])); } X.sort((a, b) => a - b); for (let k = 0; k + 1 < X.length; k += 2) solid((X[k] + X[k + 1]) / 2, z, Math.max(.3, X[k + 1] - X[k]), s, h); } }
 function eachSolid(x, z, r, fn) {
   const a0 = Math.floor((x - r) / CELL), a1 = Math.floor((x + r) / CELL), c0 = Math.floor((z - r) / CELL), c1 = Math.floor((z + r) / CELL);
   for (let a = a0; a <= a1; a++) for (let c = c0; c <= c1; c++) { const l = grid.get(key(a, c)); if (l) for (const b of l) fn(b); }
@@ -413,7 +426,7 @@ function buildWorld(scene) {
   for (let a = 1; a < NB; a++) for (let b = 1; b < NB; b++) for (let d = 0; d < 4; d++) { const n = nodeP(a, b), f = DIRS[d], r = [-f[1], f[0]]; lights.push({ x: n.x + f[0] * -8 + r[0] * 8, z: n.z + f[1] * -8 + r[1] * 8, d }); }
   // drobne kafle łączą się w większe pola: jedno polecenie zamiast kilku
   for (const [k, b] of [...chunks]) if (k.includes('|') && b.p.length && b.p.length < 4050) { const q = b.mat + '|W' + Math.floor(b.p[0] / 380) + '|' + Math.floor(b.p[2] / 380), t = chunks.get(q) || chunks.set(q, { mat: b.mat, p: [], n: [], u: [], c: [] }).get(q); for (const i of ['p', 'n', 'u', 'c']) for (const v of b[i]) t[i].push(v); chunks.delete(k); }
-  { const W = new Map(); for (const [k, b] of [...chunks]) { const q = /^(.*)\|(O?)(-?\d+)\|(-?\d+)$/.exec(k); if (!q || b.p.length > 5400) continue; const s = `${q[1]}|S${q[2]}${q[3] >> 1}|${q[4] >> 1}`, o = W.get(s); if (!o) { W.set(s, b); continue; } for (const u of ['p', 'n', 'u', 'c']) for (const v of b[u]) o[u].push(v); chunks.delete(k); } }
+  { const W = new Map(); for (const [k, b] of [...chunks]) { const q = /^(.*)\|(O?)(-?\d+)\|(-?\d+)$/.exec(k); if (!q || b.p.length > (/^(tree|lamp|flat|mark|szpave|szroad|leaf)$/.test(q[1]) ? 21000 : 5400)) continue; const s = `${q[1]}|S${q[2]}${q[3] >> 1}|${q[4] >> 1}`, o = W.get(s); if (!o) { W.set(s, b); continue; } for (const u of ['p', 'n', 'u', 'c']) for (const v of b[u]) o[u].push(v); chunks.delete(k); } }
   for (const [k, b] of chunks) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(b.n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(b.u, 2)); g.setAttribute('color', new T.Float32BufferAttribute(b.c, 3)); const m = new T.Mesh(g, MAT[b.mat]); m.castShadow = !['bank', 'road', 'mark', 'ao', 'grass', 'art', 'pave', 'sign', 'szpave', 'szroad', 'siatka', 'okt'].includes(b.mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.kaf = 1; scene.add(m); }
   chunks.clear();
   odslonDrzwi(); instances(scene); water(scene); smokes(scene); gulls(scene);
@@ -424,13 +437,15 @@ function buildWorld(scene) {
 }
 const hash2 = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5; return s - Math.floor(s); };
 function vnoise(x, z) { const a = Math.floor(x), b = Math.floor(z), u = smooth(0, 1, x - a), v = smooth(0, 1, z - b); return lerp(lerp(hash2(a, b), hash2(a + 1, b), u), lerp(hash2(a, b + 1), hash2(a + 1, b + 1), u), v); }
-function terrain(scene) {
-  const n = 108, p = [], c = [], id = [], x0 = -1360, x1 = 276, z0 = -2040, z1 = 1250, RD = (x, z, a) => Math.hypot(Math.max(a[0] - x, x - a[1], 0), Math.max(a[2] - z, z - a[3], 0)), U = [], A = new T.Color('#fbfaf2'), B = new T.Color('#6c8456'), D = new T.Color('#c9b9a4'), Q = new T.Color();
-  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n), z = lerp(z0, z1, j / n), e = 430 + Math.min(RD(x, z, [-430, 276, -1570, 760]), RD(x, z, [-920, 276, -1570, -10])), h = smooth(440, 720, e) * smooth(330, 60, x) * (10 + 44 * vnoise(x / 130 + 9, z / 130) + 12 * vnoise(x / 40, z / 40)); p.push(x, h - .06, z); U.push(x / 5, z / 5); Q.copy(A).lerp(B, clamp(h / 40 + vnoise(x / 20, z / 20) * .5, 0, 1)).lerp(D, smooth(70, 120, h)); c.push(Q.r, Q.g, Q.b); }
+function terrain(scene) { teren(scene, 108, -1360, 276, -2340, 1250); teren(scene, 64, 276, 1420, -2340, ZM); }
+function teren(scene, n, x0, x1, z0, z1) {
+  const p = [], c = [], id = [], RD = (x, z, a) => Math.hypot(Math.max(a[0] - x, x - a[1], 0), Math.max(a[2] - z, z - a[3], 0)), U = [], A = new T.Color('#fbfaf2'), B = new T.Color('#6c8456'), D = new T.Color('#c9b9a4'), Q = new T.Color();
+  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n), z = lerp(z0, z1, j / n), e = 430 + Math.min(RD(x, z, [-430, 276, -1880, 760]), RD(x, z, [-920, 940, -1880, -10])), h = smooth(440, 720, e) * (z < -1880 || x > 940 ? 1 : smooth(330, 60, x)) * (10 + 44 * vnoise(x / 130 + 9, z / 130) + 12 * vnoise(x / 40, z / 40)); p.push(x, h - .06, z); U.push(x / 5, z / 5); Q.copy(A).lerp(B, clamp(h / 40 + vnoise(x / 20, z / 20) * .5, 0, 1)).lerp(D, smooth(70, 120, h)); c.push(Q.r, Q.g, Q.b); }
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i; id.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(id); g.computeVertexNormals();
   const m = new T.Mesh(g, MAT.grass); m.receiveShadow = true; scene.add(m);
-  const s = new T.PlaneGeometry(75, 3600, 40, 8); s.rotateX(-Math.PI / 2); s.translate(313, 0, -400); const sp = s.attributes.position; for (let i = 0; i < sp.count; i++) sp.setY(i, .15 - 1.75 * clamp((sp.getX(i) - 276) / 54, 0, 1.3)); s.computeVertexNormals(); { const u = s.attributes.uv, c = []; for (let i = 0; i < sp.count; i++) { u.setXY(i, sp.getX(i) / 4, sp.getZ(i) / 4); const w = smooth(303, 311, sp.getX(i)); c.push(...col('#f0dcb4').map(q => q * (1 - w * .45))); } s.setAttribute('color', new T.Float32BufferAttribute(c, 3)); }
+  if (x0 === 276) return;
+  const s = new T.PlaneGeometry(75, 1700, 40, 85); s.rotateX(-Math.PI / 2); s.translate(313, 0, ZM + 850); const sp = s.attributes.position; for (let i = 0; i < sp.count; i++) sp.setY(i, .15 - 1.75 * clamp((sp.getX(i) - 276) / 54, 0, 1.3) * clamp((sp.getZ(i) - ZM) / 40, 0, 1) - (sp.getZ(i) < ZM + 1 ? .3 : 0)); s.computeVertexNormals(); { const u = s.attributes.uv, c = []; for (let i = 0; i < sp.count; i++) { u.setXY(i, sp.getX(i) / 4, sp.getZ(i) / 4); const w = smooth(303, 311, sp.getX(i)); c.push(...col('#f0dcb4').map(q => q * (1 - w * .45))); } s.setAttribute('color', new T.Float32BufferAttribute(c, 3)); }
   const sand = new T.Mesh(s, MAT.sand); sand.receiveShadow = true; scene.add(sand);
 }
 let lightInst = [];
@@ -440,7 +455,7 @@ function inst(scene, g, m, n, cast = true) { const k = new T.InstancedMesh(g, m,
 const DUM = new T.Object3D();
 function setInst(k, i, x, y, z, ry = 0, s = 1, rx = 0) { DUM.position.set(x, y, z); DUM.rotation.set(rx, ry, 0, 'YXZ'); DUM.scale.setScalar(s); DUM.updateMatrix(); k.setMatrixAt(i, DUM.matrix); }
 // telefon: większe grupy drzew, traw i latarni to mniej osobnych poleceń rysowania
-const GR = matchMedia('(pointer:coarse)').matches ? { d: 210, t: 120, l: 210 } : { d: 130, t: 64, l: 128 };
+const GR = matchMedia('(pointer:coarse)').matches ? { d: 420, t: 150, l: 330 } : { d: 130, t: 64, l: 128 };
 function instances(scene) {
   tufts.length = 0; palms.length = 0;
   for (let i = tufts.length; i--;) if (insideSolid(tufts[i][0], tufts[i][1], .5)) tufts.splice(i, 1);

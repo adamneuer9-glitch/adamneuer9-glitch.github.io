@@ -154,7 +154,7 @@ class Car {
   get speed() { return this.vx * Math.sin(this.h) + this.vz * Math.cos(this.h); }
   step(dt) {
     const c = this.c, s = Math.sin(this.h), k = Math.cos(this.h), { t, s: st, hb } = this.in; let vf = this.vx * s + this.vz * k, vr = this.vx * -k + this.vz * s; // vr: w prawo
-    const g = groundY(this.x, this.z), air = this.y > g + .25, sand = this.x > 276 && Math.abs(this.z - PIER_Z) > 10 || Math.abs(this.z) > 263 || this.x < -263;
+    const g = groundY(this.x, this.z), air = this.y > g + .25, sand = this.x > 276 && this.z > ZM && Math.abs(this.z - PIER_Z) > 10 || Math.abs(this.z) > 263 || this.x < -263;
     if (!air) {
       const max = c.max * (sand ? .7 : 1) * (this.boost || 1);
       if (this.dead) vf *= Math.exp(-1.5 * dt); else if (t > 0) vf += (vf < 0 ? 16 : c.acc * (this.boost || 1) * Math.max(0, 1 - (vf / max) ** 2)) * t * dt; else if (t < 0) { if (vf > .5) vf += -17 * -t * dt; else vf += -6 * -t * Math.max(0, 1 - vf / -9) * dt; }
@@ -172,7 +172,7 @@ class Car {
       const p = { x: this.x + s2 * o, z: this.z + k2 * o }, ox = p.x, oz = p.z, n = pushCircle(p, c.W / 2, this.y); if (!n) continue; this.x += p.x - ox; this.z += p.z - oz; const vn = this.vx * n.x + this.vz * n.z;
       if (vn < 0) { this.vx -= n.x * vn * 1.25; this.vz -= n.z * vn * 1.25; this.vx *= .96; this.vz *= .96; this.w += clamp((n.x * k2 - n.z * s2) * o * -vn * .06, -1.4, 1.4); this.hitF = Math.max(this.hitF, -vn); if (-vn > 4) { this.damage((-vn - 3) * 1.6, null); FX.sparks(p.x - n.x * c.W / 2, this.y + .7, p.z - n.z * c.W / 2, 6); if (G.near(this, 50)) SND.hit(clamp(-vn / 16, .15, 1)); if (this === G.player?.car) FX.shake = clamp(-vn / 30, .1, .6); } }
     }
-    { const b = bound(this); if (b === 1) this.vx *= -.3; else if (b) this.vz *= -.3; } if (this.x > PIER_X - 3 && groundY(this.x, this.z) > .4) { this.x = PIER_X - 3; this.vx *= -.3; }
+    { const b = bound(this); if (b === 1) this.vx *= -.3; else if (b) this.vz *= -.3; } if (this.z > ZM && this.x > PIER_X - 3 && groundY(this.x, this.z) > .4) { this.x = PIER_X - 3; this.vx *= -.3; }
     for (const l of lamps) if (!l.down && Math.abs(l.x - this.x) < 3 && Math.abs(l.z - this.z) < 3) { const dx = l.x - this.x, dz = l.z - this.z, f = dx * s2 + dz * k2, q = dx * k2 - dz * s2; if (Math.abs(f) < c.L / 2 + .1 && Math.abs(q) < c.W / 2 + .05 && Math.hypot(this.vx, this.vz) > 4) { dropLamp(l, Math.atan2(this.vx, this.vz)); this.vx *= .8; this.vz *= .8; FX.sparks(l.x, 1, l.z, 10); if (G.near(this, 60)) SND.hit(.5); } }
   }
   damage(d, by) { if (this.dead || this.god) return; if (this === G.player?.car) d *= SET.easy ? .25 : .6; this.hp -= d; if (by) this.lastBy = by; if (this.hp <= 0) this.explode(); }
@@ -292,7 +292,7 @@ class Person {
   phys(dt) {
     this.x += this.vx * dt; this.z += this.vz * dt; if (!this.sit && !this.down && !this.car && !this.ride && !this.hidden) pushCars(this, .28); pushCircle(this, .34, this.y); const g = groundY(this.x, this.z);
     if (this.y > g + .02 || this.vy > 0) { this.vy -= 16 * dt; this.y += this.vy * dt; if (this.y <= g) { this.y = g; this.vy = 0; } } else this.y = lerp(this.y, g, 1 - Math.exp(-20 * dt));
-    if (this.x > -1000) { bound(this); this.x = Math.min(this.x, Math.abs(this.z - PIER_Z) < 10 ? PIER_X - 1 : 326); } this.v = Math.hypot(this.vx, this.vz);
+    if (this.x > -1000) { bound(this); this.x = Math.min(this.x, wsch(this.x, this.z)); } this.v = Math.hypot(this.vx, this.vz);
   }
   sync(dt) {
     const m = this.mesh, b = this.b; { const cd = dist2(this, G.cam); m.visible = !this.hidden && !this.hid0 && !this.near && cd < 130 && (cd > 1.25 || G.room || this === G.player); m.castShadow = cd < 32; if (m.visible) CROWD.person(this, m, cd, dt); } if (!m.visible) return; m.position.set(this.x, this.y, this.z); m.rotation.y = this.h;
