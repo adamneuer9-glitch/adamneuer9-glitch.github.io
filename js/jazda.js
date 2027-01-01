@@ -12,7 +12,7 @@ const GB = {
   },
   ui(dt) {
     const c = G.player.car; if (!c || !touch) return; if (AUTO.on || MIS.auto) this.r = c.speed < -.6; const v = Math.abs(c.speed), q = SND.gear(v, c.c.max), k = this.r ? 'R' : String(this.man ? this.g : Math.min(6, q.g)); if (!this.man) this.g = Math.min(6, q.g);
-    if (k !== this.k) { this.k = k; for (const b of $('gate').children) b.classList.toggle('on', b.dataset.g === k); } if (this.id === null) this.move(...this.X[k], true); $('bam').classList.toggle('on', !this.man); const up = this.man && !this.r && c.speed / c.c.max > this.U[this.g - 1] * .93 && this.g < 6; $('skrz').classList.toggle('wyzej', up);
+    if (k !== this.k) { this.k = k; for (const b of $('gate').children) b.classList.toggle('on', b.dataset.g === k); } if (this.id === null) this.move(...this.X[k], true); $('bam').classList.toggle('on', !this.man); $('skrz').classList.toggle('auto', !this.man); const up = this.man && !this.r && c.speed / c.c.max > this.U[this.g - 1] * .93 && this.g < 6; $('skrz').classList.toggle('wyzej', up);
     // stoi przed przeszkodą: podpowiedz wsteczny
     this.wait = IN.gas && !this.r && v < .5 ? this.wait + dt : 0; $('skrz').classList.toggle('cofnij', this.wait > 1.3); if (this.wait > 1.3 && !this.told) { this.told = true; this.say('Zablokowane? Wrzuć R i dodaj gazu'); } if (!this.wait) this.told = false;
     STER.v = STER.id !== null ? STER.a : lerp(STER.v, AUTO.on ? c.in.s * 1.3 : 0, 1 - Math.exp(-11 * dt)); $('kolo').style.transform = `rotate(${(STER.v * 57.3).toFixed(1)}deg)`;

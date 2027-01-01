@@ -4,8 +4,9 @@ const twarzEl = o => { const e = el('i', 'tw'), k = typeof o === 'string' ? o : 
 /* rozmowa: okno u dołu, postać zostaje widoczna; kamera patrzy jej w twarz */
 const DYM = {
   cam: false, kto: null,
-  kadr(q) { const p = G.player, dx0 = q.x - p.x, dz0 = q.z - p.z, d = Math.hypot(dx0, dz0) || 1, dx = dx0 / d, dz = dz0 / d, y = q.y + (q.kid ? 1.15 : 1.5); if (p.car || p.ride || G.cine) return; this.cam = true; shot(p.x - dx * 1.1 - dz * .75, y + .22, p.z - dz * 1.1 + dx * .75, q.x, y - .28, q.z, { fov: innerWidth < innerHeight ? 44 : 34 }); },
-  koniec() { if (this.cam) { this.cam = false; cut(); } },
+  kadr(q) { const p = G.player, dx0 = q.x - p.x, dz0 = q.z - p.z, d = Math.hypot(dx0, dz0) || 1, dx = dx0 / d, dz = dz0 / d, y = q.y + (q.kid ? 1.15 : 1.5); if (p.car || p.ride || G.cine) return; this.cam = true; this.pokaz(true); const V = innerWidth < innerHeight; shot(p.x - dx * 1.1 - dz * .75, y + .22, p.z - dz * 1.1 + dx * .75, q.x, y - (V ? .42 : .28), q.z, { fov: V ? 46 : 34 }); },
+  pokaz(on) { document.body.classList.toggle('gada', on); },
+  koniec() { this.pokaz(false); if (this.cam) { this.cam = false; cut(); } },
   // głowa okna: kto mówi i co powiedział
   glowa(n, o, t) { const w = el('div', 'dg'), b = el('div', 'dt'), e = twarzEl(o); if (e.classList.contains('lit')) e.textContent = (n || '?')[0].toUpperCase(); b.append(el('b', '', n), this.txt = el('p', '', t)); this.txt.setAttribute('aria-live', 'polite'); w.append(e, b); return w; },
   open(n, o, t, items, stop, extra) { const w = el('div', 'dw'); w.append(this.glowa(n, o, t)); if (extra) w.append(extra); panel(n, items, stop, w); $('panel').classList.add('dym'); $('panel').classList.remove('sklep'); return w; }

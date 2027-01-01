@@ -4,11 +4,13 @@ const AVS = { kuba: 'Kuba', oskar: 'Oskar', marek: 'Marek', jin: 'Jin', adam: 'A
 for (const k in LUDZIE_D.p) TEX_LIST.push('os_' + k, 'os_' + k + '_n');
 // zimowe dodatki: czapka dopasowana do głowy modelu i szalik, wspólne siatki i materiały
 const CZAPKI = {
-  K: ['#8c2f2b', '#27405f', '#d8d2c4', '#3c4a3a', '#26282d', '#a5702f', '#5f6670', '#6b4560'], M: [], F: new Map(),
-  mat(i) { return this.M[i] ||= new T.MeshStandardMaterial({ color: this.K[i], roughness: .96, side: T.DoubleSide }); },
+  K: ['#5e2422', '#1f2f45', '#6b6459', '#2f392e', '#1d1f23', '#6e5331', '#484d55', '#3d2c3a'], M: [], F: new Map(),
+  // splot dzianiny: rzędy oczek w kształcie litery V
+  splot() { return this.sp ||= (() => { const t = canvasTex(64, 64, g => { g.fillStyle = '#555'; g.fillRect(0, 0, 64, 64); g.lineCap = 'round'; for (const [c, w] of [['#999', 13], ['#fff', 7]]) { g.strokeStyle = c; g.lineWidth = w; for (let y = -32; y < 96; y += 32) { g.beginPath(); g.moveTo(6, y); g.lineTo(32, y + 26); g.lineTo(58, y); g.stroke(); } } }); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(46, 15); t.colorSpace = T.NoColorSpace; return t; })(); },
+  mat(i) { return this.M[i] ||= new T.MeshStandardMaterial({ color: this.K[i], roughness: 1, side: T.DoubleSide, bumpMap: this.splot(), bumpScale: 2.2, aoMap: null }); },
   geo() {
-    if (this.g) return this.g; const L = [], R = (g, k) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), a = Math.atan2(z, x), f = 1 + k * Math.cos(a * 22); p.setX(i, x * f); p.setZ(i, z * f); } g.computeVertexNormals(); return g; }; const c = R(new T.SphereGeometry(1, 44, 12, 0, 6.2832, 0, 1.62), .014), b = R(new T.CylinderGeometry(1.05, 1.06, .42, 44, 2, true), .02); b.translate(0, -.02, 0); L.push(c, b);
-    const join = l => { const o = new T.BufferGeometry(), P = [], N = []; for (const g0 of l) { const g = g0.toNonIndexed(); P.push(...g.attributes.position.array); N.push(...g.attributes.normal.array); } o.setAttribute('position', new T.Float32BufferAttribute(P, 3)); o.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); return o; };
+    if (this.g) return this.g; const L = [], R = (g, k) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), a = Math.atan2(z, x), f = 1 + k * Math.cos(a * 22); p.setX(i, x * f); p.setZ(i, z * f); } g.computeVertexNormals(); return g; }; const c = R(new T.SphereGeometry(1, 44, 14, 0, 6.2832, 0, 1.62), .01), b = new T.LatheGeometry([[1, -.24], [1.055, -.25], [1.085, -.19], [1.09, -.02], [1.065, .05], [1, .06]].map(q => new T.Vector2(...q)), 44); { const p = c.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), t = Math.max(0, y); p.setY(i, y * 1.12); p.setZ(i, p.getZ(i) - t * t * .16); p.setX(i, p.getX(i) * (1 + .05 * Math.sin(t * 3.1))); } } c.computeVertexNormals(); L.push(c, b);
+    const join = l => { const o = new T.BufferGeometry(), P = [], N = []; for (const g0 of l) { const g = g0.toNonIndexed(); P.push(...g.attributes.position.array); N.push(...g.attributes.normal.array); } o.setAttribute('position', new T.Float32BufferAttribute(P, 3)); o.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); const U = []; for (let i = 0; i < P.length; i += 9) { let a0 = null; for (let k = 0; k < 9; k += 3) { let a = Math.atan2(P[i + k + 2], P[i + k]) / 6.2832; if (a0 == null) a0 = a; else if (a - a0 > .5) a--; else if (a - a0 < -.5) a++; U.push(a, P[i + k + 1]); } } o.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); return o; };
     const pm = new T.IcosahedronGeometry(.24, 2); pm.translate(0, 1.1, 0); const t = new T.TorusGeometry(.082, .034, 7, 22); t.rotateX(Math.PI / 2 + .22); t.scale(1, 1.15, 1); const e = new T.BoxGeometry(.075, .27, .026, 1, 4, 1); e.rotateX(-.10); e.translate(.035, -.13, .118); return this.g = { c: join(L), p: join([...L, pm]), s: join([t, e]) };
   },
   // obwód głowy z siatki modelu
@@ -18,7 +20,7 @@ const CZAPKI = {
   },
   daj(p, d) {
     const G1 = this.geo(), f = this.fit(d), i = p.id * 7 % 8, add = (b, v, g, m) => { const h = new T.Object3D(); h.matrixAutoUpdate = false; h.off = [b, v]; const k = new T.Mesh(g, m); h.add(k); p.mesh.add(h); (p.zima ||= []).push(h); return k; };
-    if (p.id % 4 && f.w < .125 && !/cien|policja/.test(d.id)) { const k = add(5, new T.Vector3(f.x, f.top - .078, f.z), p.id % 3 ? G1.c : G1.p, this.mat(i)); k.scale.set(f.w + .015, .102, f.l + .015); k.rotation.x = -.2; }
+    if (p.id % 4 && f.w < .125 && !/cien|policja|oskar/.test(d.id)) { const k = add(5, new T.Vector3(f.x, f.top - .088, f.z - .002), p.id % 3 ? G1.c : G1.p, this.mat(i)); k.scale.set(f.w + .005, .106, f.l + .007); k.rotation.x = -.2; }
     if (p.id % 2) { const n = d.W[4].elements; add(4, new T.Vector3(n[12], n[13] + .035, n[14] + .012), G1.s, this.mat((i + 3) % 8)); }
   }
 };

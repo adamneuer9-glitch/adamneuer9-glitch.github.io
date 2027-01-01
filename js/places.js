@@ -231,4 +231,5 @@ const MINI = {
     for (let r = 0; r < 6 && this.alive; r++) { want = 20 + (Math.random() * (90 + r * 130) | 0); sum = 0; sh(); open = true; ask.textContent = `Klient ${r + 1} z 6. Wydaj ${want} zł.`; const ok = await this.bar(14000 - r * 900); open = false; if (ok === null || !this.alive) return; if (ok) { const a = 50 + Math.round(this.left * 30); this.sum += a; ask.textContent = `Zgadza się co do złotówki. +${a} zł`; SND.cash(); } else { ask.textContent = sum > want ? 'Za dużo! Bank by zbankrutował.' : 'Klient nie chce już czekać.'; SND.bad(); } await wait(1000); } this.finish();
   }
 };
-Object.assign(window.FERAJNA, { CAB, PLACE, JOBS, MENU, MINI, WX }); launch();
+Object.assign(window.FERAJNA, { CAB, PLACE, JOBS, MENU, MINI, WX }); // start dopiero, gdy wczytały się wszystkie pliki; na wolnym łączu gra ruszała za wcześnie
+if (document.readyState === 'loading') addEventListener('DOMContentLoaded', launch); else launch();

@@ -526,7 +526,7 @@ c=mix(c,vec3(dot(c,vec3(.3,.55,.15)))*vec3(1.03,1.,.97),ds);gl_FragColor=vec4(c,
 const DAY = 960000; let timeShift = null;
 const dayTime = () => { if (timeShift !== null) return timeShift; const f = (Date.now() / DAY) % 1; return f < .76 ? 6.6 + f / .76 * 13.4 : (20 + (f - .76) / .24 * 10.6) % 24; }; // noc jest krótsza niż dzień
 const KEYS = [ // godzina, zenit, horyzont, słońce, moc słońca, światło otoczenia, noc
-  [0, '#0c1c38', '#2a4468', '#9db8ff', .9, 1.5, 1], [4.8, '#0f2040', '#3a4a68', '#9db8ff', .8, 1.45, .9], [6.2, '#3a6a9c', '#ffb27a', '#ffb070', 1.7, .9, .25], [9, '#2f7fc4', '#c4dcec', '#ffe2b4', 4.6, .95, 0], [15, '#2a78bd', '#c9dfec', '#ffe4ba', 4.7, .95, 0], [18.6, '#3468a0', '#ffc489', '#ffb468', 3.9, .85, 0], [20.2, '#3a3f7a', '#ff8258', '#ff7a45', 1.5, .85, .45], [21.4, '#101d3d', '#4a3f63', '#9db8ff', .8, 1.45, .95], [24, '#0c1c38', '#2a4468', '#9db8ff', .9, 1.5, 1]];
+  [0, '#0c1c38', '#2a4468', '#9db8ff', .9, 1.5, 1], [4.8, '#0f2040', '#3a4a68', '#9db8ff', .8, 1.45, .9], [6.2, '#3a6a9c', '#ffb27a', '#ffb070', 1.7, .9, .25], [9, '#1f6fc4', '#b4d6f2', '#ffd9a0', 5.4, .95, 0], [15, '#1b68bd', '#b8d9f2', '#ffdca8', 5.5, .95, 0], [18.6, '#2c62a6', '#ffbe7c', '#ffa552', 4.7, .85, 0], [20.2, '#3a3f7a', '#ff8258', '#ff7a45', 1.5, .85, .45], [21.4, '#101d3d', '#4a3f63', '#9db8ff', .8, 1.45, .95], [24, '#0c1c38', '#2a4468', '#9db8ff', .9, 1.5, 1]];
 const ENV = { night: 0 };
 function updateSky(h, sun, hemi, scene) {
   let i = 0; while (KEYS[i + 1][0] < h) i++; const a = KEYS[i], b = KEYS[i + 1], t = (h - a[0]) / (b[0] - a[0]), mix = (o, k) => o.set(a[k]).lerp(C.set(b[k]), t), u = SKY.u;
