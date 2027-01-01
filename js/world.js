@@ -18,7 +18,7 @@ const nodeP = (a, b) => ({ x: a * P - HALF, z: b * P - HALF });
 // punkt na chodniku kwartału, side: 0 N, 1 E, 2 S, 3 W
 function spot(i, j, side, along = 0, out = 23) { const c = blockC(i, j), d = DIRS[side]; return { x: c.x + d[0] * out + (d[0] ? 0 : along), z: c.z + d[1] * out + (d[1] ? 0 : along) }; }
 
-const ZN = -1852, ZS = 708, XW = -876, WZ = [-1832, -52], XE = 880, ZM = -290; // XE: wschodni skraj lądu za Garbatką, ZM: dalej na północ nie ma morza
+const ZN = -1852, ZS = 708, XW = -876, WZ = [-1832, 150], XE = 880, ZM = -290; // XE: wschodni skraj lądu za Garbatką, ZM: dalej na północ nie ma morza
 const wsch = (x, z) => z < ZM ? XE : Math.abs(z - PIER_Z) < 10 ? PIER_X - 1 : 326;
 // // północny, południowy i zachodni skraj świata; WZ: pas wsi na zachodzie
 function bound(o) { // trzyma w granicach świata, zwraca 1 (x) lub 2 (z), gdy trzeba było cofnąć
@@ -67,6 +67,12 @@ function obrocone(px, pz, a, tx, tz, fn) {
 }
 // kolizja z dowolnego wielokąta: pasy co 1,5 m
 function pasy(P, h) { let z0 = 1e9, z1 = -1e9; for (const p of P) { z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); } const n = Math.max(1, Math.ceil((z1 - z0) / 1.5)), s = (z1 - z0) / n; for (let i = 0; i < n; i++) { const z = z0 + (i + .5) * s, X = []; for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length]; if (a[1] > z !== b[1] > z) X.push(a[0] + (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1])); } X.sort((a, b) => a - b); for (let k = 0; k + 1 < X.length; k += 2) solid((X[k] + X[k + 1]) / 2, z, Math.max(.3, X[k + 1] - X[k]), s, h); } }
+// zmyślone miejsca stoją w Porcie Wilczym, przy ulicy Nowe Miasto: [x, z i zwrot w projekcie, x, z i zwrot na miejscu]
+const NM = { tea: [-34, 616.3, 2, -340, 78, 2], kino: [78, 615.6, 2, -393, 78, 2], plan: [22, 616.3, 2, -492, 78, 2], szp: [-92, 615, 2, -556, 78, 2], schr: [-672, -1120.4, 2, -618, 78, 2], hut: [-640, -689.8, 2, -672, 78, 2], zag: [-790, -699.8, 2, -726, 78, 2], zeg: [-630, -466.8, 2, -778, 78, 2], kreg: [-587, -946.3, 0, -376, 50, 0], mel: [-790, -1092.2, 0, -500, 50, 0], lod: [-730.2, -1496, 1, -680, 50, 0], plm: [-679.6, -1486, 3, -585, 50, 0] };
+let NMT = [0, 0];
+function naNM(k, fn) { const q = NM[k]; NMT = [q[3] - q[0], q[4] - q[1]]; try { obrocone(q[0], q[1], (q[2] - q[5]) * Math.PI / 2, q[3], q[4], fn); } finally { NMT = [0, 0]; } }
+// miejsce do rozmowy przed drzwiami, także skośnymi
+const PRZ_ = {}, PRZED = (k, d = 3.8, u = 3.6) => { if (PRZ_[k]) return { ...PRZ_[k] }; const [x, z, h] = MIEJ[k], s = Math.sin(h), c = Math.cos(h), q = wolne({ x: x + s * d + c * u, z: z + c * d - s * u }, .7, 0); if (grid.size) PRZ_[k] = q; return { ...q }; };
 function eachSolid(x, z, r, fn) {
   const a0 = Math.floor((x - r) / CELL), a1 = Math.floor((x + r) / CELL), c0 = Math.floor((z - r) / CELL), c1 = Math.floor((z + r) / CELL);
   for (let a = a0; a <= a1; a++) for (let c = c0; c <= c1; c++) { const l = grid.get(key(a, c)); if (l) for (const b of l) fn(b); }
@@ -440,7 +446,7 @@ function vnoise(x, z) { const a = Math.floor(x), b = Math.floor(z), u = smooth(0
 function terrain(scene) { teren(scene, 108, -1360, 276, -2340, 1250); teren(scene, 64, 276, 1420, -2340, ZM); }
 function teren(scene, n, x0, x1, z0, z1) {
   const p = [], c = [], id = [], RD = (x, z, a) => Math.hypot(Math.max(a[0] - x, x - a[1], 0), Math.max(a[2] - z, z - a[3], 0)), U = [], A = new T.Color('#fbfaf2'), B = new T.Color('#6c8456'), D = new T.Color('#c9b9a4'), Q = new T.Color();
-  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n), z = lerp(z0, z1, j / n), e = 430 + Math.min(RD(x, z, [-430, 276, -1880, 760]), RD(x, z, [-920, 940, -1880, -10])), h = smooth(440, 720, e) * (z < -1880 || x > 940 ? 1 : smooth(330, 60, x)) * (10 + 44 * vnoise(x / 130 + 9, z / 130) + 12 * vnoise(x / 40, z / 40)); p.push(x, h - .06, z); U.push(x / 5, z / 5); Q.copy(A).lerp(B, clamp(h / 40 + vnoise(x / 20, z / 20) * .5, 0, 1)).lerp(D, smooth(70, 120, h)); c.push(Q.r, Q.g, Q.b); }
+  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n), z = lerp(z0, z1, j / n), e = 430 + Math.min(RD(x, z, [-430, 276, -1880, 760]), RD(x, z, [-920, x > -290 ? 940 : -290, -1880, z > -20 ? 190 : -10])), h = smooth(440, 720, e) * (z < -1880 || x > 940 ? 1 : smooth(330, 60, x)) * (10 + 44 * vnoise(x / 130 + 9, z / 130) + 12 * vnoise(x / 40, z / 40)); p.push(x, h - .06, z); U.push(x / 5, z / 5); Q.copy(A).lerp(B, clamp(h / 40 + vnoise(x / 20, z / 20) * .5, 0, 1)).lerp(D, smooth(70, 120, h)); c.push(Q.r, Q.g, Q.b); }
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i; id.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(id); g.computeVertexNormals();
   const m = new T.Mesh(g, MAT.grass); m.receiveShadow = true; scene.add(m);

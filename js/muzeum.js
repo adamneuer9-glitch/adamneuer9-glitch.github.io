@@ -24,7 +24,7 @@ const malowidlo = (n, i) => canvasTex(512, 340, (c, w, h) => {
 const obrazM = (n, i, w = 3.2) => new T.Mesh(new T.PlaneGeometry(w, w * .664), new T.MeshStandardMaterial({ map: malowidlo(n, i), roughness: .6, emissive: '#ffffff', emissiveMap: null, emissiveIntensity: .03 }));
 
 const MUZ = {
-  D: { muz: [-720, -1317.6, Math.PI], osp: null }, t: 0, psy: new Map(),
+  D: { muz: MIEJ.muz, osp: null }, t: 0, psy: new Map(),
   init() { const d = FRONT(OSP()), u = d.l / 2 - 1.3, c = GP(d.sx + Math.cos(d.h) * u, d.sz - Math.sin(d.h) * u); this.D.osp = [c.x + Math.sin(d.h) * .5, c.z + Math.cos(d.h) * .5, d.h]; for (const k in this.D) { const [x, z, h] = this.D[k]; POI[k] = { x, z }; PLACE.doors[k] = { x: x + Math.sin(h) * 1.7, z: z + Math.cos(h) * 1.7, h }; } this.ok = 1; },
   // pożar kolegi: widać go, można pomóc gasić
   ctx() { const p = G.player; if (p.car || p.ride || G.room || this.wo) return null; for (const [k, r] of NET.peers) if (r.og && r.og.hp > 0 && dist2(r.og, p) < 5.5) return { t: 'Pomóż gasić', f: () => { this.wo = { k }; HUD.toast('Lejecie razem. Stój blisko ognia'); }, i: 'hand' }; return null; },
@@ -97,7 +97,7 @@ JOBS.strazak = async function (pay) {
 /* ---- Pusta rama: trzy części ---- */
 const LOOKM = { halszka: { av: 'iza', t1: '#3c4a5e', skin: SKIN[1], hair: HAIR[4], top: '#3c4a5e', top2: '#e8e4da', legs: '#1f252d', shoe: '#111', long: 1, fit: 'puff' }, ola: { av: 'sonia', t1: '#23272d', skin: SKIN[0], hair: HAIR[2], top: '#23272d', top2: '#e9e23c', legs: '#23272d', shoe: '#111', long: 1, fit: 'puff' }, konrad: { av: 'cien', t1: '#5a4a3a', skin: SKIN[1], hair: HAIR[3], top: '#5a4a3a', top2: '#111', legs: '#1c1d20', shoe: '#111', fit: 'puff' } };
 const RAMA = [
-  { t: 'PUSTA RAMA', place: 'muzeum w Kozienicach', at: () => ({ x: -715.5, z: -1320.5 }), pay: 1300, who: 'Halszka z muzeum', call: 'Ukradli nam najważniejszy obraz. Alarm nawet nie pisnął. Przyjedziesz?', op: 'Z muzeum w Kozienicach zniknął obraz. Rama została.', co: ['Obejrzyj salę', 'Zgadnij, jak go wynieśli', 'Idź po śladach'], async run() {
+  { t: 'PUSTA RAMA', place: 'muzeum w Kozienicach', at: () => PRZED('muz'), pay: 1300, who: 'Halszka z muzeum', call: 'Ukradli nam najważniejszy obraz. Alarm nawet nie pisnął. Przyjedziesz?', op: 'Z muzeum w Kozienicach zniknął obraz. Rama została.', co: ['Obejrzyj salę', 'Zgadnij, jak go wynieśli', 'Idź po śladach'], async run() {
     const s = wolne({ x: -716, z: -1322 }), n = actor(LOOKM.halszka, s.x, s.z); await talk(n, [['Halszka', '„Zimowa puszcza”. Wisiała tu sto trzydzieści lat.'], ['Ty', 'A strażnik?'], ['Halszka', 'Wyszedł na pięć minut. Wrócił do pustej ramy.']]); const R = await doDrzwi('muz', 'Wejdź do muzeum');
     await obejrzyj(R.x, R.z - 5.4, 'Obejrzyj pustą ramę', 'Obejrzyj ramę'); await say(G.nick, 'Płótno wycięte równo, nożem. Rama jest za ciężka, żeby ją nieść.'); await obejrzyj(R.x + 4.8, R.z - 6.6, 'Obejrzyj krzesło strażnika', 'Obejrzyj krzesło'); await say(G.nick, 'Kartka: „22:40, telefon ze straży. Pożar na dziedzińcu”.'); await say(G.nick, 'Pożaru nie było. Ktoś go stąd wywabił.'); await obejrzyj(R.x + 10.6, R.z - 3.4, 'Sprawdź okno', 'Sprawdź okno'); await say(G.nick, 'Uchylone. Na parapecie śnieg i nitka płótna.');
     for (;;) { const k = await HUD.choice('Jak wynieśli obraz?', ['Drzwiami, razem z ramą', 'Oknem, zwinięty w rulon', 'Wcale, jest w piwnicy']); if (k === 1) break; await say(G.nick, k ? 'Piwnicę sprawdzili pierwszą. Szukam dalej.' : 'Rama wciąż tu wisi. Coś innego.'); }
