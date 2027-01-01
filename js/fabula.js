@@ -30,9 +30,11 @@ class Ogon extends Kurs {
 
 /* ---- trasa do pokazania na mapie ---- */
 const TRASA = {
+  // liczona po kawałku, najwyżej kilka milisekund na klatkę
+  g: null, step() { const n0 = performance.now(), dl = n0 - (this.kt || n0); this.kt = n0; if (!this.g) return; const e = n0 + clamp(dl * .16, 3, 24); do { const o = this.g.next(); if (o.done) { this.g = null; this.L = o.value || [PLACE.P(), this.t]; this.at = performance.now(); return; } } while (performance.now() < e); },
   t: null, L: null, at: 0, ms: 0, get(t) {
     const p = PLACE.P(), now = performance.now(), mv = this.t ? dist2(this.t, t) : 1e9; let off = 1e9; if (this.L) for (let i = 1; i < this.L.length; i++) off = Math.min(off, segD(p, this.L[i - 1], this.L[i]));
-    if (!this.L || now - this.at > Math.max(900, this.ms * 60) && (mv > 6 || off > 22)) { this.at = now; this.t = { x: t.x, z: t.z }; this.L = NAV.path(p, t, 1.7) || [p, t]; this.ms = performance.now() - now; }
+    if (!this.g && (!this.L || now - this.at > 900 && (mv > 6 || off > 22))) { if (mv > 30) this.L = null; this.at = now; this.t = { x: t.x, z: t.z }; this.g = NAV.pathG({ x: p.x, z: p.z }, this.t, 1.7); } if (!this.L) return [{ x: p.x, z: p.z }];
     let b = 1, bd = 1e9; for (let i = 1; i < this.L.length; i++) { const d = segD(p, this.L[i - 1], this.L[i]); if (d < bd - .5) { bd = d; b = i; } } const o = [{ x: p.x, z: p.z }, ...this.L.slice(b)]; if (dist2(o.at(-1), t) > 2) o.push({ x: t.x, z: t.z }); return o;
   }
 };

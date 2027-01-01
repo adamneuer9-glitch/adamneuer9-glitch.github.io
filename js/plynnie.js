@@ -1,0 +1,41 @@
+/* Bez zacięć: wszystko, co ciężkie, dzieje się przed wejściem do miasta albo po kawałku. */
+'use strict';
+const PLN = {
+  // wysyła siatki na kartę graficzną, zanim pierwszy raz pojawią się w kadrze
+  mokro(L) { const s = new T.Scene(), m = this.m ||= new T.MeshBasicMaterial(), rt = this.rt ||= new T.WebGLRenderTarget(4, 4), t = ren.getRenderTarget(), sh = ren.shadowMap.autoUpdate; for (const g of L) { if (!g?.attributes?.position) continue; const k = new T.Mesh(g, m); k.frustumCulled = false; s.add(k); } ren.shadowMap.autoUpdate = false; ren.setRenderTarget(rt); ren.render(s, this.k ||= new T.PerspectiveCamera()); ren.setRenderTarget(t); ren.shadowMap.autoUpdate = sh; },
+  zadania() {
+    const W = [], auta = [...new Set(Object.keys(CARS))]; for (const t of auta) W.push(() => { const o = carMesh(t, '#8f1a16'), L = []; o.traverse(q => q.geometry && L.push(q.geometry)); this.mokro(L); });
+    W.push(() => { const c = G.cine; G.cine = c || { t: 0 }; try { SZK.step(0); } finally { G.cine = c; } }); // miejsca spacerów uczniów
+    const p = START.put ? G.save.pos || G.player : G.player, B = []; scene.updateMatrixWorld(); const v = new T.Vector3(); scene.traverse(o => { const b = o.isMesh && !o.isSkinnedMesh && o.geometry?.boundingSphere; if (!b) return; v.copy(b.center).applyMatrix4(o.matrixWorld); if (Math.hypot(v.x - p.x, v.z - p.z) - b.radius < 170) B.push(o.geometry); }); while (B.length) { const C = B.splice(0, 12); W.push(() => this.mokro(C)); } return W;
+  },
+  // kliknięcie „Graj”: najwyżej 3,5 s przygotowań za ekranem tytułowym
+  async start(f) {
+    if (this.raz || G.on) return f(); this.raz = 1; const J = WARM.j; J.unshift(...this.zadania()); const n0 = J.length, go = $('go'), l = $('load'), b = $('bar'), s = l.querySelector('span'); go.hidden = true; l.hidden = false; if (s) s.textContent = 'Otwieram miasto'; if (b) b.style.transform = 'scaleX(0)'; const t0 = performance.now();
+    while (J.length && performance.now() - t0 < 3500) { const e = performance.now() + 40; while (J.length && performance.now() < e) try { J.shift()(); } catch (x) { console.error(x); } if (b) b.style.transform = `scaleX(${Math.max(1 - J.length / n0, (performance.now() - t0) / 3500).toFixed(2)})`; await new Promise(r => requestAnimationFrame(r)); }
+    this.ms = Math.round(performance.now() - t0); this.zost = J.length; l.hidden = true; f();
+  },
+  // zmiana jakości w trakcie gry: nowe programy karty powstają po kawałku obok starych, przełączenie dopiero, gdy są gotowe
+  // karta kończy program dopiero przy pierwszym rysowaniu, więc rysuje jeden piksel, którego nie widać
+  piksel(o) {
+    const c = this.k31 ||= new T.PerspectiveCamera(60, 1, .5, 900), l = o.layers.mask, f = o.frustumCulled, a = ren.autoClear, sa = ren.shadowMap.autoUpdate, t = ren.getRenderTarget(), W = []; c.position.copy(camera.position); c.quaternion.copy(camera.quaternion); c.layers.set(31); c.updateMatrixWorld();
+    scene.traverse(q => { if (q.isLight) { W.push(q); q.layers.enable(31); } }); o.layers.set(31); o.frustumCulled = false; ren.autoClear = false; ren.shadowMap.autoUpdate = false; const g = t || ren, V = this.v4 ||= new T.Vector4(), vp = t ? V.copy(t.viewport) : ren.getViewport(V); g === t ? t.viewport.set(0, 0, 1, 1) : ren.setViewport(0, 0, 1, 1); ren.setRenderTarget(t);
+    try { ren.render(scene, c); } finally { o.layers.mask = l; o.frustumCulled = f; for (const q of W) q.layers.disable(31); ren.autoClear = a; ren.shadowMap.autoUpdate = sa; g === t ? t.viewport.copy(vp) : ren.setViewport(vp); ren.setRenderTarget(t); }
+  },
+  czeka: false, szykuj(q, lv, f) {
+    if (this.czeka) return; this.czeka = true; const l = q > 0 ? EKO.L[lv] : [3], v = l[0], lek = v > 2 ? 3 : q === 0 || v > 1 ? 2 : v, cien = q > 0 && v < 3, post = POST.on && q > 0, M = new Map(), P = new Set(), S = new Set(ren.info.programs), t0 = performance.now();
+    scene.traverse(o => { let m = o.material; if (!m || Array.isArray(m) || !(o.isMesh || o.isPoints || o.isSprite || o.isLine)) return; for (let u = o; u; u = u.parent) if (!u.visible) return; const bs = o.geometry?.boundingSphere, v = this.v3 ||= new T.Vector3(); if (bs && !o.isInstancedMesh && !o.isSkinnedMesh) { v.copy(bs.center).applyMatrix4(o.matrixWorld); if (v.distanceTo(camera.position) - bs.radius > 140) return; } m = o.userData.m0 || m; const k = m.uuid + !!o.isInstancedMesh + !!o.instanceColor + !!o.isSkinnedMesh + o.receiveShadow; if (!M.has(k)) M.set(k, [o, m]); });
+    const L = [...M.values()], koniec = () => { this.czeka = false; if (G.on) f(); this.zmiana = Math.round(performance.now() - t0); };
+    const jeden = ([o, m], rys) => {
+      if (!o.parent) return; const s = { lv: LEK.lv, m: o.material, ch: o.children, c: sun.castShadow, e: ren.shadowMap.enabled, t: ren.getRenderTarget(), n: m.normalMap }; LEK.lv = lek; const w = (lek > 1 || lek && LEK.grunt(m)) && LEK.tani(m) || m; if (!q && m.nm) m.normalMap = null;
+      o.material = w; o.children = []; sun.castShadow = ren.shadowMap.enabled = cien; ren.setRenderTarget(post ? POST.rt : null);
+      try { if (rys) { this.piksel(o); return; } ren.compile(o, camera, scene); const p = ren.properties.get(w).currentProgram; if (p && !S.has(p)) { S.add(p); P.add(p); } } finally { o.material = s.m; o.children = s.ch; LEK.lv = s.lv; sun.castShadow = s.c; ren.shadowMap.enabled = s.e; ren.setRenderTarget(s.t); if (!q && m.nm) m.normalMap = s.n; w.needsUpdate = true; }
+    };
+    // po jednym programie naraz: następny dopiero, gdy karta skończy poprzedni
+    const krok = () => { const late = performance.now() - t0 > 20000; for (const p of P) { if (!late && !p.isReady()) return setTimeout(krok, 25); p.getUniforms(); p.getAttributes(); P.delete(p); } if (this.ost) { const o = this.ost; this.ost = null; try { jeden(o, true); } catch (x) { console.error(x); } return setTimeout(krok, 30); } const e = performance.now() + 4; try { while (L.length && !P.size && performance.now() < e) { const q = L.pop(), n = S.size; jeden(q); if (S.size > n) this.ost = q; } } catch (x) { console.error(x); L.length = 0; } if (L.length || P.size || this.ost) return setTimeout(krok, 16); this.np = ren.info.programs.length; koniec(); };
+    krok();
+  },
+  // telefon, który mimo najlżejszej grafiki nie trzyma 42 klatek, dostaje równe 30
+  lim: false, n: 0, oc(f) { if (!touch || this.lim || SET.fix) return; this.n = SET.lv > 7 && f > 21 && f < 42 ? this.n + 1 : 0; if (this.n > 5) this.lim = true; }, pop: 0,
+  pomin(t) { if (!this.lim) return false; if (t - this.pop < 29) return true; this.pop = t; return false; }
+};
+{ const b0 = begin; begin = function () { if (G.on) return b0(); SND.start(); AU.unlock(); if (touch) FULL.on(); PLN.start(b0); }; const e0 = EKO.step; EKO.step = function (f) { if (PLN.czeka) return; PLN.oc(f); return e0.call(this, f); }; const o0 = EKO.go; EKO.go = function (n) { n = clamp(n, 0, 8); if (!G.on || !touch || !SET.q || this.L[clamp(n, SET.q > 1 ? 0 : 1, 8)][0] === this.v) return o0.call(this, n); PLN.szykuj(SET.q, n, () => o0.call(this, n)); }; const d0 = PERF.down; PERF.down = function (q, i, f) { if (!G.on || !touch || q >= SET.q) return d0.call(this, q, i, f); PLN.szykuj(q, SET.lv | 0, () => d0.call(this, q, i, f)); }; const g0 = GDZIE.step; GDZIE.step = function () { TRASA.step(); g0.call(this); }; }
