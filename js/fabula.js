@@ -4,7 +4,8 @@ const GP = (x, z) => ({ x: x + SZK.G.ox, z: z + SZK.G.oz });
 // najbliższe wolne miejsce; w: ile metrów wolnego wokół, road: nie na jezdni
 const wolne = (p, w = 1.2, road = 1) => { for (let i = 0; i < 500; i++) { const a = i * 2.4, r = Math.sqrt(i) * .9, x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r; let ok = !(road && OKR(x - SZK.G.ox, z - SZK.G.oz, .4)); for (let u = -w; u <= w && ok; u += w) for (let v = -w; v <= w; v += w) if (insideSolid(x + u, z + v)) { ok = false; break; } if (ok) return { ...p, x, z }; } return p; };
 // punkt na najbliższej drodze razem z kierunkiem jazdy
-const naDrodze = p => { let b = null, bd = 1e9; const X = p.x - SZK.G.ox, Z = p.z - SZK.G.oz; for (const [w, , c] of OKO.G.r) if (w > 5) for (let i = 0; i + 3 < c.length; i += 2) { const dx = c[i + 2] - c[i], dz = c[i + 3] - c[i + 1], l = Math.hypot(dx, dz) || 1, t = clamp(((X - c[i]) * dx + (Z - c[i + 1]) * dz) / l / l, 0, 1), x = c[i] + dx * t, z = c[i + 1] + dz * t, d = Math.hypot(X - x, Z - z); if (d < bd) { bd = d; const h = Math.atan2(dx, dz); b = { ...GP(x - dz / l * 1.6, z + dx / l * 1.6), h }; } } return b; };
+const naDrodze = p => { const M = naDrodze.m ||= new Map(), K = Math.round(p.x * 2) + ',' + Math.round(p.z * 2), m = M.get(K); if (m) return { ...m }; const r = naDrodze0(p); if (r) { if (M.size > 400) M.clear(); M.set(K, { ...r }); } return r; };
+const naDrodze0 = p => { let b = null, bd = 1e9; const X = p.x - SZK.G.ox, Z = p.z - SZK.G.oz; for (const [w, , c] of OKO.G.r) if (w > 5) for (let i = 0; i + 3 < c.length; i += 2) { const dx = c[i + 2] - c[i], dz = c[i + 3] - c[i + 1], l = Math.hypot(dx, dz) || 1, t = clamp(((X - c[i]) * dx + (Z - c[i + 1]) * dz) / l / l, 0, 1), x = c[i] + dx * t, z = c[i + 1] + dz * t, d = Math.hypot(X - x, Z - z); if (d < bd) { bd = d; const h = Math.atan2(dx, dz); b = { ...GP(x - dz / l * 1.6, z + dx / l * 1.6), h }; } } return b; };
 
 /* ---- auta poza miastem: jadą po trasie z siatki dróg ---- */
 class Kurs {

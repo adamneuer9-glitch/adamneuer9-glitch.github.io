@@ -7,7 +7,8 @@ const LUDS = {
 };
 const SPR = {
   // wolne miejsce przy drodze najbliższej danego punktu (Kielce mają osobną sieć ulic)
-  przy(p, d = 3.2) { const r = p.z > 560 ? naDrodzeZ(p) : naDrodze(p); return wolne({ x: r.x + Math.cos(r.h) * -d, z: r.z + Math.sin(r.h) * d }, .8, 0); },
+  pm: {}, przy(p, d = 3.2) { const k = `${Math.round(p.x)},${Math.round(p.z)},${d}`, m = this.pm[k]; if (m) return { ...m }; const q = this.szuk(p, d); if (grid.size && G.on) this.pm[k] = { ...q }; return q; },
+  szuk(p, d) { const r = p.z > 560 ? naDrodzeZ(p) : naDrodze(p); return wolne({ x: r.x + Math.cos(r.h) * -d, z: r.z + Math.sin(r.h) * d }, .8, 0); },
   // droga z postojami: trzeba się zatrzymać na każdym
   async kurs(L, txt) { for (let i = 0; i < L.length; i++) { const [p, kto, co] = L[i]; await goTo(p, `${txt} ${i + 1} z ${L.length}: ${kto}`, { r: 11, slow: true }); SND.door(); await say(kto, co); } },
   // idź za kimś pieszo: z bliska się ogląda, za daleko znika
