@@ -97,7 +97,7 @@ const PIES = {
     this.lg.forEach((m, i) => { m.rotation.x = (i === 0 || i === 3 ? sn : -sn) * A + (i > 1 ? -q * .9 : q * .42); }); this.tl.rotation.z = Math.sin(G.time * (sit ? 11 : 8)) * .5; this.hd.rotation.x = q * .38 - A * .1 + Math.sin(G.time * 1.7) * .04; this.hd.rotation.y = Math.sin(G.time * .6) * .22 * q;
   },
   zniknij() { this.m = 'brak'; if (this.g) this.g.visible = false; },
-  near() { const p = G.player; return this.m === 'moj' && !p.car && !G.room && !MIS.cur && p.v < .3 && dist2(this, p) < 2.2 && G.time > (this.gl || 0) ? { t: G.save.psn ? 'Pogłaszcz psa' : 'Pogłaszcz Bursztyna', f: () => { this.gl = G.time + 45; this.hau(); G.heal(10); HUD.toast(`${this.imie} merda ogonem`); }, i: 'hand' } : null; }
+  near() { const p = G.player; return this.m === 'moj' && !p.car && !G.room && !MIS.cur && p.v < .3 && dist2(this, p) < 2.2 && G.time > (this.gl || 0) ? { t: G.save.psf > 3 ? `Pogłaszcz: ${G.save.psn}` : G.save.psn ? 'Pogłaszcz psa' : 'Pogłaszcz Bursztyna', f: () => { this.gl = G.time + 45; this.hau(); G.heal(10); HUD.toast(`${this.imie} merda ogonem`); }, i: 'hand' } : null; }
 };
 Object.assign(JOBS.list, { towar: { n: 'Biedronka: wykładanie towaru', s: 'zanieś 6 kartonów na właściwe półki', pay: 'do 460 zł', at: 'bied' }, patrol: { n: 'Zlecenie z komisariatu', s: 'odzyskaj skradzione auto w Pionkach', pay: 'do 800 zł' } });
 Object.assign(JOBS, {

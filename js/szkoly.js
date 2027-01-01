@@ -85,7 +85,7 @@ const SZK = {
     { const [x, y, w, h] = r.cp; plast(g, x, y, w, h, '#8d8778'); } g.fillStyle = '#4a382c'; g.fillRect(...r.dk); { const [x, y, w, h] = r.tn; g.fillStyle = '#7f2a22'; g.fillRect(x, y, w, h); for (let i = 0; i < 12; i++) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x + i * 64, y, 3, h); g.fillRect(x, y + 40, w, 1); } }
   }
   function atlasMat(draw, id, gs = [.08, .25]) {
-    const m = new T.MeshStandardMaterial({ map: canvasTex(2048, 1024, draw, false), vertexColors: true, roughness: .84, side: T.DoubleSide }); m.map.anisotropy = 8;
+    const m = new T.MeshStandardMaterial({ map: canvasTex(2048, 1024, draw, false), vertexColors: true, roughness: .84, side: T.DoubleSide }); m.map.anisotropy = ANI;
     m.onBeforeCompile = s => {
       s.uniforms.uNight = NIGHT; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;').replace('#include <map_fragment>', 'vec4 sd=texture2D(map,vMapUv);if(sd.a<.25)discard;float gl=1.-smoothstep(.55,.9,sd.a);diffuseColor.rgb*=sd.rgb;')
         .replace('#include <color_fragment>', 'float sK=vColor.g>1.5?.18:1.;diffuseColor.rgb*=vColor.rgb*(vColor.g>1.5?.5:1.);')
