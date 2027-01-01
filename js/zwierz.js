@@ -2,7 +2,7 @@
 'use strict';
 const ZWI = {
   // k: numer sierści w zapisie; imię, gatunek, cena, opis, głos
-  L: { 6: ['Bruno', 'golden retriever', 1500, 'złoty, łagodny, lubi wszystkich', 'pies'], 7: ['Luna', 'husky', 1800, 'niebieskie oczy i mnóstwo energii', 'pies'], 8: ['Reks', 'owczarek niemiecki', 1600, 'czujny, nie odstępuje na krok', 'pies'], 9: ['Grafit', 'kot brytyjski', 900, 'puszysty, miedziane oczy', 'kot'], 10: ['Imbir', 'rudy kot', 600, 'pręgowany, chodzi własnymi drogami i za Tobą', 'kot'], 11: ['Puszek', 'królik', 300, 'mały, brązowy, długie uszy', 'krolik'] },
+  L: { 6: ['Bruno', 'golden retriever', 12000, 'złoty, łagodny, lubi wszystkich', 'pies'], 7: ['Luna', 'husky', 18000, 'niebieskie oczy i mnóstwo energii', 'pies'], 8: ['Reks', 'owczarek niemiecki', 14000, 'czujny, nie odstępuje na krok', 'pies'], 9: ['Grafit', 'kot brytyjski', 8000, 'puszysty, miedziane oczy', 'kot'], 10: ['Imbir', 'rudy kot', 4500, 'pręgowany, chodzi własnymi drogami i za Tobą', 'kot'], 11: ['Puszek', 'królik', 2500, 'mały, brązowy, długie uszy', 'krolik'] },
   kol: null, geo: {}, pies: k => k < 9 || k > 11,
   mapa(c, h, k) { c.lerp(this.cc.set(h), clamp(k, 0, 1)); }, cc: new T.Color(),
   plan(k) {

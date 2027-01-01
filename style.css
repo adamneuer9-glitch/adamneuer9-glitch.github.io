@@ -392,3 +392,7 @@ body.gada::before,body.gada::after{display:none!important}body.gada #dymki{displ
 @media(max-height:460px){#pl .mkaf button{min-height:78px;padding:6px 4px;gap:5px}.mkaf i{width:40px;height:40px;border-radius:13px}#pl .mmis{min-height:54px;padding:6px 8px 6px 16px}#pl .mmis b{padding:11px 16px}.menu #pl{padding-bottom:10px}#pl .mtab button{min-height:40px}.mtab{padding:3px}}
 .wo.gmk{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}#wl .gmk button{display:grid;justify-items:center;gap:4px;padding:8px 4px;min-height:0;border-radius:15px;font-size:13.5px}.gmk svg{width:54px;height:54px;display:block}
 .gmk svg :not([stroke]){stroke:none}
+
+/* czat: jasny tekst na ciemnym, pełnym tle i większe litery */
+#karty button{background:#0b0e12f7;border:2px solid #ffffff4d;font-size:20px;line-height:1.28;padding:10px 17px 11px;text-shadow:none;box-shadow:0 8px 26px #000a}#karty b{font-size:20px}#karty i{font-size:15px;color:#d5dce4}#karty .me{background:#1d4f74f7}#karty .bot{font-size:17px;background:#0b0e12f2}#karty .bot b{font-size:17px}#karty{width:min(520px,52vw)}
+#chat{background:#0b0e12fa!important;border:2px solid #ffffff3d!important}#clog p{font-size:19px!important;background:#2a323c!important;color:#fff}#clog p b{font-size:15px!important}#clog .me{background:#235f8a!important}.klaw #clog p{font-size:18px!important}#ctext{font-size:19px!important}@media(orientation:portrait){#karty{width:90vw}}

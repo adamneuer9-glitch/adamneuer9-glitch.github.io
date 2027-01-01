@@ -52,7 +52,7 @@ function randEdge(r0, r1) { // odcinek ulicy w pierścieniu wokół gracza
   for (let i = 0; i < 14; i++) { const a = Math.random() * 6.283, r = rnd(r0, r1), x = G.player.x + Math.sin(a) * r, z = G.player.z + Math.cos(a) * r, [na, nb] = nearNode({ x, z }), d = Math.random() * 4 | 0; if (!nodeOk(na - DIRS[d][0], nb - DIRS[d][1])) continue; const t = rnd(12, 42), p = nodeP(na - DIRS[d][0], nb - DIRS[d][1]), q = rightOf(d), pt = { x: p.x + DIRS[d][0] * t + q[0] * LANE, z: p.z + DIRS[d][1] * t + q[1] * LANE }, e = dist2(pt, G.player); if (e < r0 || e > r1 + 40) continue; if (G.cars.some(c => dist2(c, pt) < 9)) continue; return { ...pt, a: na, b: nb, d, h: dirH(d) }; }
 }
 const randType = () => { const r = Math.random(); return r < .28 ? 'kompakt' : r < .58 ? 'sedan' : r < .74 ? 'suv' : r < .85 ? 'taxi' : r < .95 ? 'van' : 'sport'; };
-const paintFor = t => t === 'taxi' ? '#eeb01c' : t === 'policja' ? '#e9edf0' : t === 'van' ? rpick(['#e8e4da', '#8b9499', '#2f6f94']) : rpick(PAINT);
+const paintFor = t => CARS[t]?.kol ? CARS[t].kol : t === 'taxi' ? '#eeb01c' : t === 'policja' ? '#e9edf0' : t === 'van' ? rpick(['#e8e4da', '#8b9499', '#2f6f94']) : rpick(PAINT);
 // miejsce parkingowe wpadające w ścianę lub płot pomijamy
 const spotOk = s => ![-1.7, 0, 1.7].some(o => pushCircle({ x: s.x + Math.sin(s.h) * o, z: s.z + Math.cos(s.h) * o }, .95, groundY(s.x, s.z)));
 function populate(dt) {

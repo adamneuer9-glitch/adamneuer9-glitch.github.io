@@ -10,6 +10,9 @@ const CARS = {
   suv: { n: 'Żubr 4x4', L: 4.7, W: 2.06, H: 1.84, hood: 1.16, trunk: 1.2, cab: [-2.24, -2.08, .5, 1.1], acc: 7, max: 29, grip: 7.5, hp: 170, mass: 1.6, price: 8000, wr: .45, clad: 1 },
   sport: { n: 'Osa GT', L: 4.5, W: 2.04, H: 1.17, hood: .8, trunk: .93, cab: [-1.95, -.75, .1, 1.16], wr: .385, acc: 11, max: 40, grip: 9.5, hp: 110, mass: 1.05, price: 18000, spoiler: 1 },
   van: { n: 'Dostawczak', L: 5.2, W: 2.0, H: 2.25, hood: 1.15, trunk: 1.2, cab: [.55, .75, 1.55, 2.05], acc: 5, max: 25, grip: 6.5, hp: 170, mass: 1.9, price: 6000, cargo: 1, clad: 1 },
+  // droższe auta: to samo nadwozie, mocniejszy silnik i własny lakier
+  gti: { base: 'kompakt', n: 'Pchła GTI', acc: 9.5, max: 36, grip: 9.2, hp: 110, price: 14000, kol: '#a8741a' }, rajd: { base: 'sedan', n: 'Wołga Rajd', acc: 10.5, max: 38, grip: 9.3, hp: 140, price: 32000, kol: '#1f4476' }, zubrp: { base: 'suv', n: 'Żubr Prezes', acc: 9.5, max: 37, grip: 8.8, hp: 240, price: 55000, kol: '#121418' },
+  baron: { base: 'sedan', n: 'Baron V8', acc: 11, max: 41, grip: 9.2, hp: 190, price: 90000, kol: '#571a26' }, osar: { base: 'sport', n: 'Osa GT-R', acc: 13, max: 44, grip: 10.2, hp: 140, price: 150000, kol: '#8f1a16' }, szer: { base: 'sport', n: 'Szerszeń 250', acc: 15, max: 48, grip: 11, hp: 160, price: 250000, kol: '#e3a51e' },
   taxi: { base: 'sedan', n: 'Taryfa', price: 4500 }, policja: { base: 'sedan', n: 'Radiowóz', acc: 9.2, max: 35, hp: 150, mass: 1.35, price: 0 }
 };
 for (const k in CARS) if (CARS[k].base) CARS[k] = { ...CARS[CARS[k].base], ...CARS[k] };
