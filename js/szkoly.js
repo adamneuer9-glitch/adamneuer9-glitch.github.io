@@ -4,7 +4,7 @@
 'use strict';
 const SZK = {
   // przesunięcie: metr na planie = metr w grze
-  G: { ox: 10, oz: -335 }, Z: { ox: -10, oz: 310 }, LOTS: [[-455, 900, -1880, -263], [-1300, -325, -1880, -30], [-335, 262, 263, 730]], steps: [],
+  G: { ox: 10, oz: -335 }, Z: { ox: -10, oz: 310 }, LOTS: [[-455, 900, -1880, -263], [-1300, -325, -1880, 420], [-335, 262, 263, 730]], steps: [],
   inLot(x, z) { return this.LOTS.some(l => x > l[0] && x < l[1] && z > l[2] && z < l[3]); },
   gy(x, z) { for (const s of this.steps) if (x > s[0] && x < s[1] && z > s[2] && z < s[3]) return clamp(Math.ceil((z - s[2]) / .42) * .15, 0, s[4]); return null; }
 };
