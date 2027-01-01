@@ -76,6 +76,7 @@ function exitAt(c) {
 G.leaveCar = quiet => { const p = G.player, c = p.car; if (p.ride) return G.unride(); if (!c) return; p.car = null; c.driver = null; c.in = { t: 0, s: 0, hb: 1 }; const s = Math.sin(c.h), k = Math.cos(c.h); const q = exitAt(c); p.x = q.x; p.z = q.z; p.y = groundY(p.x, p.z); p.h = c.h; p.vx = c.vx * .4; p.vz = c.vz * .4; p.sit = p.hidden = false; SND.engine(null); SND.radio(-1); if (!quiet) SND.door(); };
 const wozi = () => G.player.ride === 'taxi' ? KOM.tx?.car : BOTS.rider?.auto || NET.peers.get(G.player.ride)?.car;
 G.unride = () => { const p = G.player, r = wozi(); p.ride = null; p.sit = p.hidden = false; if (r) { const q = exitAt(r); p.x = q.x; p.z = q.z; p.vx = p.vz = 0; } else p.x += 2; p.y = groundY(p.x, p.z); SND.radio(-1); };
+const doAuta = c => { const s = Math.sin(c.h), k = Math.cos(c.h), dx = G.player.x - c.x, dz = G.player.z - c.z; return Math.hypot(Math.max(0, Math.abs(dx * s + dz * k) - c.c.L / 2), Math.max(0, Math.abs(dx * k - dz * s) - c.c.W / 2)); };
 function nearCar() { const w = G.target?.want; if (w && !w.dead) { const q = dist2(w, G.player); if (q < 5) return w; if (G.target.foot && q < 25) return null; } let b = null, bd = 3.4; for (const c of G.cars) { if (c.dead || Math.abs(c.speed) > 6) continue; const s = Math.sin(c.h), k = Math.cos(c.h), dx = G.player.x - c.x, dz = G.player.z - c.z, f = Math.max(0, Math.abs(dx * s + dz * k) - c.c.L / 2), q = Math.max(0, Math.abs(dx * k - dz * s) - c.c.W / 2), d = Math.hypot(f, q); if (d < bd && d < 2.4) { bd = d; b = c; } } return b; }
 let ctx = null;
 function context() { // co robi przycisk akcji
@@ -90,7 +91,7 @@ function context() { // co robi przycisk akcji
   { const q = !MIS.cur && !RACE.on && !TAXI.on && (SCHOOL.near() || PIO.near()); if (q) return q; }
   if (!MIS.cur) for (const [k, s, t] of [['zapiekanki1', 'zapiekanka', 'Zapiekanki'], ['zapiekanki2', 'zapiekanka', 'Zapiekanki'], ['tuning', 'tuning', 'Tuning'], ['ciuchy', 'ciuchy', 'Ciuchy'], ['salon', 'salon', 'Salon aut'], ['dom', 'dom', 'Dom']]) if (n(POI[k], 2.6)) return { t, f: SHOPS[s], i: 'shop' };
   { const c = nearCar(), t = nc || !MIS.cur && !RACE.on && !TAXI.on && ROZ.near(); if (t && !c) return t; }
-  const q = nearCar(); if (!q) { const d = PIES.near(); if (d) return d; const w = DRZWI.dalej(); if (w) return w; } return q ? { t: q.taxi ? 'Wsiądź do taksówki' : q.bot ? `Jedź z: ${q.bot.n}` : q.net ? 'Wsiądź do kolegi' : 'Wsiądź', f: () => G.enter(q), i: 'car' } : null;
+  const q = nearCar(); if (!q) { const d = PIES.near(); if (d) return d; } if (!q || q !== G.target?.want) { /* auto obok drzwi: wygrywa to, co bliżej */ const w = DRZWI.dalej(); if (w && (!q || w.d <= doAuta(q))) return w; } return q ? { t: q.taxi ? 'Wsiądź do taksówki' : q.bot ? `Jedź z: ${q.bot.n}` : q.net ? 'Wsiądź do kolegi' : 'Wsiądź', f: () => G.enter(q), i: 'car' } : null;
 }
 function act() { context()?.f(); }
 function guestInv() { if (busy()) return null; for (const [k, r] of NET.peers) if (r.gm && r.gm.t > 8) return [k, r]; return null; }
