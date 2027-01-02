@@ -809,6 +809,32 @@ To mówi tylko, co jest ciężkie dla procesora udającego kartę. Karta iPhone'
 
 Wyniki z telefonów („Skopiuj wynik”) wkleja się pod tabelą, z nazwą telefonu i trasą.
 
+K2 przeciwko opublikowanej grze, obie wersje jadą jednocześnie, ×6, obraz 1852×856 (chmura bez karty). Liczby: gra → K2.
+
+| Porównanie | Przejazdów | Trasa | Klatek/s | Zacięć | Procesor typowo ms |
+|---|---|---|---|---|---|
+| wersja 40 i K2 | 3 | TG | 13,0 → 14,6 | 5,7 → 6,3 | 19,0 → 17,4 |
+| wersja 40 i K2 | 3 | TZ | 13,8 → 15,2 | 5,7 → 4,3 | 18,9 → 17,7 |
+| wersja 40 i K2 | 3 | TM | 11,8 → 13,4 | 4,3 → 2,7 | 23,3 → 20,7 |
+| wersja 40 i K2 | 3 | TP | 13,3 → 14,0 | 8,7 → 9,7 | 18,3 → 18,7 |
+| wersja 44 i K2 | 3 | TG | 13,0 → 14,2 | 8,0 → 6,0 | 18,4 → 17,5 |
+| wersja 44 i K2 | 3 | TZ | 14,1 → 15,6 | 4,0 → 4,0 | 17,7 → 16,1 |
+| wersja 44 i K2 | 3 | TM | 12,7 → 14,5 | 4,7 → 3,0 | 20,4 → 17,6 |
+| wersja 44 i K2 | 3 | TP | 14,7 → 16,2 | 8,0 → 6,3 | 16,2 → 14,7 |
+| wersja 46 i K2 (47) | 1 | TG | 17,0 → 17,7 | 4 → 7 | 13,7 → 13,2 |
+| wersja 46 i K2 (47) | 1 | TM | 12,4 → 13,8 | 4 → 3 | 21,4 → 19,8 |
+| wersja 46 i K2 (47) | 1 | TP | 13,9 → 15,7 | 10 → 9 | 17,9 → 14,9 |
+
+Wniosek: K2 nie jest wolniejsze. Opublikowane 2.01.2027 jako wersja 47. Testy zapisów, menu, licznika, schodzenia i powrotu obrazu: bez błędów.
+
+Etap E03 (gałąź `claude/e03-najgorsze-klatki`, nieopublikowany). Czasy klatek podane sztucznie, bo bez karty graficznej prawdziwe klatki są za wolne, żeby ocenić próg 60:
+
+- szarpanie (klatka 33 ms co 0,3 s, średnio 57 klatek na sekundę): wersja 47 zostaje na stopniu 1, E03 schodzi do stopnia 4, pierwszy raz po 2 s,
+- gdy mniejszy obraz nie leczy szarpania, gra wraca do stopnia 1 i nie przechodzi na 30 klatek,
+- jedno zacięcie 150 ms co 5 s i równe 60: bez zmian,
+- odświeżanie ekranu (Hz) widać w Menu → Ustawienia → „Jakość obrazu”, a nie w liczniku, bo licznik należy do głównego czatu,
+- TG ×6, 3 przejazdy, wersja 47 → E03: klatek 14,5 → 14,8, zacięć 8,7 → 8,7, procesor 16,2 → 16,0 ms. BP spełnione.
+
 ## 6. Kod testu
 
 Wkleja się go w zakładce Console po wejściu do gry. Nie zmienia żadnego pliku gry i działa do odświeżenia strony. Sprawdziłem go na obecnej wersji gry: wszystkie cztery trasy ruszają, a po teście wracają ustawienia gracza.
