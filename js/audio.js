@@ -24,7 +24,7 @@ const SND = {
   play1(k, v = 1, r = 1, off = 0, dur) { const B = this.smp[k]; if (!this.a || !B) return false; const s = this.a.createBufferSource(), g = this.gain(v, this.m); s.buffer = B; s.playbackRate.value = r; s.connect(g); s.start(0, off, dur); return true; },
   phone() { this.play1('tel', .8) || this.chord([880, 1175], .12, .4, .1); }, pass() { this.play1('misja', .85) || this.win(); }, fail() { this.play1('porazka', .8) || this.bad(); }, clue() { this.play1('trop', 1) || this.ding(); }, siren() { this.play1('syrena', .75); },
   mute(v) { this.on = !v; if (this.m) this.m.gain.setTargetAtTime(v ? 0 : AU.mic ? .4 : 1.15, /* przy rozmowie głosowej gra jest cichsza, żeby było Cię słychać */ this.a.currentTime, .05); },
-  to(p, v, t = .1) { p.setTargetAtTime(v, this.a.currentTime, t); },
+  to(p, v, t = .1) { const n = this.a.currentTime; if (p._v !== undefined && Math.abs(p._v - v) <= Math.abs(v) * .004 && p._s === t && n - p._n < .5) return; p._v = v; p._s = t; p._n = n; p.setTargetAtTime(v, n, t); },
   gear(v, max) { const g = [0, .15, .3, .48, .68, .9, 1.5]; const r = v / max; let i = 1; while (r > g[i]) i++; return { g: i, rpm: 900 + 4300 * (i === 1 ? r / g[1] : .38 + .62 * (r - g[i - 1]) / (g[i] - g[i - 1])) }; },
   engine(v, thr, c, o = {}) {
     if (!this.a) return; if (v == null || o.off) { this.to(this.eg.gain, 0, .12); this.to(this.wind.gain, o.off ? clamp(v / 40, 0, 1) ** 1.5 * .2 : 0, .2); return; }
