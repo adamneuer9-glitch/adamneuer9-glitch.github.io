@@ -882,8 +882,24 @@ Po każdej wersji dopisujemy tu wiersz, żeby było widać, czy jest lepiej. Lic
 | 2.01 | 51 → E05 przed połączeniem z 52 | słaby Android (udawana karta Adreno 610), ×4, automat włączony, 2 przejazdy 40 s | TG | 3,0 → 24,9 | 0,8 → 34,5 | 600 → 56 |
 | 2.01 | 51 → E05 przed połączeniem z 52 | jw. | TZ | 3,2 → 26,3 | 1,5 → 2,2 | 635 → 52 |
 | 2.01 | 51 → E05 przed połączeniem z 52 | jw. | TM | 2,9 → 19,3 | 3,0 → 3,8 | 838 → 71 |
+| 2.01 | 52 → E05 (połączone z 52) | słaby Android (udawana karta Adreno 610), ×4, automat włączony, 1 przejazd 40 s | TG | 3,2 → 16,2 | 3,0 → 4,5 | 633 → 94 |
+| 2.01 | 52 → E05 | jw. | TZ | 3,4 → 17,0 | 7,5 → 7,5 | 763 → 98 |
+| 2.01 | 52 → E05 | jw. | TM | 3,0 → 18,3 | 1,5 → 4,5 | 712 → 73 |
+| 2.01 | 52 → E05 | iPhone 14 Plus, ×6, 2 przejazdy 40 s | TG | 11,0 → 10,4 | 5,3 → 10,5 | 169 → 185 |
+| 2.01 | 52 → E05 | iPhone 14 Plus, ×6, 1 przejazd 40 s | TZ | 11,1 → 11,7 | 4,5 → 3,0 | 131 → 125 |
+| 2.01 | 52 → E05 | jw. | TM | 8,8 → 9,0 | 1,5 → 1,5 | 167 → 160 |
 
 Uwaga do Androida: przy 3 klatkach na sekundę „zacięć” jest mało tylko dlatego, że każda klatka jest tak samo zła. W Garbatce po zmianie zostało dużo zacięć (34,5 na minutę), do wyjaśnienia.
+
+E05 na iPhonie w Garbatce: w obu przejazdach więcej zacięć (7 wobec 3 i 4), choć na iPhonie działa ten sam kod co w wersji 52. Przed publikacją powtórzyć 3 razy.
+
+Etap E05, lekki obraz dla słabszych telefonów z Androidem (gałąź `claude/e05-slabszy-android`, nieopublikowany). Zamiast „lżejszego obrazu startowego” z pierwotnego opisu, bo nagranie pokazało, że iPhone ma zapas, a tnie Android:
+- Gra rozpoznaje słabsze karty (Mali-G52/G57 i starsze, Adreno do 619, PowerVR) i od razu startuje z lekkim obrazem w skali 1,25 ekranu. Wybór jakości w menu to wyłącza.
+- Android, który na „średniej” przez 15 sekund ma mniej niż 50 klatek, przechodzi na lekki obraz i zapamiętuje to. iPhone robi to dopiero po 16 sekundach poniżej 26 klatek i tego nie zapamiętuje.
+- Lekki obraz: poniżej 54 klatek maleje do 0,95 ekranu; gdy mniejszy obraz nic nie daje, wraca. Limit 30 dopiero na końcu.
+- Model telefonu (koszt pełnego obrazu → wynik): 26, 30 i 45 ms: wersja 52 daje 30 klatek na „średniej”, E05 daje 60 z lekkim obrazem. 100 ms i więcej: 30 klatek w obu. 15 i 22 ms: bez zmian, „średnia” i 60.
+- W teście bez karty graficznej obraz schodzi do 549×247. Na prawdziwym telefonie powinien zostać przy 1143×515 albo 869×391, do sprawdzenia.
+- Testy zapisów, menu, licznika, klawiatury i przejścia na 30 klatek: jak w wersji 52.
 
 Wersja 52 (2.01.2027, opublikowana): poprawka po nagraniach z telefonu.
 - Limit 30 klatek włącza się dopiero, gdy przy najmniejszym obrazie gra przez 15 sekund ma mniej niż 38 klatek. W wersji 51 wystarczyło mniej niż 55. Powrót do 60 po 30 sekundach zamiast 90.
