@@ -40,7 +40,8 @@ const LICZ = {
       const I = ren.info, zas = I.programs.length + I.memory.textures + I.memory.geometries, dz = zas - this.z0, nowe = Math.max(dz, this.d1); this.z0 = zas; this.d1 = dz; // nowe rzeczy dla karty w tej i poprzedniej klatce
       if (g > 55 && g < 5000) {
         const W = Object.entries(this.w).filter(q => q[0] !== 'koledzy' && q[0] !== 'zapis').sort((a, b) => b[1] - a[1]), s = Math.max(this.kl, W.reduce((m, q) => m + q[1], 0)), tlo = Math.max(0, Math.min(this.blok, g) - s); this.n++;
-        if (s > g * .45) { this.gra++; this.ost = `${Math.round(g)} ms: kod, ${W[0] ? W[0][0] + ' ' + Math.round(W[0][1]) + ' ms' : 'klatka ' + Math.round(s) + ' ms'}`; }
+        if (s > g * .45 && nowe > 0 && (this.w.rysowanie || 0) > s * .5) { this.docz++; this.ost = `${Math.round(g)} ms: doczytywanie przy rysowaniu, nowych rzeczy dla karty ${nowe}`; } // klatka stała na rysowaniu, a karta dostała w niej coś nowego: to wczytywanie, nie kod gry
+        else if (s > g * .45) { this.gra++; this.ost = `${Math.round(g)} ms: kod, ${W[0] ? W[0][0] + ' ' + Math.round(W[0][1]) + ' ms' : 'klatka ' + Math.round(s) + ' ms'}`; }
         else if (nowe > 0) { this.docz++; this.ost = `${Math.round(g)} ms: doczytywanie, nowych rzeczy dla karty ${nowe}`; }
         else if (s + tlo > g * .45) { this.tlo++; this.ost = `${Math.round(g)} ms: tło ${Math.round(tlo)} ms`; }
         else { this.poza++; this.ost = `${Math.round(g)} ms: karta graficzna albo telefon`; }
