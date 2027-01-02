@@ -194,7 +194,7 @@ const JOBS = {
   list: {
     taxi: { n: 'Taksówka', s: 'woź klientów po mieście, ile chcesz', pay: 'ok. 120 zł za kurs' }, kurier: { n: 'Kurier z jedzeniem', s: '4 dostawy, liczy się czas i całe auto', pay: 'do 520 zł' }, bus: { n: 'Kierowca busa', s: '6 przystanków, zatrzymuj się równo', pay: 'do 600 zł' }, port: { n: 'Magazynier w porcie', s: 'przenieś 6 skrzyń do auta', pay: 'do 420 zł' }, barman: { n: 'Barman', s: 'zapamiętaj i podaj zamówienia', pay: 'do 450 zł', at: 'klub' }, dj: { n: 'DJ w klubie', s: 'graj w rytm, rozkręć parkiet', pay: 'do 700 zł', at: 'klub' }, kasa: { n: 'Kasjer w banku', s: 'wydaj dokładną kwotę', pay: 'do 480 zł', at: 'bank' }, salon: { n: 'Makijażystka', s: 'dobierz makijaż do prośby klientki', pay: 'do 700 zł', at: 'uroda' }
   },
-  move(k) { const R = ROOMS[k], p = G.player; G.leaveCar(true); if (!R) return; if (!R.g) PIO.gotowe(k); Object.assign(p, { x: R.in.x, z: R.in.z, y: 0, h: Math.PI, vx: 0, vz: 0 }); PLACE.step(0); },
+  move(k) { const R = ROOMS[k], p = G.player; G.leaveCar(true); if (!R) return; if (!R.g) PIO.gotowe(k, 1); Object.assign(p, { x: R.in.x, z: R.in.z, y: 0, h: Math.PI, vx: 0, vz: 0 }); PLACE.step(0); },
   start(k) {
     if (busy()) return HUD.toast('Najpierw skończ to, co teraz robisz'); const j = this.list[k]; this.tips = 0; if (j.at) { if (G.room !== j.at) this.move(j.at); } else if (G.room) PLACE.leave(true);
     if (k === 'taxi') { G.leaveCar(true); const s = this.road(); giveTemp('taxi', '#eeb01c', s); TAXI.toggle(); return; } if (k === 'dj') { GAME.start('disco', { at: { x: RX - 1, z: -8.5 }, job: 'dj' }); return; } if (k === 'barman') return MINI.barman(); if (k === 'kasa') return MINI.kasa(); if (k === 'salon') return WARD.work(); return this.shift(k, j);

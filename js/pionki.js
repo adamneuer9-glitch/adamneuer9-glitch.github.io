@@ -115,7 +115,7 @@ const LOOKN = {
   zenon: { av: 'stefan', t1: '#4a5a3a', skin: SKIN[1], hair: HAIR[4], top: '#4a5a3a', top2: '#e8d9a8', legs: '#2b2b30', shoe: '#2a1d14', fit: 'puff', acc: 'scarf', sc: '#c98a2f' }, rysiek: { av: 'tomek', t1: '#2f4a7d', skin: SKIN[0], hair: HAIR[3], top: '#2f4a7d', top2: '#222', legs: '#20242c', shoe: '#111', fit: 'puff' }
 };
 // wejście do budynku i wyjście w trakcie misji
-async function wejdz(k) { if (G.player.car) G.leaveCar(true); AUTO.stop(); G.target = null; SND.door(); $('fade').classList.add('on'); await wait(.45); PIO.gotowe(k); const R = ROOMS[k]; Object.assign(G.player, { x: R.in.x, z: R.in.z, y: 0, vx: 0, vz: 0, h: Math.PI }); G.yaw = Math.PI; G.pitch = .2; G.cdd = undefined; PLACE.step(0); $('fade').classList.remove('on'); return R; }
+async function wejdz(k) { if (G.player.car) G.leaveCar(true); AUTO.stop(); G.target = null; SND.door(); $('fade').classList.add('on'); await wait(.45); PIO.gotowe(k, 1); const R = ROOMS[k]; Object.assign(G.player, { x: R.in.x, z: R.in.z, y: 0, vx: 0, vz: 0, h: Math.PI }); G.yaw = Math.PI; G.pitch = .2; G.cdd = undefined; PLACE.step(0); $('fade').classList.remove('on'); return R; }
 async function doDrzwi(k, txt) { let o = false; HUD.obj(txt); const D = PLACE.doors[k]; G.target = { x: D.x, z: D.z, r: 1.6, mark: true, foot: true }; G.pick = { x: D.x, z: D.z, t: 'Wejdź', f() { o = true; } }; await until(() => o); G.pick = null; return wejdz(k); }
 async function obejrzyj(x, z, txt, btn) { let o = false; HUD.obj(txt); G.target = { x, z, r: 1.6, mark: true, foot: true }; G.pick = { x, z, t: btn, f() { o = true; } }; await until(() => o); G.pick = null; G.target = null; SND.clue(); }
 // ślady łap w śniegu
