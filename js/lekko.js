@@ -1,7 +1,7 @@
 /* Dopasowanie do sprzętu: rozpoznanie karty graficznej, tryb lekki z prostymi materiałami, podpowiedź o akceleracji. */
 'use strict';
 const GPU = (() => { let name = ''; try { const c = document.createElement('canvas'), g = c.getContext('webgl2') || c.getContext('webgl'), x = g.getExtension('WEBGL_debug_renderer_info'); name = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); g.getExtension('WEBGL_lose_context')?.loseContext(); } catch { }
-  const soft = /swiftshader|llvmpipe|softpipe|basic render|software/i.test(name), strong = /rtx|gtx 1[06-9]|gtx 9[78]|radeon.{0,8}(rx|pro) ?\d|apple m\d|arc.{0,6}[ab]\d{3}/i.test(name) && !/vega|rx ?5[0-6]0/i.test(name), m = name.match(/ANGLE \([^,]*, ([^,(]+(?:\([RTM]+\)[^,(]*)*)/); return { name, soft, strong, kr: soft ? 'brak, liczy procesor' : (m ? m[1] : name).replace(/\((R|TM)\)/g, '').replace(/ Direct3D.*| \(0x.*/, '').trim() || 'nieznana' }; })();
+  const soft = /swiftshader|llvmpipe|softpipe|basic render|software/i.test(name), strong = /rtx|gtx 1[06-9]|gtx 9[78]|radeon.{0,8}(rx|pro) ?\d|apple m\d|arc.{0,6}[ab]\d{3}/i.test(name) && !/vega|rx ?5[0-6]0/i.test(name), m = name.match(/ANGLE \([^,]*, ([^,(]+(?:\([RTM]+\)[^,(]*)*)/); /* słabe karty w tańszych telefonach z Androidem: od razu lekki obraz, bo na „średniej” tną */ const slaba = /mali-(4|t\d|g31|g5[127]\b)|adreno\D{0,8}([345]\d\d|6[01]\d)\b|powervr|sgx|vivante|tegra/i.test(name); return { name, soft, strong, slaba, kr: soft ? 'brak, liczy procesor' : (m ? m[1] : name).replace(/\((R|TM)\)/g, '').replace(/ Direct3D.*| \(0x.*/, '').trim() || 'nieznana' }; })();
 const LEK = {
   on: false, C: new Map(), U: { uD: { value: null } },
   // tani odpowiednik materiału: światło liczone prosto, śnieg z jednej tekstury zamiast szumów
