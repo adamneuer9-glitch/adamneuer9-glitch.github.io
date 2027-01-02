@@ -34,8 +34,9 @@ const PLN = {
     const krok = () => { const late = performance.now() - t0 > 20000; for (const p of P) { if (!late && !p.isReady()) return setTimeout(krok, 25); p.getUniforms(); p.getAttributes(); P.delete(p); } if (this.ost) { const o = this.ost; this.ost = null; try { jeden(o, true); } catch (x) { console.error(x); } return setTimeout(krok, 30); } const e = performance.now() + 4; try { while (L.length && !P.size && performance.now() < e) { const q = L.pop(), n = S.size; jeden(q); if (S.size > n) this.ost = q; } } catch (x) { console.error(x); L.length = 0; } if (L.length || P.size || this.ost) return setTimeout(krok, 16); this.np = ren.info.programs.length; koniec(); };
     krok();
   },
-  // telefon: równe 30 klatek zamiast skakania między 40 a 60; w ustawieniach można wybrać 60
-  get lim() { return touch && !SET.f60; }, pop: 0,
+  // telefon: 60 klatek; gdy mimo mniejszej ostrości nie wyrabia, przechodzi na równe 30 i wraca do ostrego obrazu
+  get lim() { return touch && (SET.k30 || this.slabo); }, slabo: false, zle: 0, pop: 0,
+  zwolnij(f) { if (!touch || this.lim || SET.q < 1) return false; if (this.zlv !== SET.lv) { this.zlv = SET.lv; this.zle = 0; } /* najpierw mniejsza ostrość, dopiero potem 30 klatek */ this.zle = f < 46 ? this.zle + 1 : Math.max(0, this.zle - 1); if (this.zle < ((SET.lv | 0) > 3 ? 3 : 6)) return false; this.slabo = true; this.zle = 0; EKO.b = null; EKO.cap = false; EKO.up = 0; EKO.lo = EKO.hi = 0; EKO.go(Math.min(SET.lv | 0, 1)); PERF.wt = 0; return true; },
   pomin(t) { if (!this.lim) return false; if (t - this.pop < 25) return true; this.pop = t; return false; }
 };
 { const b0 = begin; begin = function () { if (G.on) return b0(); SND.start(); AU.unlock(); if (touch) FULL.on(); PLN.start(b0); }; const e0 = EKO.step; EKO.step = function (f) { if (PLN.czeka) return; return e0.call(this, f); }; const o0 = EKO.go; EKO.go = function (n) { n = clamp(n, 0, 8); if (!G.on || !touch || !SET.q || this.L[clamp(n, SET.q > 1 ? 0 : 1, 8)][0] === this.v) return o0.call(this, n); PLN.szykuj(SET.q, n, () => o0.call(this, n)); }; const d0 = PERF.down; PERF.down = function (q, i, f) { if (!G.on || !touch || q >= SET.q) return d0.call(this, q, i, f); PLN.szykuj(q, SET.lv | 0, () => d0.call(this, q, i, f)); }; const g0 = GDZIE.step; GDZIE.step = function () { TRASA.step(); g0.call(this); }; }

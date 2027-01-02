@@ -123,6 +123,8 @@ const CROWD = {
     const G0 = new T.BufferGeometry(); G0.setAttribute('position', new T.BufferAttribute(p, 3)); G0.setAttribute('normal', new T.BufferAttribute(nn, 3)); G0.setAttribute('color', new T.BufferAttribute(k, 3)); G0.setAttribute('fl', new T.BufferAttribute(e, 1)); const m = inst(scene, G0, this.mat, 48); m.setColorAt(0, C.set('#fff')); m.count = m.k = 0; return this.far[type] = m;
   },
   shade(x, y, z, h, w, l, p = 0) { if (this.nb >= 160) return; DUM.position.set(x, y, z); DUM.rotation.set(p, h, 0, 'YXZ'); DUM.scale.set(w, 1, l); DUM.updateMatrix(); this.blob.setMatrixAt(this.nb++, DUM.matrix); },
+  // czy koło o promieniu r w ogóle wpada w kadr (w poziomie)
+  kadr(x, z, r) { if (!camera || CAB.on || G.cine || DYM.cam) return true; const e = camera.matrixWorld.elements, fx = -e[8], fz = -e[10], l = Math.hypot(fx, fz); if (l < .5) return true; const c = camera.position, dx = x - c.x, dz = z - c.z, p = (dx * fx + dz * fz) / l, b = Math.abs(dx * fz - dz * fx) / l, t = Math.tan(camera.fov * Math.PI / 360) * camera.aspect * 1.12; return p > -r && b < p * t + r * Math.hypot(1, t); },
   seen(x, z, r) { const c = G.cam; if (!camera || CAB.on) return true; const e = camera.matrixWorld.elements, fx = -e[8], fz = -e[10], l = Math.hypot(fx, fz); if (l < .3) return true; return (x - c.x) * fx / l + (z - c.z) * fz / l > -r; },
   car(k, m, c, d) {
     d = Math.hypot(d, G.cam.y - k.y);
@@ -131,8 +133,10 @@ const CROWD = {
     m.visible = false; if (d > 230 || !this.seen(k.x, k.z, 14)) return; const b = this.batch(k.type), i = b.k; if (i >= 48) return; DUM.position.set(k.x, k.y, k.z); DUM.rotation.set(k.pitch, k.h, 0, 'YXZ'); DUM.scale.setScalar(1); DUM.updateMatrix(); b.setMatrixAt(i, DUM.matrix); b.setColorAt(i, C.set(k.color)); b.k = i + 1;
     if (ENV.night > .2 && k.driver && k.lit && this.nl < 60) { const s = Math.sin(k.h), q = Math.cos(k.h), l = c.L / 2 + 6.6; DUM.position.set(k.x + s * l, k.y + .02, k.z + q * l); DUM.updateMatrix(); this.beam.setMatrixAt(this.nl++, DUM.matrix); }
   },
+  // do karty idzie tylko to, co naprawdę się rysuje; pusta grupa w ogóle nie bierze udziału w klatce
+  wyslij(m) { const n = m.count; m.visible = n > 0; if (n) for (const a of [m.instanceMatrix, m.instanceColor]) if (a) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; } },
   flush() { // po zebraniu całej klatki
-    const b = this.blob; b.count = this.nb; b.instanceMatrix.needsUpdate = true; this.nb = 0; this.beam.count = this.nl; this.beam.instanceMatrix.needsUpdate = true; this.nl = 0; for (const k in this.far) { const m = this.far[k]; m.count = m.k; m.k = 0; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
+    const b = this.blob; b.count = this.nb; this.wyslij(b); this.nb = 0; this.beam.count = this.nl; this.wyslij(this.beam); this.nl = 0; for (const k in this.far) { const m = this.far[k]; m.count = m.k; m.k = 0; this.wyslij(m); }
   },
   person(p, m, d) {
     const far = d > (p.far ? 17 : 19); if (far !== p.far || p.gm !== m) { if (p.gm !== m) p.hg = m.geometry; p.far = far; p.gm = m; const h = p.hg; if (far) { let l = this.low.get(h); if (!l) { l = coarse(h, .03); this.low.set(h, l); } m.geometry = l; } else m.geometry = h; }
@@ -181,6 +185,7 @@ class Car {
   damage(d, by) { if (this.dead || this.god) return; if (this === G.player?.car) d *= SET.easy ? .25 : .6; this.hp -= d; if (by) this.lastBy = by; if (this.hp <= 0) this.explode(); }
   explode() { if (this.dead) return; this.dead = true; this.hp = 0; this.deadT = 0; this.mesh.body.material = CM.burnt; this.vy = 5; this.y += .3; FX.boom(this.x, this.y + 1, this.z); if (G.near(this, 160)) SND.boom(clamp(1 - dist2(this, G.player) / 170, .1, 1)); G.blast(this); }
   sync(dt) {
+    if (touch && this.parked && !this.driver && !this.dead && !this.siren && this !== G.player?.car && Math.abs(this.vx) + Math.abs(this.vz) + Math.abs(this.w) < .02 && this.mesh.position.x === this.x && this.mesh.position.z === this.z && (this.sn = (this.sn | 0) + 1) % 10) { CROWD.car(this, this.mesh, this.c, dist2(this, G.cam)); return; } // stoi na parkingu: wystarczy zdecydować, jak go narysować
     const m = this.mesh, c = this.c, s = Math.sin(this.h), k = Math.cos(this.h), q = c.L * .32, yf = groundY(this.x + s * q, this.z + k * q), yr = groundY(this.x - s * q, this.z - k * q), air = this.y > groundY(this.x, this.z) + .25;
     this.pitch = lerp(this.pitch, air ? this.pitch * .98 : -Math.atan2(yf - yr, 2 * q), 1 - Math.exp(-14 * dt)); m.position.set(this.x, this.y, this.z); m.rotation.set(this.pitch, this.h, 0);
     const v = this.speed, a = dt ? (v - (this.pv ?? v)) / dt : 0; this.pv = v; this.sq = lerp(this.sq || 0, clamp(-a * .0045, -.06, .06), 1 - Math.exp(-7 * dt)); this.roll = lerp(this.roll, clamp(-this.w * v * .0042, -.09, .09), 1 - Math.exp(-7 * dt)); m.tilt.rotation.set(this.sq, 0, this.roll);
@@ -204,7 +209,7 @@ function carVsCar(a, b) {
 const SKIN = ['#f0b996', '#dca07a', '#f6d0b4', '#8a5437', '#c68a62'], HAIR = ['#2b1b14', '#6a3f22', '#d9a24e', '#17171b', '#e9e4ea', '#c4482a'];
 // krój: hood bluza z kapturem, tee koszulka, bomber kurtka; hs fryzura; acc dodatki
 const OUTFITS = {
-  start: { n: 'Pomarańczowa puchówka', top: '#d8481c', top2: '#2a2f38', legs: '#1d232e', shoe: '#5b3a26', price: 0, fit: 'puff', acc: 'scarf', sc: '#1f2f4d', glove: '#1b1f27', hs: 'beanie' }, kurtka: { n: 'Bomberka i jeansy', top: '#2b2f25', top2: '#e6dcc6', legs: '#33496e', shoe: '#2a2523', price: 400, fit: 'bomber', acc: 'chain' },
+  start: { n: 'Strój na co dzień', top: '#d8481c', top2: '#2a2f38', legs: '#1d232e', shoe: '#5b3a26', price: 0, fit: 'puff', acc: 'scarf', sc: '#1f2f4d', glove: '#1b1f27', hs: 'beanie' }, kurtka: { n: 'Bomberka i jeansy', top: '#2b2f25', top2: '#e6dcc6', legs: '#33496e', shoe: '#2a2523', price: 400, fit: 'bomber', acc: 'chain' },
   lato: { n: 'Bluza i plecak', top: '#3d5573', top2: '#a8322b', legs: '#23262e', shoe: '#2f2a28', price: 650, fit: 'hood', acc: 'pack', pc: '#8a5a2c' }, garniak: { n: 'Garnitur na raty', top: '#232a3d', top2: '#232a3d', legs: '#232a3d', shoe: '#15161a', price: 2200, tie: '#a8322b', fit: 'bomber', acc: 'shades' }, zloty: { n: 'Złota puchówka', top: '#d9a02b', top2: '#fff6d8', legs: '#17181c', shoe: '#d9a02b', price: 12000, fit: 'puff', acc: 'chain,shades', glove: '#17181c' }
 };
 const BONES = [['hips', -1, 0, .96, 0], ['spine', 0, 0, .12, 0], ['head', 1, 0, .46, 0], ['aL', 1, .205, .36, 0], ['fL', 3, 0, -.30, 0], ['aR', 1, -.205, .36, 0], ['fR', 5, 0, -.30, 0], ['lL', 0, .1, -.02, 0], ['sL', 7, 0, -.44, 0], ['lR', 0, -.1, -.02, 0], ['sR', 9, 0, -.44, 0], ['tL', 8, 0, -.41, 0], ['tR', 10, 0, -.41, 0]];
@@ -338,9 +343,9 @@ const FX = {
   shake: 0, n: 460, i: 0, init() {
     const n = this.n, g = this.g = new T.BufferGeometry(); this.p = []; g.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('c', new T.BufferAttribute(new Float32Array(n * 4), 4)); g.setAttribute('s', new T.BufferAttribute(new Float32Array(n), 1)); for (let i = 0; i < n; i++) this.p.push({ l: 0 });
     this.m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { k: { value: 500 } }, vertexShader: 'attribute vec4 c;attribute float s;varying vec4 q;uniform float k;void main(){q=c;vec4 p=modelViewMatrix*vec4(position,1.);gl_PointSize=min(s*k/-p.z,260.);gl_Position=projectionMatrix*p;}', fragmentShader: 'varying vec4 q;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.12,d)*q.a;if(a<.01)discard;gl_FragColor=vec4(q.rgb,a);\n#include <colorspace_fragment>\n}' });
-    const o = new T.Points(g, this.m); o.frustumCulled = false; scene.add(o);
+    const o = new T.Points(g, this.m); o.frustumCulled = false; scene.add(o); this.o = o; o.visible = false;
     this.sk = inst(scene, tr(new T.PlaneGeometry(.2, .7), 0, 0, 0, -Math.PI / 2), new T.MeshBasicMaterial({ color: '#4b566a', transparent: true, opacity: .4, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), 500, false); this.si = 0; for (let i = 0; i < 500; i++) setInst(this.sk, i, 0, -90, 0);
-    this.flash = new T.PointLight('#ffb060', 0, 26, 1.6); scene.add(this.flash); CROWD.init();
+    this.flash = new T.PointLight('#ffb060', 0, 26, 1.6); if (!touch) scene.add(this.flash); /* na telefonie każdy piksel liczył to światło, nawet zgaszone */ CROWD.init();
   },
   add(x, y, z, vx, vy, vz, life, s0, s1, col, a = 1, g = 0) { const p = this.p[this.i = (this.i + 1) % this.n]; C.set(col); Object.assign(p, { x, y, z, vx, vy, vz, l: life, L: life, s0, s1, r: C.r, gg: C.g, b: C.b, a, g }); },
   sparks(x, y, z, n) { for (let i = 0; i < n; i++) this.add(x, y, z, rnd(-4, 4), rnd(1, 5), rnd(-4, 4), rnd(.15, .4), .09, .02, '#ffc65a', 1, 14); },
@@ -351,7 +356,7 @@ const FX = {
   foot(p, s) { this.ft ||= (() => { const k = inst(scene, tr(bootGeo(1), 0, 0, 0, -Math.PI / 2), new T.MeshBasicMaterial({ color: '#4d5361', transparent: true, opacity: .45, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), 260, false); for (let i = 0; i < 260; i++) setInst(k, i, 0, -90, 0); return k; })(); const c = Math.cos(p.h), q = Math.sin(p.h); setInst(this.ft, this.fi = ((this.fi | 0) + 1) % 260, p.x + c * .09 * s, groundY(p.x, p.z) + .02, p.z - q * .09 * s, p.h); this.ft.instanceMatrix.needsUpdate = true; if (p.v > 5) for (let i = 0; i < 3; i++) this.add(p.x, p.y + .06, p.z, rnd(-.6, .6), rnd(.5, 1.1), rnd(-.6, .6), .4, .05, .14, '#eef4ff', .6, 4); },
   skid(x, z, h) { setInst(this.sk, this.si = (this.si + 1) % 500, x, groundY(x, z) + .03, z, h); this.sk.instanceMatrix.needsUpdate = true; },
   update(dt) {
-    CROWD.flush(); const P = this.g.attributes.position.array, K = this.g.attributes.c.array, S = this.g.attributes.s.array; this.p.forEach((p, i) => { if (p.l <= 0) { S[i] = 0; K[i * 4 + 3] = 0; return; } p.l -= dt; p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; const t = 1 - Math.max(0, p.l) / p.L; P[i * 3] = p.x; P[i * 3 + 1] = p.y; P[i * 3 + 2] = p.z; K[i * 4] = p.r; K[i * 4 + 1] = p.gg; K[i * 4 + 2] = p.b; K[i * 4 + 3] = p.a * (1 - t); S[i] = lerp(p.s0, p.s1, t); });
-    for (const k of ['position', 'c', 's']) this.g.attributes[k].needsUpdate = true; this.flash.intensity *= Math.exp(-9 * dt); if (this.flash.intensity < .1) this.flash.intensity = 0; this.shake = Math.max(0, this.shake - dt * 1.3);
+    CROWD.flush(); const zy = this.p.some(p => p.l > 0); if (zy || this.o.visible) { const P = this.g.attributes.position.array, K = this.g.attributes.c.array, S = this.g.attributes.s.array; this.p.forEach((p, i) => { if (p.l <= 0) { S[i] = 0; K[i * 4 + 3] = 0; return; } p.l -= dt; p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; const t = 1 - Math.max(0, p.l) / p.L; P[i * 3] = p.x; P[i * 3 + 1] = p.y; P[i * 3 + 2] = p.z; K[i * 4] = p.r; K[i * 4 + 1] = p.gg; K[i * 4 + 2] = p.b; K[i * 4 + 3] = p.a * (1 - t); S[i] = lerp(p.s0, p.s1, t); });
+    for (const k of ['position', 'c', 's']) this.g.attributes[k].needsUpdate = true; this.o.visible = zy; } this.flash.intensity *= Math.exp(-9 * dt); if (this.flash.intensity < .1) this.flash.intensity = 0; this.shake = Math.max(0, this.shake - dt * 1.3);
   }
 };

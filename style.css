@@ -84,7 +84,7 @@ kbd{display:grid;place-items:center;min-width:26px;height:26px;border-radius:7px
 #obj,#say{left:calc(26px + var(--m) + var(--l));transform:none;max-width:calc(100vw - var(--m) - 160px)}#obj{padding:7px 13px;gap:9px;border-radius:12px;font-size:15px;border:0;max-width:min(380px,calc(100vw - var(--m) - 160px))}
 #say{width:min(560px,calc(100vw - var(--m) - 160px));font-size:16px;padding:9px 16px 11px}
 #timer,.talk #timer{top:calc(16px + var(--t));left:auto;right:calc(134px + var(--r));transform:none;font-size:27px;line-height:44px}
-#toasts{top:calc(72px + var(--t))}
+#toasts{top:calc(92px + var(--t))}
 #joy.run{border-color:var(--amb);background:#ffb62e33}
 #spd .bar{display:none}.dmg #spd .bar{display:block}
 @media(pointer:coarse){
@@ -396,3 +396,28 @@ body.gada::before,body.gada::after{display:none!important}body.gada #dymki{displ
 /* czat: jasny tekst na ciemnym, pełnym tle i większe litery */
 #karty button{background:#0b0e12f7;border:2px solid #ffffff4d;font-size:20px;line-height:1.28;padding:10px 17px 11px;text-shadow:none;box-shadow:0 8px 26px #000a}#karty b{font-size:20px}#karty i{font-size:15px;color:#d5dce4}#karty .me{background:#1d4f74f7}#karty .bot{font-size:17px;background:#0b0e12f2}#karty .bot b{font-size:17px}#karty{width:min(520px,52vw)}
 #chat{background:#0b0e12fa!important;border:2px solid #ffffff3d!important}#clog p{font-size:19px!important;background:#2a323c!important;color:#fff}#clog p b{font-size:15px!important}#clog .me{background:#235f8a!important}.klaw #clog p{font-size:18px!important}#ctext{font-size:19px!important}@media(orientation:portrait){#karty{width:90vw}}
+/* przezroczyste warstwy na cały ekran: gdy nic nie pokazują, nie składają się z obrazem */
+#hurt,#fade{transition:opacity .5s,visibility .5s}
+#hurt:not([style*="opacity"]),#hurt[style*="opacity: 0;"],#fade:not(.on):not([style*="opacity"]),#fade[style*="opacity: 0;"]{visibility:hidden}
+#objt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#kla{display:none}
+.kla #kla{display:flex;flex-direction:column;gap:5px;flex:none;touch-action:none;user-select:none;-webkit-user-select:none}
+#kla .kr{display:flex;gap:5px;justify-content:center}
+#kla button{flex:1 1 0;min-width:0;height:38px;padding:0;border:0;border-radius:9px;background:#39424e;color:#fff;font:600 20px/1 Archivo,system-ui,sans-serif;touch-action:none}
+#kla .kr:nth-child(2) button{max-width:9.4%}
+#kla .sp{background:#232a33;font-size:16px;flex-grow:1.35}
+#kla .onn{background:#fff;color:#12161c}
+#kla .spc{flex-grow:4;font-size:15px;color:#c6ced8}
+#kla .ok{flex-grow:2;background:var(--amb);color:#1a1203;font-size:17px;font-weight:800}
+#kla .wc{filter:brightness(1.6)}
+.kla #chat{top:calc(6px + var(--t))!important;bottom:auto!important;height:calc(100dvh - 12px - var(--t) - min(var(--b),10px))!important;max-height:none!important;width:min(820px,calc(100vw - 20px - var(--l) - var(--r)))!important;padding:8px 10px!important;gap:6px!important;background:#0b0e12d9!important}
+.kla #chips,.kla #cform button{display:none!important}
+.kla #clog{flex:1 1 0!important;max-height:none!important;min-height:0;display:flex!important}
+.kla #clog:empty::after{content:"Tu zobaczysz rozmowę. Napisz coś do ekipy.";margin:auto;color:#c6ced8;font-size:16px}
+.kla #ctext{height:42px!important}
+.kla #ckto{min-height:36px;flex:none}
+.kla #ckto button{min-height:36px}
+@media(orientation:portrait){.kla #chat{height:min(560px,calc(100dvh - 12px - var(--t) - var(--b)))!important}#kla button{height:46px;font-size:19px}#kla .sp{font-size:14px}}
+.chatting #toasts{visibility:hidden}
+@media(max-height:460px){.kla #clog{gap:4px!important}.kla #clog p{padding:4px 11px 5px!important;border-radius:11px!important;font-size:17px!important}.kla #clog p b{display:inline!important;margin-right:7px}.kla #clog .me b{display:none!important}#kla button{height:36px}#kla{gap:4px!important}.kla #ckto{min-height:30px}.kla #ckto button{min-height:30px}
+#bauto{transform:scale(.78)!important;transform-origin:100% 100%!important}}

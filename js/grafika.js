@@ -2,7 +2,7 @@
 'use strict';
 const OBR = {
   // skala obrazu dla ustawień: szybka, średnia, ładna, 2K, 4K
-  rs(q) { const d = devicePixelRatio, w = Math.max(innerWidth, innerHeight); if (q < 3 && !touch) return Math.min(d, 2, Math.sqrt([.95, 2.1, 3.2][q] / (innerWidth * innerHeight / 1e6))); return q > 2 ? clamp([2560, 3840][q - 3] / w, 1, 4) : Math.min(d, [1.5, touch ? Math.min(1.5, 1600 / w) : Math.max(1.6, 1920 / w), touch ? 2 : 2.6][q]); },
+  rs(q) { const d = devicePixelRatio, w = Math.max(innerWidth, innerHeight); if (q < 3 && !touch) return Math.min(d, 2, Math.sqrt([.95, 2.1, 3.2][q] / (innerWidth * innerHeight / 1e6))); return q > 2 ? clamp([2560, 3840][q - 3] / w, 1, 4) : Math.min(d, [1.5, touch ? Math.min(2, 2000 / w) : Math.max(1.6, 1920 / w), touch ? 2.3 : 2.6][q]); },
   get n() { return touch ? ['szybka', 'średnia', 'ładna', '2K'] : ['szybka', 'średnia', 'ładna', '2K', '4K']; },
   init(mk) {
     const noise = 'float ig(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}';

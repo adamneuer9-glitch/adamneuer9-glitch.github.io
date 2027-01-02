@@ -108,4 +108,4 @@ CROWD.batch = function (type) {
   if (type === 'policja' || type === 'taxi') { const d = inst(scene, WOZ.decal(type, 1), WOZ.decMat(type), 48, false); d.instanceMatrix = k.instanceMatrix; d.count = 0; d.onBeforeRender = () => { }; k.dec = d; (WOZ.decs ||= []).push([k, d]); }
   return this.far[type] = k;
 };
-{ const f = CROWD.flush; CROWD.flush = function () { f.call(this); const n = ENV.night > .2 || WX.r > .3; for (const u of WOZ.farU || []) u.uL.value.set(n ? 4.2 : 1.1, n ? 1.7 : .15, 0, 0); for (const [k, d] of WOZ.decs || []) d.count = k.count; }; }
+{ const f = CROWD.flush; CROWD.flush = function () { f.call(this); const n = ENV.night > .2 || WX.r > .3; for (const u of WOZ.farU || []) u.uL.value.set(n ? 4.2 : 1.1, n ? 1.7 : .15, 0, 0); for (const [k, d] of WOZ.decs || []) { d.count = k.count; d.visible = k.count > 0; } }; }

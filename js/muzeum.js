@@ -32,7 +32,7 @@ const MUZ = {
   plomien(p, hp) { const y = groundY(p.x, p.z) + .7; if (Math.random() < hp / 100) { FX.fire(p.x, y, p.z); FX.fire(p.x, y + .4, p.z); } FX.smoke(p.x, y + 1.2, p.z, hp > 50 ? '#2b2622' : '#c9ced4', 1); },
   woda(me, p) { const a = Math.atan2(p.x - me.x, p.z - me.z), d = dist2(me, p); for (let i = 0; i < 3; i++) FX.add(me.x + Math.sin(a) * .5, (me.y || 0) + 1.25, me.z + Math.cos(a) * .5, Math.sin(a + rnd(-.07, .07)) * d * 1.9, 1.4, Math.cos(a + rnd(-.07, .07)) * d * 1.9, .55, .14, .7, '#e6f3fb', .7, 5); },
   step(dt) {
-    this.koledzy(dt); if (NET.peers.size) this.ognie(dt); else this.wo = null; if (G.room === 'muz' && ROOMS.muz.obr) { const v = (G.save.muz | 0) > 2; ROOMS.muz.obr.visible = v; ROOMS.muz.brak.visible = !v; }
+    if (NET.peers.size) this.ognie(dt); else this.wo = null; if (G.room === 'muz' && ROOMS.muz.obr) { const v = (G.save.muz | 0) > 2; ROOMS.muz.obr.visible = v; ROOMS.muz.brak.visible = !v; }
     if ((this.t -= dt) > 0) return; this.t = .8; if (!this.ok) this.init(); for (const k in this.D) if (!ROOMS[k].g && !G.room && dist2(POI[k], G.player) < 42) { PIO.gotowe(k); break; }
   },
   // psy kolegów
