@@ -138,4 +138,4 @@ void main(){float c=1.;if(w>0.){float s=min(since(vec2(.46,-.04)),since(vec2(-.2
   mirror() { if (!this.g || !SET.mir || !SET.q || (this.mf = (this.mf || 0) + 1) % (SET.q > 1 ? 2 : 4)) return; const c = this.car, m = this.mc, s = this.s; camV.set(0, s.H - .1, CARS[c.type].cab[0] - .3); c.mesh.localToWorld(camV); m.position.copy(camV); m.rotation.set(-.03, c.h, 0, 'YXZ'); const o = c.mesh.visible, a = ren.shadowMap.autoUpdate; c.mesh.visible = false; ren.shadowMap.autoUpdate = false; const w = WX.mesh.visible; WX.mesh.visible = false; ren.setRenderTarget(this.rt); ren.render(scene, m); ren.setRenderTarget(null); c.mesh.visible = o; WX.mesh.visible = w; ren.shadowMap.autoUpdate = a; }
 };
 
-{ const u = ui; ui = function (dt) { u(dt); CAB.blisko(); }; }
+{ const u = ui; let n = 0; ui = function (dt) { if (G.cine && ++n % 4) return; /* w scence napisów i mapy nie widać */ u(dt); CAB.blisko(); }; }
