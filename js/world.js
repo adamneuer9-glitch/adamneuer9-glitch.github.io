@@ -189,7 +189,15 @@ const SKLEP = []; // wejścia do sklepów pod szyldami
 // czy punkt stoi w przejściu od jezdni do drzwi sklepu (w: połowa szerokości przejścia)
 const uDrzwi = (x, z, w) => SKLEP.find(s => { const d = DIRS[s.side], a = x - s.x, b = z - s.z, f = a * d[0] + b * d[1]; return f > .2 && f < 8 && Math.abs(a * d[1] - b * d[0]) < w; });
 // przed narysowaniem: drzewa i auta znikają sprzed drzwi, latarnia przesuwa się w bok
+// drzewa z planu, które trafiły na jezdnię, znikają razem ze swoją kolizją
+function odslonDrogi() {
+  const B = 40, M = new Map(), R = []; for (const k of ['G', 'Z']) { const { ox, oz } = SZK[k]; for (const [w, , c] of OKO[k].r) for (let i = 0; i + 3 < c.length; i += 2) { const q = [c[i] + ox, c[i + 1] + oz, c[i + 2] + ox, c[i + 3] + oz, w / 2 + .7], n = R.push(q) - 1; for (let X = Math.floor((Math.min(q[0], q[2]) - 8) / B); X <= Math.floor((Math.max(q[0], q[2]) + 8) / B); X++) for (let Z = Math.floor((Math.min(q[1], q[3]) - 8) / B); Z <= Math.floor((Math.max(q[1], q[3]) + 8) / B); Z++) { const h = X + '|' + Z; (M.get(h) || M.set(h, []).get(h)).push(n); } } }
+  const zle = []; for (let i = trees.length; i--;) { const [x, z] = trees[i]; if (!SZK.inLot(x, z)) continue; const L = M.get(Math.floor(x / B) + '|' + Math.floor(z / B)); if (L?.some(n => { const q = R[n], dx = q[2] - q[0], dz = q[3] - q[1], t = clamp(((x - q[0]) * dx + (z - q[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); return Math.hypot(x - q[0] - dx * t, z - q[1] - dz * t) < q[4]; })) zle.push(trees.splice(i, 1)[0]); }
+  if (zle.length) for (const l of grid.values()) for (let k = l.length; k--;) { const b = l[k]; if (b.x1 - b.x0 > .8 || b.z1 - b.z0 > .8 || b.h < 3) continue; const x = (b.x0 + b.x1) / 2, z = (b.z0 + b.z1) / 2; if (zle.some(t => Math.abs(t[0] - x) < .02 && Math.abs(t[1] - z) < .02)) l.splice(k, 1); }
+  return zle.length;
+}
 function odslonDrzwi() {
+  odslonDrogi();
   for (let i = trees.length; i--;) { const [x, z] = trees[i]; if (!uDrzwi(x, z, 1.9)) continue; trees.splice(i, 1); for (const l of grid.values()) for (let k = l.length; k--;) { const b = l[k]; if (b.h === 3 && b.x1 - b.x0 < .6 && Math.abs((b.x0 + b.x1) / 2 - x) < .01 && Math.abs((b.z0 + b.z1) / 2 - z) < .01) l.splice(k, 1); } }
   for (let i = parking.length; i--;) if (uDrzwi(parking[i].x, parking[i].z, 3.2) || DOORS.some(([a, b, k]) => { const p = spot(a, b, k, 0, 26.3); return Math.hypot(p.x - parking[i].x, p.z - parking[i].z) < 6; })) parking.splice(i, 1);
   for (const l of lamps) { const s = uDrzwi(l.x, l.z, 1.9); if (!s) continue; const d = DIRS[s.side], q = (l.x - s.x) * d[1] - (l.z - s.z) * d[0], k = (q < 0 ? -2.1 : 2.1) - q; l.x += d[1] * k; l.z -= d[0] * k; }

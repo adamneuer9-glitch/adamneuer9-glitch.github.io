@@ -26,7 +26,7 @@ const KLA = {
   rys() {
     const k = this.e; k.replaceChildren(); const row = (L, c = '') => { const r = el('div', 'kr ' + c); for (const [v, t, w, a] of L) { const b = el('button', w || '', t); b.type = 'button'; b.tabIndex = -1; b.dataset.k = v; if (a) b.setAttribute('aria-label', a); r.append(b); } k.append(r); };
     for (const r of this.R[this.m]) row([...r].map(z => z === '⇧' ? ['⇧', '⇧', 'sp' + (this.sh ? ' onn' : ''), 'Wielkie litery'] : z === '⌫' ? ['⌫', '⌫', 'sp', 'Usuń'] : [z, this.sh && this.m !== 'num' ? z.toUpperCase() : z]));
-    row([['num', this.m === 'num' ? 'abc' : '123', 'sp'], ['pl', this.m === 'pl' ? 'abc' : 'ąęł', 'sp', 'Polskie litery'], [' ', 'spacja', 'spc'], ['?', '?', ''], ['sys', 'Telefon', 'sp', 'Klawiatura telefonu'], ['ok', 'Wyślij', 'ok']]); $('clog').scrollTop = 1e6;
+    row([['num', this.m === 'num' ? 'abc' : '123', 'sp'], ['pl', this.m === 'pl' ? 'abc' : 'ąęł', 'sp', 'Polskie litery'], [' ', 'spacja', 'spc'], ['sys', 'Telefon', 'sp', 'Klawiatura telefonu'], ['ok', 'Wyślij', 'ok']]); $('clog').scrollTop = 1e6;
   },
   hit(k) {
     const i = this.i; if (k === 'num' || k === 'pl') { this.m = this.m === k ? 'abc' : k; return this.rys(); } if (k === '⇧') { this.sh = !this.sh; return this.rys(); } if (k === 'sys') return this.system(); if (k === 'ok') { $('cform').requestSubmit(); return; }
