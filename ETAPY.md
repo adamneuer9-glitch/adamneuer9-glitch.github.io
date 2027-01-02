@@ -835,6 +835,28 @@ Etap E03 (gałąź `claude/e03-najgorsze-klatki`, nieopublikowany). Czasy klatek
 - odświeżanie ekranu (Hz) widać w Menu → Ustawienia → „Jakość obrazu”, a nie w liczniku, bo licznik należy do głównego czatu,
 - TG ×6, 3 przejazdy, wersja 47 → E03: klatek 14,5 → 14,8, zacięć 8,7 → 8,7, procesor 16,2 → 16,0 ms. BP spełnione.
 
+E03 opublikowane 2.01.2027 jako wersja 49, razem z misją „Trzy telefony” (wersja 48) głównego czatu. Przejście na 30 klatek: te same przypadki i ten sam czas co w wersji 47 (stałe 40 klatek: po 19 s; szarpanie, pojedyncze postoje i 48–52 klatki: nie).
+
+Etap E04, równe 60 albo równe 30 (gałąź `claude/e04-rowne-60-albo-30`, nieopublikowany):
+
+| Porównanie | Przejazdów | Trasa | Klatek/s | Zacięć | Procesor typowo ms | Najgorsze 5% ms |
+|---|---|---|---|---|---|---|
+| wersja 47 i 49 | 3 | TG | 15,3 → 15,2 | 13,0 → 15,3 | 14,8 → 15,0 | 123,3 → 125,4 |
+| wersja 47 i 49 | 3 | TZ | 16,0 → 15,5 | 3,3 → 5,3 | 15,0 → 15,7 | 106,3 → 107,5 |
+| wersja 47 i 49 | 3 | TM | 12,7 → 12,5 | 4,3 → 4,0 | 20,4 → 20,8 | 115,0 → 118,1 |
+| wersja 47 i 49 | 3 | TP | 14,3 → 14,6 | 17,3 → 14,7 | 15,7 → 15,2 | 134,6 → 130,5 |
+| wersja 48 i 49 | 4 | TZ | 18,7 → 18,6 | 4,3 → 3,8 | 10,7 → 10,7 | |
+| wersja 49 i E04 | 3 | TG | 11,7 → 11,6 | 4,0 → 5,3 | 22,9 → 21,2 | 154,2 → 149,6 |
+| wersja 49 i E04 | 3 | TZ | 13,9 → 13,6 | 5,0 → 4,3 | 18,2 → 19,5 | 122,9 → 123,5 |
+| wersja 49 i E04 | 3 | TM | 10,8 → 10,9 | 3,3 → 3,7 | 26,1 → 25,4 | 135,1 → 137,8 |
+| wersja 49 i E04 | 3 | TP | 13,5 → 14,0 | 8,7 → 7,7 | 18,7 → 18,0 | 123,4 → 123,0 |
+
+- Poniżej 55 klatek gra najpierw zmniejsza obraz (najmniej 1481×684). Gdy to nie wystarcza, po 19–25 s przechodzi na równe 30 i wraca do 1852×856. Wersja 49 zostawała na 48–52 klatkach.
+- Po 90 s równych 30 gra próbuje wrócić do 60. Dwie próby, potem co 5 minut. W modelu (ciężkie miasto, potem lekka wieś) wraca do 60; wersja 49 zostaje na 30.
+- Ekran 120 Hz: 120 klatek jest ważniejsze niż najostrzejszy obraz; gdy 120 się nie trzyma, równe 60. Model: 6 ms na klatkę, wersja 49 daje 75 klatek, E04 120.
+- Zmiana względem opisu: po przejściu na 30 obraz wraca na stopień 1 (ostrzejszy), a nie 2.
+- `TEST14('G', {automat: true})` bez karty graficznej daje 2–3 klatki, więc działa tylko wyjątek z kryterium: „limit 30” jest włączony. Przedziały 58–60 i 29–31 sprawdzone na modelu, do potwierdzenia na telefonie.
+
 ## 6. Kod testu
 
 Wkleja się go w zakładce Console po wejściu do gry. Nie zmienia żadnego pliku gry i działa do odświeżenia strony. Sprawdziłem go na obecnej wersji gry: wszystkie cztery trasy ruszają, a po teście wracają ustawienia gracza.

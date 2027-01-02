@@ -25,7 +25,9 @@ Gałąź robocza ma te aktualizacje scalone, a K2 jest przeniesione na nowy kod.
 - licznik klatek jest w grze (Menu → Ustawienia → „Licznik płynności”), więc mój z kroku K1 usunąłem,
 - domy, auta i biznesy z części 3 są zaczęte w opublikowanej grze. Przed pracą nad częścią 3 trzeba sprawdzić, co już jest.
 
-Później tego samego dnia: K2 połączone ze wszystkimi aktualizacjami głównego czatu i opublikowane jako **wersja 47**. Etap E03 (automat patrzy na najgorsze klatki) jest gotowy na gałęzi `claude/e03-najgorsze-klatki` i czeka na publikację.
+Później tego samego dnia: K2 połączone ze wszystkimi aktualizacjami głównego czatu i opublikowane jako **wersja 47**.
+
+E03 jest opublikowane jako **wersja 49**. Etap E04 (równe 60 albo 30, krok K4) jest gotowy na gałęzi `claude/e04-rowne-60-albo-30` i czeka na zgodę na publikację.
 
 ## Skąd brała się pikseloza (naprawione w kroku K2)
 
