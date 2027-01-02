@@ -44,23 +44,23 @@ const PLN = {
   // telefon: 60 klatek; gdy mimo mniejszej ostrości nie wyrabia, przechodzi na równe 30 i wraca do ostrego obrazu
   get lim() { return touch && (SET.k30 || this.slabo); }, slabo: false, zle: 0, pop: 0,
   sz: false, zs: 0, r30: 0, pr: 0, ok: 0, nie: 0, ile: 0, plv: 1,
-  // równe 60 albo równe 30, nic pośrodku. Najpierw mniejszy obraz (EKO), a gdy średnia dalej jest poniżej 55, równe 30 i znowu ostry obraz. Blisko 60 gra czeka dwa razy dłużej, a pojedynczy postój się nie liczy
+  // 30 klatek to ostateczność: dopiero gdy przy najmniejszym obrazie gra przez 15 sekund nie trzyma nawet 38. Wszystko powyżej zostaje bez ograniczenia
   zwolnij(f) {
-    if (!touch || SET.q < 1) return false; if (this.lim) { this.lz = SET.q === 1 && SET.lv >= EKO.MAX && f < 26 ? this.lz + 1 : 0; if (this.lz > 4) return this.lekka(); return this.wroc(f); } if (this.pr) return this.proba(f); this.rowne60(f);
-    if (this.zlv !== SET.lv) { this.zlv = SET.lv; this.zle = 0; } this.zle = f < 46 ? this.zle + 2 : f < 55 ? this.zle + 1 : Math.max(0, this.zle - 2);
-    if (this.zle < ((SET.lv | 0) > 3 ? 6 : 12)) return false; if (SET.q === 1 && (this.andr || SET.lv > 3 && f < 27)) return this.lekka(); /* Android: 60 klatek z lekkim obrazem jest ważniejsze niż 30 z ładnym */ this.na30(Math.min(SET.lv | 0, 1)); return true;
+    if (!touch || SET.q < 1) return false; if (this.lim) { this.lz = SET.q === 1 && SET.lv >= EKO.MAX && f < 26 ? this.lz + 1 : 0; if (this.lz > (this.andr ? 4 : 15)) return this.lekka(); return this.wroc(f); } if (this.pr) return this.proba(f); this.rowne60(f);
+    if (this.zlv !== SET.lv) { this.zlv = SET.lv; this.zle = 0; } this.zle = f < (this.andr ? 50 : 38) && (SET.q > 1 || (SET.lv | 0) > 3) ? this.zle + 1 : Math.max(0, this.zle - 2);
+    if (this.zle < 15) return false; if (SET.q === 1 && this.andr) return this.lekka(); /* Android: 60 klatek z lekkim obrazem jest ważniejsze niż 30 z ładnym */ this.na30(Math.min(SET.lv | 0, 1)); return true;
   },
-  // „średnia” nie trzyma nawet 30 klatek przy najmniejszym obrazie: lekki obraz. Android zapamiętuje to na następny start, iPhone nie, bo tam to zwykle chwilowe przegrzanie
-  andr: /Android/i.test(navigator.userAgent), lz: 0, lekka() { this.lz = this.zle = this.r30 = this.pr = 0; this.szykuj(0, 1, () => { this.slabo = false; EKO.zeruj(); EKO.sk = 1.25; SET.q = 0; if (this.andr) SET.slb = 1; quality(); G.persist(); HUD.toast('Włączam lżejszy obraz, żeby gra szła płynnie. Zmienisz to w Menu'); }); return true; },
+  // „średnia” nie daje rady nawet przy najmniejszym obrazie: lekki obraz. Android zapamiętuje to na następny start, iPhone nie (tam to zwykle chwilowe przegrzanie) i dopiero po 16 sekundach poniżej 26 klatek
+  andr: /Android/i.test(navigator.userAgent), lz: 0, lekka() { this.lz = this.zle = this.r30 = this.pr = 0; this.szykuj(0, 1, () => { this.slabo = false; EKO.zeruj(); EKO.sk = this.andr ? 1.25 : 1.6; SET.q = 0; if (this.andr) SET.slb = 1; quality(); G.persist(); HUD.toast('Włączam lżejszy obraz, żeby gra szła płynnie. Zmienisz to w Menu'); }); return true; },
   na30(lv) { this.slabo = true; this.zle = this.r30 = this.pr = 0; EKO.b = null; EKO.cap = false; EKO.blok = 0; EKO.lo = EKO.hi = 0; EKO.go(lv); PERF.wt = 0; },
-  // 30 trzyma się równo: po 90 sekundach próba powrotu do 60. Dwie takie próby, potem co 5 minut. Gdy gracz sam wybrał 30, prób nie ma
+  // 30 trzyma się równo: po 30 sekundach próba powrotu do 60. Dwie takie próby, potem co 5 minut. Gdy gracz sam wybrał 30, prób nie ma
   wroc(f) {
-    if (SET.k30) return false; this.r30 = f > 28.5 ? this.r30 + 1 : Math.max(0, this.r30 - 2); if (this.r30 < (this.ile > 1 ? 300 : 90)) return false;
+    if (SET.k30) return false; this.r30 = f > 28.5 ? this.r30 + 1 : Math.max(0, this.r30 - 2); if (this.r30 < (this.ile > 1 ? 300 : 30)) return false;
     this.r30 = this.ok = this.nie = this.zle = 0; this.pr = 1; this.plv = SET.lv | 0; this.slabo = false; EKO.lo = EKO.hi = 0; EKO.b = null; EKO.cap = false; PERF.wt = 1.2; return true;
   },
   proba(f) {
-    if (f < 33) { this.na30(this.plv); return true; } // telefon sam trzyma 30 (oszczędzanie baterii): nic się nie zmienia, następna próba za 90 sekund
-    if (f >= 55) { if (++this.ok > 7) { this.pr = 0; this.ile++; } return true; }
+    if (f < 33) { this.na30(this.plv); return true; } // telefon sam trzyma 30 (oszczędzanie baterii): nic się nie zmienia, następna próba za 30 sekund
+    if (f >= 40) { if (++this.ok > 7) { this.pr = 0; this.ile++; } return true; }
     if (SET.q === 1 && SET.lv < 4) { EKO.go(4); return true; } if (++this.nie > 2) { this.ile++; this.na30(this.plv); } return true;
   },
   // ekran 120 Hz: gdy gra nie trzyma 120, rysuje co drugie odświeżenie, czyli równe 60
