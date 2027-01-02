@@ -778,6 +778,17 @@ Kod sprzed K2 dla porównania: zapis na stopniu 7 startował z 740×342, po 90 s
 
 Nie sprawdzone: prawdziwy telefon. To jest do zrobienia licznikiem na iPhonie 14 Plus.
 
+Porównanie po scaleniu: K2 (z licznikiem) z opublikowaną grą (`5548a89`), 2.01.2027, ×6, obraz 1852×856, średnie z 3 przejazdów (trasa TM: 1 przejazd).
+
+| Trasa | Klatek/s: gra → K2 | Zacięć: gra → K2 | Procesor typowo ms: gra → K2 |
+|---|---|---|---|
+| TG | 14,1 → 14,6 | 5,3 → 7,3 | 19,8 → 18,0 |
+| TZ | 14,6 → 14,2 | 4,3 → 4,3 | 19,6 → 21,0 |
+| TM | 13,1 → 13,1 | 4 → 2 | 23,1 → 21,5 |
+| TP | 13,7 → 15,0 | 6,7 → 3,7 | 20,2 → 18,2 |
+
+Wniosek: bez pogorszenia. Pojedyncze przejazdy tej samej wersji różnią się mocno (zacięć od 1 do 9, procesor od 16 do 24 ms), więc pojedynczy wynik nie wystarcza. Od teraz porównujemy średnie z co najmniej 3 przejazdów.
+
 „Chmura bez karty” znaczy: obraz liczy procesor, więc test jedzie z opcją `mini`. Kolumna „Klatek/s” mówi wtedy tylko o procesorze, a nie o karcie telefonu.
 
 Wyniki z telefonów („Skopiuj wynik”) wkleja się pod tabelą, z nazwą telefonu i trasą.
