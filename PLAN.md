@@ -27,7 +27,9 @@ Gałąź robocza ma te aktualizacje scalone, a K2 jest przeniesione na nowy kod.
 
 Później tego samego dnia: K2 połączone ze wszystkimi aktualizacjami głównego czatu i opublikowane jako **wersja 47**.
 
-E03 jest opublikowane jako **wersja 49**. Etap E04 (równe 60 albo 30, krok K4) jest gotowy na gałęzi `claude/e04-rowne-60-albo-30` i czeka na zgodę na publikację.
+Na żywo jest **wersja 52**. E03 weszło jako wersja 49, E04 jako 51. Wersja 52 to poprawka po nagraniach z telefonu: gra nie zjeżdża sama na 30 klatek i klawiatura czatu trafia w litery (klawiaturę poprawił ten czat na bezpośrednią prośbę, wyjątek od podziału prac).
+
+Następny etap: lekki obraz dla słabszych telefonów z Androidem, gałąź `claude/e05-slabszy-android`, nieopublikowany. Wyniki z prawdziwych telefonów i z testów zapisujemy w „Dzienniku zacięć” w `ETAPY.md`.
 
 ## Skąd brała się pikseloza (naprawione w kroku K2)
 

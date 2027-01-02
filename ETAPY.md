@@ -857,6 +857,40 @@ Etap E04, równe 60 albo równe 30 (gałąź `claude/e04-rowne-60-albo-30`, nieo
 - Zmiana względem opisu: po przejściu na 30 obraz wraca na stopień 1 (ostrzejszy), a nie 2.
 - `TEST14('G', {automat: true})` bez karty graficznej daje 2–3 klatki, więc działa tylko wyjątek z kryterium: „limit 30” jest włączony. Przedziały 58–60 i 29–31 sprawdzone na modelu, do potwierdzenia na telefonie.
 
+### Dziennik zacięć
+
+Po każdej wersji dopisujemy tu wiersz, żeby było widać, czy jest lepiej. Liczy się kolumna „zacięć na minutę”.
+
+**Prawdziwy telefon** (z nagrań ekranu z licznikiem; zacięcie w liczniku to przerwa między klatkami dłuższa niż 55 ms):
+
+| Data, godz. | Wersja | Telefon | Co się działo | Klatek/s | Zacięć na minutę | Obraz | Uwagi |
+|---|---|---|---|---|---|---|---|
+| 2.01, 13:34 | 51 | iPhone (ekran 852×393) | jazda autem w misji, Garbatka, kolega w grze, 118 s | 60, spadki do 51–57 | 7 (14 w 118 s: gra 5, telefon 9) | 1448×668, potem 1576×727 | |
+| 2.01, 13:36 | 51 | ten sam | pieszo, potem kabina auta, 36 s | pieszo 52–58, w kabinie 39–45, potem 30–33 | 2 (1 w 36 s) | 2130×982, potem 1704×786 | gra sama włączyła limit 30 klatek. Błąd wersji 51, naprawiony w 52 |
+| 2.01, 13:37 | 51 | ten sam | pieszo w pionie, czat, 26 s | 30–31 (limit 30) | 2 (1 w 26 s) | 786×1704, potem 727×1576 | klawiatura czatu wpisywała złe litery, naprawione w 52. Od początku tej sesji: 120 zacięć (gra 24, telefon 96) |
+
+**Test w przeglądarce** (bez karty graficznej; zacięcie to klatka ponad 3 razy dłuższa od typowej; porównywać tylko wiersze z tej samej pary, bo komputer bywa różnie obciążony):
+
+| Data | Para wersji | Profil | Trasa | Klatek/s | Zacięć na minutę | Najgorsze 5% ms |
+|---|---|---|---|---|---|---|
+| 2.01 | 50 → 51 | iPhone 14 Plus, ×6, 2 przejazdy | TG | 14,1 → 14,1 | 4,5 → 6,5 | 128 → 128 |
+| 2.01 | 50 → 51 | jw. | TZ | 14,3 → 14,1 | 3,0 → 3,5 | 124 → 124 |
+| 2.01 | 50 → 51 | jw. | TM | 12,2 → 12,6 | 5,5 → 5,5 | 119 → 121 |
+| 2.01 | 51 → 52 | iPhone 14 Plus, ×6, 1 przejazd 40 s | TG | 8,8 → 9,3 | 7,5 → 4,5 | 184 → 185 |
+| 2.01 | 51 → 52 | jw. | TZ | 9,6 → 10,7 | 3,0 → 1,5 | 150 → 141 |
+| 2.01 | 51 → 52 | jw. | TM | 7,4 → 7,4 | 1,5 → 3,0 | 198 → 190 |
+| 2.01 | 51 → E05 przed połączeniem z 52 | słaby Android (udawana karta Adreno 610), ×4, automat włączony, 2 przejazdy 40 s | TG | 3,0 → 24,9 | 0,8 → 34,5 | 600 → 56 |
+| 2.01 | 51 → E05 przed połączeniem z 52 | jw. | TZ | 3,2 → 26,3 | 1,5 → 2,2 | 635 → 52 |
+| 2.01 | 51 → E05 przed połączeniem z 52 | jw. | TM | 2,9 → 19,3 | 3,0 → 3,8 | 838 → 71 |
+
+Uwaga do Androida: przy 3 klatkach na sekundę „zacięć” jest mało tylko dlatego, że każda klatka jest tak samo zła. W Garbatce po zmianie zostało dużo zacięć (34,5 na minutę), do wyjaśnienia.
+
+Wersja 52 (2.01.2027, opublikowana): poprawka po nagraniach z telefonu.
+- Limit 30 klatek włącza się dopiero, gdy przy najmniejszym obrazie gra przez 15 sekund ma mniej niż 38 klatek. W wersji 51 wystarczyło mniej niż 55. Powrót do 60 po 30 sekundach zamiast 90.
+- „Średnia” nie wchodzi sama na najostrzejszy obraz (2,5 ekranu). Na nagraniu to on zabierał klatki w kabinie auta.
+- Odtworzenie nagrania w teście (pieszo, potem kabina): wersja 51 daje 30 klatek przez 90 sekund, wersja 52 trzyma 58–60 przy 1704×786.
+- Klawiatura czatu: liczy się najbliższy klawisz (bez martwych przerw), punkt dotyku podniesiony o 7 pikseli, litera wchodzi po puszczeniu palca, dymek z literą nad palcem, większe klawisze w pionie. Test: „nie da sie grac” wpisane poprawnie przy dotyku w środek i przy dolnej krawędzi klawisza, w poziomie i w pionie.
+
 ## 6. Kod testu
 
 Wkleja się go w zakładce Console po wejściu do gry. Nie zmienia żadnego pliku gry i działa do odświeżenia strony. Sprawdziłem go na obecnej wersji gry: wszystkie cztery trasy ruszają, a po teście wracają ustawienia gracza.
