@@ -10,17 +10,19 @@ Razem około 75 godzin zamiast 151: obraz i płynność 20,5, wygląd świata 10
 
 ## Stan na 2.01.2027
 
-W czasie prac nad K1 i K2 główny czat gry opublikował trzy aktualizacje, które dotykają tego samego kodu:
+W czasie prac nad K1 i K2 główny czat gry opublikował cztery aktualizacje, które dotykają tego samego kodu:
 
 - „Równe klatki na telefonie: mniej rysowania, limit 30 klatek”,
 - „Domy, nowe auta, biznesy z wypłatą, noszenie rzeczy, czytelniejszy czat”,
-- „Ostrzejszy obraz, do 60 klatek, płynny pies, własna klawiatura czatu”.
+- „Ostrzejszy obraz, do 60 klatek, płynny pies, własna klawiatura czatu”,
+- „Ostrzej, widoki kamery i przybliżanie, pies broni, licznik płynności”.
 
 Gałąź robocza ma te aktualizacje scalone, a K2 jest przeniesione na nowy kod. Co z tego wynika dla planu:
 
 - pełny obraz „średniej” na iPhonie 14 Plus to teraz 1852×856 (wcześniej 1920×887),
 - w menu jest już przełącznik „Płynność” (60 albo 30 klatek), a gra sama przechodzi na równe 30, gdy telefon nie daje rady. To duża część kroku K4,
-- opublikowana gra dalej miała stopnie poniżej 1481×684 (do 602×278) i „szybką” 694×321. To usuwa dopiero K2 z tej gałęzi,
+- opublikowana gra ma już wyższą dolną granicę niż wcześniej (na „średniej” 926×428, na „ładnej” dalej 574×265, „szybka” 1157×535) i sama nie schodzi na „szybką”. K2 z tej gałęzi podnosi to do 1481×684,
+- licznik klatek jest w grze (Menu → Ustawienia → „Licznik płynności”), więc mój z kroku K1 usunąłem,
 - domy, auta i biznesy z części 3 są zaczęte w opublikowanej grze. Przed pracą nad częścią 3 trzeba sprawdzić, co już jest.
 
 ## Skąd brała się pikseloza (naprawione w kroku K2)
@@ -72,11 +74,11 @@ Jak to działa razem z „Płynnością”:
 
 ## Część 1. Ostry obraz i równe klatki (20,5 godz.)
 
-Każdy krok sprawdza się licznikiem w grze (Menu → Ustawienia → Pokaż licznik) i testem z `ETAPY.md`.
+Każdy krok sprawdza się licznikiem w grze (Menu → Ustawienia → „Licznik płynności”) i testem z `ETAPY.md`.
 
 | Krok | Co | Godz. | Gotowe, gdy |
 |---|---|---|---|
-| K1 | Licznik klatek w rogu ekranu | 1 | **zrobione** |
+| K1 | Licznik klatek na ekranie | 1 | **zrobione**, w grze jest wersja z głównego czatu |
 | K2 | Koniec pikselozy. Obraz na telefonie nie jest mniejszy niż 1481×684. Gdy jest zapas, obraz wraca w górę stopień po stopniu. Stare zapisy raz wracają do pełnego obrazu. „Szybka” to prosty obraz, ale ostry. Nowy przełącznik „Stała jakość”. | 3 | **zrobione w kodzie, czeka na sprawdzenie na telefonie:** licznik przez 10 minut gry nie pokazuje obrazu poniżej 1481×684, a po chwili z zapasem wraca 1852×856 |
 | K3 | Tańszy obraz przy tej samej ostrości. Na początku prac efekty końcowe kosztują 16–29% pracy karty, materiały 19–31%, wygładzanie krawędzi 13–18%. Telefon dostaje lżejsze wersje. Część zrobił już główny czat („mniej rysowania”), więc krok zaczyna się od nowego pomiaru. | 4 | ta sama scena w pełnym obrazie kosztuje najwyżej 65% tego co na początku prac, a na zrzutach obok siebie różnicy nie widać bez powiększania |
 | K4 | Równe tempo: 60 albo 30, nic pośrodku. Przełącznik „Płynność” i samo przejście na 30 są już w opublikowanej grze. Zostaje: gra dalej uznaje 43–52 klatki za „płynnie”. | 3 | licznik pokazuje 59–60 albo 30, nigdy 43–57 dłużej niż kilka sekund |
@@ -88,7 +90,7 @@ Każdy krok sprawdza się licznikiem w grze (Menu → Ustawienia → Pokaż licz
 
 Ryzyko: nie mam prawdziwego telefonu, więc pracę karty graficznej widzę tylko pośrednio. Jeśli po K3 telefon 14 Plus dalej nie utrzyma 60 klatek przy pełnym obrazie, zostają dwie drogi, obie już działają: równe 60 przy 1481×684 albo równe 30 przy pełnej ostrości (Menu → Ustawienia → „Płynność”).
 
-Jedyny wyjątek od dolnej granicy: telefon, który nawet na „szybkiej” nie trzyma 24 klatek (17 przy limicie 30). Wtedy obraz maleje dalej, bo inaczej gra byłaby pokazem slajdów. Tej obniżki gra nie zapisuje i cofa ją, gdy wraca zapas. iPhone'a 14 to nie dotyczy.
+Jedyny wyjątek od dolnej granicy: gracz sam wybrał „szybką”, a telefon nawet wtedy nie trzyma 24 klatek (17 przy limicie 30). Wtedy obraz maleje dalej, bo inaczej gra byłaby pokazem slajdów. Tej obniżki gra nie zapisuje i cofa ją, gdy wraca zapas. iPhone'a 14 to nie dotyczy.
 
 Komputer: K2 niczego tu nie zmienił. Jego automat dalej potrafi mocno zmniejszyć obraz; to jest do zrobienia w K8.
 

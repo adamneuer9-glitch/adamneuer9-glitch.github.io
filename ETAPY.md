@@ -789,6 +789,8 @@ Porównanie po scaleniu: K2 (z licznikiem) z opublikowaną grą (`5548a89`), 2.0
 
 Wniosek: bez pogorszenia. Pojedyncze przejazdy tej samej wersji różnią się mocno (zacięć od 1 do 9, procesor od 16 do 24 ms), więc pojedynczy wynik nie wystarcza. Od teraz porównujemy średnie z co najmniej 3 przejazdów.
 
+Scalenie z `4bce63c` (2.01.2027): w grze jest teraz „Licznik płynności” z głównego czatu, więc licznik z etapu E01 został usunięty. Oznaczenie jednorazowej poprawki zapisu w K2 to `a7` (`a6` zajęła główna gałąź). Sprawdzone ponownie: stare zapisy przy dwóch włączeniach pod rząd, schodzenie, powrót, menu, licznik. Pełnego testu szybkości po tym scaleniu nie powtarzałem: pełny obraz na stopniu 1 rysuje się tak samo jak przed scaleniem.
+
 „Chmura bez karty” znaczy: obraz liczy procesor, więc test jedzie z opcją `mini`. Kolumna „Klatek/s” mówi wtedy tylko o procesorze, a nie o karcie telefonu.
 
 Wyniki z telefonów („Skopiuj wynik”) wkleja się pod tabelą, z nazwą telefonu i trasą.
