@@ -43,7 +43,26 @@ const PLN = {
   },
   // telefon: 60 klatek; gdy mimo mniejszej ostrości nie wyrabia, przechodzi na równe 30 i wraca do ostrego obrazu
   get lim() { return touch && (SET.k30 || this.slabo); }, slabo: false, zle: 0, pop: 0,
-  zwolnij(f) { if (!touch || this.lim || SET.q < 1) return false; if (this.zlv !== SET.lv) { this.zlv = SET.lv; this.zle = 0; } /* najpierw mniejsza ostrość, dopiero potem 30 klatek */ this.zle = f < 46 ? this.zle + 1 : Math.max(0, this.zle - 1); if (this.zle < ((SET.lv | 0) > 3 ? 3 : 6)) return false; this.slabo = true; this.zle = 0; EKO.b = null; EKO.cap = false; EKO.blok = 0; EKO.lo = EKO.hi = 0; EKO.go(Math.min(SET.lv | 0, 1)); PERF.wt = 0; return true; },
-  pomin(t) { if (!this.lim) return false; if (t - this.pop < 25) return true; this.pop = t; return false; }
+  sz: false, zs: 0, r30: 0, pr: 0, ok: 0, nie: 0, ile: 0, plv: 1,
+  // równe 60 albo równe 30, nic pośrodku. Najpierw mniejszy obraz (EKO), a gdy średnia dalej jest poniżej 55, równe 30 i znowu ostry obraz. Blisko 60 gra czeka dwa razy dłużej, a pojedynczy postój się nie liczy
+  zwolnij(f) {
+    if (!touch || SET.q < 1) return false; if (this.lim) return this.wroc(f); if (this.pr) return this.proba(f); this.rowne60(f);
+    if (this.zlv !== SET.lv) { this.zlv = SET.lv; this.zle = 0; } this.zle = f < 46 ? this.zle + 2 : f < 55 ? this.zle + 1 : Math.max(0, this.zle - 2);
+    if (this.zle < ((SET.lv | 0) > 3 ? 6 : 12)) return false; this.na30(Math.min(SET.lv | 0, 1)); return true;
+  },
+  na30(lv) { this.slabo = true; this.zle = this.r30 = this.pr = 0; EKO.b = null; EKO.cap = false; EKO.blok = 0; EKO.lo = EKO.hi = 0; EKO.go(lv); PERF.wt = 0; },
+  // 30 trzyma się równo: po 90 sekundach próba powrotu do 60. Dwie takie próby, potem co 5 minut. Gdy gracz sam wybrał 30, prób nie ma
+  wroc(f) {
+    if (SET.k30) return false; this.r30 = f > 28.5 ? this.r30 + 1 : Math.max(0, this.r30 - 2); if (this.r30 < (this.ile > 1 ? 300 : 90)) return false;
+    this.r30 = this.ok = this.nie = this.zle = 0; this.pr = 1; this.plv = SET.lv | 0; this.slabo = false; EKO.lo = EKO.hi = 0; EKO.b = null; EKO.cap = false; PERF.wt = 1.2; return true;
+  },
+  proba(f) {
+    if (f < 33) { this.na30(this.plv); return true; } // telefon sam trzyma 30 (oszczędzanie baterii): nic się nie zmienia, następna próba za 90 sekund
+    if (f >= 55) { if (++this.ok > 7) { this.pr = 0; this.ile++; } return true; }
+    if (SET.q === 1 && SET.lv < 4) { EKO.go(4); return true; } if (++this.nie > 2) { this.ile++; this.na30(this.plv); } return true;
+  },
+  // ekran 120 Hz: gdy gra nie trzyma 120, rysuje co drugie odświeżenie, czyli równe 60
+  rowne60(f) { if (this.sz || PERF.hz < 110 || PERF.hz > 144) return; this.zs = f < PERF.hz * .92 ? this.zs + 1 : Math.max(0, this.zs - 1); if (this.zs < 6) return; this.zs = 0; const t = performance.now(); if (t - EKO.wg < 90000) { EKO.pozniej(t); return EKO.go((SET.lv | 0) + 1); } /* winne jest wyostrzenie sprzed chwili: 120 klatek jest ważniejsze */ this.sz = true; PERF.wt = 1.2; },
+  pomin(t) { const m = this.lim ? 25 : this.sz ? 12.5 : 0; if (!m) return false; if (t - this.pop < m) return true; this.pop = t; return false; }
 };
 { const b0 = begin; begin = function () { if (G.on) return b0(); SND.start(); AU.unlock(); if (touch) FULL.on(); PLN.start(b0); }; const e0 = EKO.step; EKO.step = function (f) { if (PLN.czeka) return; return e0.call(this, f); }; const o0 = EKO.go; EKO.go = function (n) { n = clamp(n, this.min(), this.MAX); if (!G.on || !touch || !SET.q || this.tab()[n][0] === this.v) return o0.call(this, n); PLN.szykuj(SET.q, n, () => o0.call(this, n)); }; const s0 = EKO.szybka; EKO.szybka = function (f) { if (PLN.czeka) return; return s0.call(this, f); }; const d0 = PERF.down; PERF.down = function (q, i, f) { if (!G.on || !touch || q >= SET.q) return d0.call(this, q, i, f); PLN.szykuj(q, SET.lv | 0, () => d0.call(this, q, i, f)); }; const g0 = GDZIE.step; GDZIE.step = function () { TRASA.step(); g0.call(this); }; }
