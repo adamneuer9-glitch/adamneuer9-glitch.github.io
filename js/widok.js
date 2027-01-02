@@ -16,6 +16,13 @@ const WID = {
     const up = e => { if (P.delete(e.pointerId) && P.size < 2 && this.d0) { this.d0 = 0; G.persist(); } }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
     addEventListener('wheel', e => { if (!G.on || panelOpen || e.target !== cv) return; SET.zoom = clamp((SET.zoom || 1) * (e.deltaY > 0 ? 1.1 : .9), .55, 2.2); }, { passive: true });
     LICZ.init();
+    // raz dla każdego: że widok można zmienić, także w aucie
+    if (!SET.kamN) { const t = setInterval(() => { if (!G.on || G.cine || G.freeze || !$('panel').hidden || !$('say').hidden || document.body.classList.contains('chatting')) { this.pt = 0; return; } if ((this.pt = (this.pt || 0) + 1) < 5) return; clearInterval(t); SET.kamN = 1; G.persist(); this.nowosc(); }, 1000); }
+  },
+  nowosc() {
+    const k = el('div'), b = $('bwid'), zn = () => { k.remove(); b.classList.remove('pulse'); }; k.id = 'kamn';
+    k.append(el('b', '', '📷 Nowość: zmień widok'), el('p', '', 'Świecący przycisk z aparatem: z bliska, z daleka, z góry albo z oczu. W aucie zobaczysz z kabiny, jak kierujesz. Dwoma palcami przybliżasz.'));
+    const r = el('div'), a = el('button', 'act', 'Pokaż'), o = el('button', '', 'OK'); a.type = o.type = 'button'; a.onclick = () => this.next(); o.onclick = zn; r.append(a, o); k.append(r); $('hud').append(k); b.classList.add('pulse'); setTimeout(zn, 25000);
   }
 };
 // co zatrzymuje obraz: każda przerwa ponad 55 ms i to, ile z niej zajęła sama gra
