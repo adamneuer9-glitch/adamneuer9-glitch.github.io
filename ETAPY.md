@@ -1,6 +1,8 @@
 # Etapy pracy
 
-To jest rozpiska planu z `PLAN_ROZBUDOWY.md` (rozdział 15, pełna mapa drogowa) na etapy po 1–2 godziny. Każdy etap ma: co zrobić, test w przeglądarce i kryterium „gotowe”. W kodzie gry nic nie zostało zmienione.
+To jest rozpiska planu z `PLAN_ROZBUDOWY.md` (rozdział 15, pełna mapa drogowa) na etapy po 1–2 godziny. Każdy etap ma: co zrobić, test w przeglądarce i kryterium „gotowe”.
+
+> **Obowiązuje krótki plan: `PLAN.md`.** Z tego pliku dalej używamy testu (rozdziały 2 i 6) i dziennika wyników (rozdział 5). Etap E01 jest zrobiony. Etap E03 (mniejszy obraz na start) wypada, bo psuje ostrość.
 
 - **Ile tego jest:** 114 etapów, 15 aktualizacji, około 151 godzin.
 - **Tempo:** przy 10 godzinach w tygodniu około 15 tygodni, przy 20 godzinach około 8 tygodni.

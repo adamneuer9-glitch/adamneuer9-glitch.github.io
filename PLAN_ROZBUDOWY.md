@@ -1,6 +1,8 @@
 # Plan rozbudowy gry
 
-To jest tylko plan. W kodzie gry nic nie zostało zmienione i nic nie zostało opublikowane.
+> **Obowiązuje krótki plan: `PLAN.md`.** Ten plik to długa wersja ze wszystkimi pomiarami i pomysłami. Kolejność i zakres prac bierzemy z `PLAN.md`.
+
+To jest plan napisany przed pierwszą zmianą w kodzie. Nic nie zostało opublikowane.
 
 ## 0. Najważniejsze na początek
 
