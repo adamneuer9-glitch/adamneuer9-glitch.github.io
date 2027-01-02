@@ -791,6 +791,20 @@ Wniosek: bez pogorszenia. Pojedyncze przejazdy tej samej wersji różnią się m
 
 Scalenie z `4bce63c` (2.01.2027): w grze jest teraz „Licznik płynności” z głównego czatu, więc licznik z etapu E01 został usunięty. Oznaczenie jednorazowej poprawki zapisu w K2 to `a7` (`a6` zajęła główna gałąź). Sprawdzone ponownie: stare zapisy przy dwóch włączeniach pod rząd, schodzenie, powrót, menu, licznik. Pełnego testu szybkości po tym scaleniu nie powtarzałem: pełny obraz na stopniu 1 rysuje się tak samo jak przed scaleniem.
 
+Krok K3, pierwszy pomiar (2.01.2027): jedna zamrożona scena w Garbatce, czas jednej klatki, obraz liczony procesorem.
+
+| Co wyłączone | Czas | Wobec dziś |
+|---|---|---|
+| nic (stopień 1, 1852×856) | 670 ms (powtórka 643) | 100% (96%) |
+| wygładzanie krawędzi | 555 ms | 83% |
+| odbicia w kałużach | 660 ms | 99% |
+| poświata ograniczona do 1 poziomu | 665 ms | 99% |
+| wszystkie efekty końcowe | 534 ms | 80% |
+| cienie | 530 ms | 79% |
+| obraz 1481×684 | 466 ms | 70% |
+
+To mówi tylko, co jest ciężkie dla procesora udającego kartę. Karta iPhone'a liczy inaczej (wygładzanie krawędzi jest na niej tańsze), a cienie w grze odświeżają się co czwartą klatkę, tu co klatkę. Przed przeróbkami potrzebne są liczby z prawdziwego telefonu.
+
 „Chmura bez karty” znaczy: obraz liczy procesor, więc test jedzie z opcją `mini`. Kolumna „Klatek/s” mówi wtedy tylko o procesorze, a nie o karcie telefonu.
 
 Wyniki z telefonów („Skopiuj wynik”) wkleja się pod tabelą, z nazwą telefonu i trasą.
