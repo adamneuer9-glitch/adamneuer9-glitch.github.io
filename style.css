@@ -442,3 +442,17 @@ body.gada::before,body.gada::after{display:none!important}body.gada #dymki{displ
 .eqf{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
 @media(orientation:portrait){.eq{grid-template-columns:1fr}.eqg{max-height:30vh}}
 .pomin{display:block;margin:8px auto 0;min-height:40px;padding:0 18px;border:0;border-radius:12px;background:var(--amb,#ffb62e);color:#17120a;font-weight:700;font-size:15px;position:relative;z-index:2;pointer-events:auto}
+
+/* karta misji: kroki, podpowiedź i pasek postępu */
+#karta{position:fixed;z-index:3;left:calc(26px + var(--m) + var(--l));top:calc(54px + var(--t));width:max-content;max-width:min(300px,calc(100vw - var(--m) - var(--l) - var(--r) - 190px));display:grid;grid-template-columns:auto auto;align-items:center;justify-content:start;column-gap:10px;padding:0 0 0 12px;border-radius:12px;background:#0d1014d9;color:#fff;font-size:14px;line-height:1.25}
+#karta[hidden],#karta .kp[hidden],.talk #karta,.cine #karta,.chatting #karta,.ward #karta{display:none}
+#karta button{border:0;color:inherit;font:inherit;background:none;min-height:38px;padding:0;touch-action:manipulation}
+.kg{display:flex;align-items:center;gap:6px;white-space:nowrap}.kg b{margin-right:3px}.kg i{width:9px;height:9px;border-radius:50%;background:#ffffff38}.kg i.on{background:var(--amb)}.kg i.ok{background:#57d98a}
+#karta .kb{padding:0 14px;border-radius:0 12px 12px 0;background:var(--amb);color:#1a1203;font-weight:800}#karta .kb.pulse{animation:kpul 1.1s ease-in-out 6}@keyframes kpul{50%{background:#fff}}
+#karta .kg{grid-area:1/1}#karta .kb{grid-area:1/2}#karta ol,#karta .kn,#karta .kp{grid-column:1/-1}
+#karta ol{display:none;list-style:none;margin:0;padding:3px 12px 9px 0}#karta.full ol{display:grid;gap:4px}#karta.full .kb{border-radius:0 12px 0 12px}
+#karta li{position:relative;padding-left:22px;color:#ffffffa8}#karta li::before{content:'';position:absolute;left:2px;top:3px;width:9px;height:9px;border-radius:50%;border:2px solid #ffffff70}#karta li.on{color:#fff;font-weight:700}#karta li.on::before{border-color:var(--amb);background:var(--amb)}#karta li.ok{color:#8fe5b0}#karta li.ok::before{border-color:#57d98a;background:#57d98a}
+#karta .kn{margin:0 12px 10px 0;color:#ffe3a6;text-wrap:pretty}#karta .kn:empty{display:none}
+#karta .kp{position:relative;height:10px;margin:2px 52px 10px 0;border-radius:5px;background:#ffffff2b}#karta .kp i{position:absolute;inset:0;border-radius:5px;background:var(--amb);transform-origin:0 50%}#karta .kp::after{content:attr(data-p);position:absolute;left:calc(100% + 8px);top:-4px;font-weight:800;font-variant-numeric:tabular-nums}
+#hud:has(#karta:not([hidden])) #toasts{top:calc(104px + var(--t))}#hud:has(#karta.full:not([hidden])) #toasts{top:calc(190px + var(--t))}
+@media(orientation:portrait){#karta{top:calc(106px + var(--t));left:calc(14px + var(--l));margin-top:calc(var(--m) - 92px);max-width:calc(100vw - 86px)}}
