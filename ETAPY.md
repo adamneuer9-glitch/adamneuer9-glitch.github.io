@@ -741,11 +741,24 @@ Jeden wiersz na każdy test. Wzór:
 
 | Etap | Data | Komputer | Spowolnienie | Trasa | Klatek/s | Najgorsze 5% ms | Zacięć | Procesor typowo ms | Obraz | Uwagi |
 |---|---|---|---|---|---|---|---|---|---|---|
-| PW | | | ×6 | TG | | | | | | punkt wyjścia |
-| PW | | | ×6 | TZ | | | | | | |
-| PW | | | ×6 | TM | | | | | | |
-| PW | | | ×6 | TP | | | | | | |
-| E01 | | | ×6 | TG | | | | | | |
+| PW | 2.01.2027 | chmura bez karty | ×6 | TG | 10,3 | 133,8 | 3 | 27,2 | mini | punkt wyjścia |
+| PW | 2.01.2027 | chmura bez karty | ×6 | TZ | 11,7 | 133,5 | 13 | 25,3 | mini | |
+| PW | 2.01.2027 | chmura bez karty | ×6 | TM | 10,8 | 118,9 | 3 | 28,4 | mini | |
+| PW | 2.01.2027 | chmura bez karty | ×6 | TP | 12,6 | 113,6 | 9 | 24,9 | mini | |
+| E01 | 2.01.2027 | chmura bez karty | ×6 | TG | 10,9 | 132,8 | 4 | 26,5 | mini | licznik włączony |
+| E01 | 2.01.2027 | chmura bez karty | ×6 | TZ | 12,1 | 121,0 | 4 | 22,9 | mini | licznik włączony |
+| E01 | 2.01.2027 | chmura bez karty | ×6 | TM | 10,0 | 134,5 | 4 | 30,5 | mini | licznik włączony |
+| E01 | 2.01.2027 | chmura bez karty | ×6 | TP | 11,0 | 154,7 | 5 | 23,3 | mini | licznik włączony |
+
+Punkt wyjścia, reszta liczb (kod przed jakąkolwiek zmianą):
+
+- Czas od „Graj” do gry przy ×6: 6,2 s w Garbatce, 6,4 s w Porcie Wilczym.
+- Pamięć JS na ekranie tytułowym: 371–388 MB.
+- PAMIĘĆ w Garbatce: siatki 129 MB, obrazy na karcie 296 MB (70 obrazów). W Porcie Wilczym: siatki 140 MB, obrazy 302 MB (75 obrazów). Największy obraz 2048×7446, 81 MB.
+
+Etap E01, sprawdzenie licznika: średnie wskazanie licznika różni się od wyniku testu o 0,1–0,2 klatki na sekundę na każdej z 4 tras. Pojedyncze odczyty zgadzają się z osobnym pomiarem w granicy 2 klatek w 89–96% przypadków, największa różnica 3,1. Przełącznik jest w Menu → Ustawienia → „Pokaż licznik”, zaraz po „Jakość obrazu”.
+
+„Chmura bez karty” znaczy: obraz liczy procesor, więc test jedzie z opcją `mini`. Kolumna „Klatek/s” mówi wtedy tylko o procesorze, a nie o karcie telefonu.
 
 Wyniki z telefonów („Skopiuj wynik”) wkleja się pod tabelą, z nazwą telefonu i trasą.
 
