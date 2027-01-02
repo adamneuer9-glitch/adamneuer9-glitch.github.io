@@ -2,6 +2,7 @@
 'use strict';
 const SLAD = {
   on: false, R: [], T: [], tx: '', W: ['serca', 'gwiazdki', 'fale'],
+  X: {}, // rzeczy z kolejnych misji: nazwa i funkcja, która robi bryłę
   /* ---- podeszwa z wzorem ---- */
   podeszwa(k) {
     const N = 'http://www.w3.org/2000/svg', s = document.createElementNS(N, 'svg'), d = (t, a) => { const e = document.createElementNS(N, t); for (const q in a) e.setAttribute(q, a[q]); s.append(e); }; s.setAttribute('viewBox', '0 0 64 104'); const B = '#dfe8f2', C = '#2c3948';
@@ -28,7 +29,7 @@ const SLAD = {
     return this.g = { b0: merge([...cialo, [S(.31, .95, .28, .5), b]]), b1: merge([...cialo, [S(.31, 0, 1.94, 0), b], [S(.04, -.1, 2.03, .28), c], [S(.04, .1, 2.03, .28), c], [tr(new T.ConeGeometry(.05, .34, 10), 0, 1.93, .43, Math.PI / 2), '#e8722e'], [C(.24, .21, .26, 0, 2.32, 0), '#2f4a7d'], [C(.26, .26, .03, 0, 2.19, 0), '#dfe5ea'], [tr(new T.TorusGeometry(.3, .065, 8, 20), 0, 1.68, 0, Math.PI / 2), '#c22f35']]), m: new T.MeshStandardMaterial({ vertexColors: true, roughness: .92 }) };
   },
   rzecz([k, x, z, e]) {
-    const g = this.geo(); let m; if (k === 'b') { m = new T.Mesh(e ? g.b1 : g.b0, g.m); m.rotation.y = this.obr || 0; m.castShadow = true; } else if (k === 'z') { m = new T.Mesh(BUDKI.gp ||= new T.SphereGeometry(.8, 12, 8), BUDKI.mp ||= new T.MeshLambertMaterial({ color: '#f2f6fb' })); m.scale.set(e ? 1.4 : 1.15, e ? .08 : .55, e ? 1.2 : 1); } else { m = new T.Mesh(PM[k] || prop1(k), PM.m ||= new T.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: .3 })); m.scale.setScalar(1.6); m.lat = 1; m.castShadow = true; }
+    const g = this.geo(), w = this.X[k]; let m; if (w) { m = w(e); m.castShadow = true; } else if (k === 'b') { m = new T.Mesh(e ? g.b1 : g.b0, g.m); m.rotation.y = this.obr || 0; m.castShadow = true; } else if (k === 'z') { m = new T.Mesh(BUDKI.gp ||= new T.SphereGeometry(.8, 12, 8), BUDKI.mp ||= new T.MeshLambertMaterial({ color: '#f2f6fb' })); m.scale.set(e ? 1.4 : 1.15, e ? .08 : .55, e ? 1.2 : 1); } else { m = new T.Mesh(PM[k] || prop1(k), PM.m ||= new T.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: .3 })); m.scale.setScalar(1.6); m.lat = 1; m.castShadow = true; }
     m.position.set(x, groundY(x, z) + (m.lat ? 1 : 0), z); scene.add(m); return m;
   },
   slad(P) { const k = slady(P.map(([x, z]) => ({ x, z }))), i = MIS.junk.indexOf(k); if (i >= 0) MIS.junk.splice(i, 1); return k; },
@@ -37,7 +38,7 @@ const SLAD = {
     for (const [k, m] of O) if (!n.has(k)) { scene.remove(m); if (m.isInstancedMesh) { m.dispose(); m.geometry.dispose(); m.material.dispose(); } O.delete(k); } else if (m.lat) m.rotation.y += G.dt * 1.4;
   },
   paczka() { const z = v => Math.round(v * 10) / 10; return { o: z(this.obr || 0), R: this.R.map(r => [r[0], z(r[1]), z(r[2]), r[3] | 0]), T: this.T.map(t => t.map(q => q.map(z))) }; },
-  hear(s) { if (!s || typeof s !== 'object') return null; const A = v => Array.isArray(v) ? v.filter(Array.isArray) : [], X = v => NET.num(v, -1290, 900), Z = v => NET.num(v, -1880, 1900), K = ['b', 'z', 'marchewka', 'garnek', 'wegle', 'szalik', 'telefon']; return { o: NET.num(s.o, -7, 7), R: A(s.R).slice(0, 9).filter(r => K.includes(r[0])).map(r => [r[0], X(r[1]), Z(r[2]), r[3] ? 1 : 0]), T: A(s.T).slice(0, 4).map(t => t.slice(0, 16).filter(Array.isArray).map(q => [X(q[0]), Z(q[1])])).filter(t => t.length > 1 && t.every((q, i) => !i || Math.hypot(q[0] - t[i - 1][0], q[1] - t[i - 1][1]) < 120)) }; },
+  hear(s) { if (!s || typeof s !== 'object') return null; const A = v => Array.isArray(v) ? v.filter(Array.isArray) : [], X = v => NET.num(v, -1290, 900), Z = v => NET.num(v, -1880, 1900), K = ['b', 'z', 'marchewka', 'garnek', 'wegle', 'szalik', 'telefon', ...Object.keys(this.X)]; return { o: NET.num(s.o, -7, 7), R: A(s.R).slice(0, 9).filter(r => K.includes(r[0])).map(r => [r[0], X(r[1]), Z(r[2]), r[3] ? 1 : 0]), T: A(s.T).slice(0, 4).map(t => t.slice(0, 16).filter(Array.isArray).map(q => [X(q[0]), Z(q[1])])).filter(t => t.length > 1 && t.every((q, i) => !i || Math.hypot(q[0] - t[i - 1][0], q[1] - t[i - 1][1]) < 120)) }; },
   /* ---- miejsca ---- */
   // punkt na trasie w danej odległości od początku
   na(L, d) { for (let i = 1; i < L.length; i++) { const l = dist2(L[i - 1], L[i]); if (d <= l) return { x: lerp(L[i - 1].x, L[i].x, d / l), z: lerp(L[i - 1].z, L[i].z, d / l), i }; d -= l; } return { ...L.at(-1), i: L.length - 1 }; },

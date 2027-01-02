@@ -491,3 +491,5 @@ body.gada::before,body.gada::after{display:none!important}body.gada #dymki{displ
 @media(orientation:portrait){#bukiet.foto .kadr svg{width:100%}}
 /* w pionie plecak nie zasłania przycisku „Zaprowadź mnie” */
 @media(orientation:portrait) and (pointer:coarse){body:not(.car) #bauto{bottom:calc(244px + var(--b))}}
+/* „Ktoś kłamie”: trzy osoby, ich słowa i ślady */
+#bukiet.swi .kwb button{align-content:start;padding:8px 6px}#bukiet.swi .tw{width:52px;height:52px;border-radius:50%}#bukiet.swi small{font-size:13px;font-weight:600;line-height:1.25;color:#dbe4ec;text-wrap:balance}#bukiet.swi small+small{color:#ffd98a}
