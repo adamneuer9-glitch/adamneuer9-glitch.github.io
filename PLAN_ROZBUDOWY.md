@@ -4,16 +4,17 @@ To jest tylko plan. W kodzie gry nic nie zostało zmienione i nic nie zostało o
 
 ## 0. Najważniejsze na początek
 
-- **Nazwa.** W zadaniu gra nazywa się „Granatel”. W repozytorium tej nazwy nie ma nigdzie. Jedyna gra to **Ferajna** (otwarty świat 3D, Port Wilczy, Garbatka, Pionki, Kozienice, Kielce). Przyjąłem, że chodzi o nią. Jeśli „Granatel” to inna gra, ten plan jej nie dotyczy.
+- **Nazwa.** W zadaniu gra nazywa się „Granatel”. W repozytorium tej nazwy nie ma, jest **Ferajna** (otwarty świat 3D, Port Wilczy, Garbatka, Pionki, Kozienice, Kielce). Potwierdzone: chodzi o Ferajnę.
+- **Dwie wersje planu.** Rozdziały 2–11 to pierwsza wersja: 10 kroków, 70 godzin. Potem plan urósł do pełnej mapy drogowej z domem, rodziną, szpitalem i aktualizacjami na rok: **rozdział 15**, około 151 godzin w 15 aktualizacjach. Kroki 1–10 są jej częścią. Rozpiska na etapy po 1–2 godziny z testem w przeglądarce jest w pliku `ETAPY.md`.
 - **Która wersja.** Analiza dotyczy repozytorium `adamneuer9-glitch.github.io`, stan `3686a64` („Zwierzaki: naturalne oczy i pyski”). Repozytorium `ferajna` to starsza kopia z 30 grudnia i jej nie analizowałem.
 - **Skąd są liczby.** Nie mam iPhone’a. Grę uruchomiłem w przeglądarce Chromium z ekranem ustawionym jak w iPhonie 14 Plus (926×428) i 14 Pro (852×393), bez karty graficznej. Dlatego:
   - liczby „ile rysuje”, „ile pamięci”, „ile pikseli” i „co ile kosztuje względem reszty” są wiarygodne,
   - liczby w milisekundach są z mojego komputera, nie z telefonu,
   - wniosek „dlaczego Plus się zacina, a Pro nie” wynika z kodu i z budowy obu telefonów. Potwierdzi go dopiero licznik z kroku 1.1 na prawdziwych telefonach.
-- **Godziny.** To szacowany czas pracy przy kodzie razem z testami. Razem około **70 godzin** w 10 krokach. Każdy krok może wyjść jako osobna aktualizacja.
+- **Godziny.** To szacowany czas pracy przy kodzie razem z testami. Pierwsza wersja: około **70 godzin** w 10 krokach. Pełna mapa drogowa: około **151 godzin**. Każdy krok może wyjść jako osobna aktualizacja.
 - **Rada na dziś, bez zmian w kodzie.** Na iPhonie 14 Plus: wyłącz tryb niskiego zużycia energii, a w grze wejdź w Menu → Jakość obrazu i wybierz „szybka”. W moim pomiarze „szybka” kosztuje 7–11% tego, co ustawienie startowe. Wygląda gorzej, ale powinna iść płynnie.
 
-### Spis kroków
+### Spis kroków (pierwsza wersja, pełna lista jest w rozdziale 15)
 
 | Krok | Co | Godziny |
 |---|---|---|
@@ -482,10 +483,144 @@ Każdy krok da się wydać osobno. Po kroku 1 i 2 gra jest po prostu lepsza. Po 
 - Spisy zawartości, zapisu i sieci: czytanie kodu. Rzeczy oznaczone jako „czytanie kodu” nie były sprawdzane w grze.
 - Skrypty pomiarowe nie trafiły do repozytorium.
 
-## 15. Podsumowanie w 5 zdaniach
+## 15. Plan 2.0: pełna mapa drogowa
+
+Pierwsza wersja planu naprawiała i rozbudowywała to, co już jest. To za mało: w grze jest dużo miejsc, ale mało rzeczy, które wciągają na długo. Ten rozdział to pełny plan, tak jakby duża gra z otwartym światem powstawała od podstaw: dom, rodzina, służby, praca, majątek, własna ekipa, nowa historia i aktualizacje na cały rok. Policja jest jednym z wielu systemów, nie głównym.
+
+### 15.1 Trzy pętle, które trzymają gracza
+
+Każda aktualizacja musi dokładać coś do co najmniej dwóch z nich:
+
+- **Minuta:** to, co jest fajne od razu. Jazda, pościg, mini-gra, rozmowa.
+- **Dzień:** powód, żeby zagrać dziś. Zadania dnia, zdarzenie w mieście, prośba kogoś z rodziny, oferta pracy dnia.
+- **Tygodnie:** to, na co się zbiera. Dom, szczebel kariery, więź z rodziną, ekipa, rozdział historii, liga wyścigów.
+
+Dwie zasady dla wszystkich systemów:
+- Każdy daje **szacunek** (poziom gracza z kroku 3). Dzięki temu wszystko, co gracz robi, liczy się do jednego paska.
+- Każdy zostawia coś, co **widać**: mebel w domu, zdjęcie na ścianie, medal, auto w garażu, tytuł przy ksywce.
+
+Bez paska jedzenia i bez innych obowiązków, które karzą za przerwę. Broni w grze nie ma i plan jej nie dodaje.
+
+### 15.2 Na czym budujemy (rzeczy, które już są w kodzie)
+
+Sprawdziłem w kodzie, co już istnieje, żeby niczego nie pisać dwa razy:
+
+| Co jest | Gdzie | Co z tym zrobimy |
+|---|---|---|
+| Bank: konto (1% na dobę gry) i kredyt | `places.js:173` | lokaty, kredyt na dom, wynajem (aktualizacja 10) |
+| Szpital: po utracie zdrowia gracz „ląduje w szpitalu” i traci 10% gotówki; jest wnętrze szpitala i praca ratownika | `game.js:267`, `game.js:99`, `kielce.js` | pobyt w szpitalu, ubezpieczenie, numer 112, kariera (aktualizacja 6) |
+| Komisariat i remiza OSP w Garbatce | miejsca `pol`, `osp` | areszt, kartoteka, służba w policji i straży (aktualizacje 5 i 6) |
+| Schronisko: psa można adoptować za darmo | `gwiazda.js:76` | pies mieszka w domu (aktualizacja 3) |
+| Siostra Iga Wilk, bohaterka głównej historii | `missions.js` | rodzina (aktualizacja 3) |
+| Ekipa: Bolo, Kasia, Nela, Szybki, towarzysze sterowani przez grę | `bots.js:35` | znajomi i własna ferajna (aktualizacje 3 i 11) |
+| Siłownia, pływalnia, lodowisko, kręgielnia, kino, teatr, planetarium, pokój zagadek i inne | 48 wnętrz | wyjścia z rodziną i znajomymi, kondycja |
+
+### 15.3 Lista aktualizacji
+
+| Nr | Aktualizacja | Godziny | Z czego powstaje |
+|---|---|---|---|
+| 0 | Płynność | 15 | krok 1 |
+| 1 | Pewny zapis, cele i szacunek, naprawy gry wspólnej | 13,5 | kroki 2 i 3, naprawy z kroku 9 |
+| 2 | Własny dom | 9 | krok 4 bez aut |
+| 3 | Rodzina i znajomi | 12 | nowe |
+| 4 | Codzienne zadania | 5 | krok 5 |
+| 5 | Policja i prawo | 11 | krok 6, do tego areszt i służba w policji |
+| 6 | Szpital i służby | 10 | nowe |
+| 7 | Praca i kariera | 12 | krok 7, do tego oferty dnia, rangi zawodów, firmy |
+| 8 | Żywe miasto | 10 | krok 8, do tego rozkład dnia mieszkańców |
+| 9 | Auta i garaż | 10 | auta z kroku 4, do tego komis, liga, prawo jazdy |
+| 10 | Pieniądze i majątek | 8 | nowe |
+| 11 | Ferajna i nowa historia | 15 | nowe |
+| 12 | Gra we dwoje | 7,5 | reszta kroku 9, do tego misje we dwoje |
+| 13 | Pory roku i święta | 10 | nowe |
+| 14 | Balans i wydanie końcowe | 3 | krok 10 |
+| | **Razem** | **151** | |
+
+Opisy kroków 1–10 w rozdziałach 2–11 dalej obowiązują. Niżej są tylko rzeczy nowe.
+
+### 15.4 Nowe systemy
+
+**Aktualizacja 3. Rodzina i znajomi (12 godz.)**
+- Co: w domu gracza mieszka rodzina: mama, tata, siostra Iga (znana z historii) i babcia w Garbatce. Każdy ma swój rozkład dnia i pasek więzi od 1 do 5. Więź rośnie od rozmów i próśb („zawieź Igę do szkoły”, „zrób zakupy dla babci”, „pomóż tacie przy aucie”). Więź coś daje: obiad u mamy leczy, tata daje zniżkę w warsztacie, Iga zdradza miejsca znajdziek, babcia daje kieszonkowe. Do tego znajomi: Bolo, Kasia, Nela i Szybki. Można do nich zadzwonić i wyjść razem na kręgle, lodowisko albo do kina. Pies ze schroniska mieszka w domu. Urodziny i niedzielny obiad z kalendarza. Gdy gracz kupi większy dom, rodzina może się wprowadzić. Na koniec krótka historia rodzinna w 3 misjach.
+- Po co: ludzie wracają do ludzi, nie do liczb. Dom bez domowników jest pusty. Prośba od mamy to powód, żeby zagrać dziś, a więź na 5 to cel na tygodnie.
+- Jak sprawdzić: o różnych porach dnia w grze domownicy są w różnych miejscach. Po trzech prośbach więź rośnie o stopień i zostaje po wyjściu z gry. Znajomy przyjeżdża po telefonie w minutę. Płynność w domu z czterema osobami i psem taka jak na ulicy.
+
+**Aktualizacja 5, część nowa. Areszt i służba w policji (3 godz.)**
+- Co: złapany z trzema gwiazdkami albo więcej gracz trafia na komisariat. Ma wybór: kaucja, krótkie prace społeczne (mini-gra) albo odsiadka przez minutę. Kartoteka podnosi mandaty, a czyści się sama po kilku dniach spokojnej gry. Druga strona: służba w policji, czyli pościg za piratem drogowym tym samym systemem, tylko odwróconym.
+- Po co: kara ma być przygodą, a nie tylko utratą pieniędzy. Granie „po dobrej stronie” podwaja wartość systemu pościgów.
+- Jak sprawdzić: złapanie z 3 gwiazdkami kończy się na komisariacie z trzema wyborami. Po trzech dniach bez gwiazdek kartoteka jest czysta. W służbie gracz sam zatrzymuje uciekające auto.
+
+**Aktualizacja 6. Szpital i służby (10 godz.)**
+- Co:
+  - **Szpital.** Po wypadku gracz budzi się w sali szpitalnej i dostaje rachunek. Ubezpieczenie kupione w szpitalu obniża rachunki. Rodzina i znajomi z wysoką więzią przychodzą w odwiedziny.
+  - **Numer 112 w telefonie.** Karetka przyjeżdża do gracza i leczy na miejscu. Laweta zabiera rozbite auto do warsztatu.
+  - **Kariera ratownika i lekarza.** Mini-gry: opatrunek, dopasowanie zdjęcia rentgenowskiego, szybka decyzja „kogo najpierw”. Szczeble od ratownika do ordynatora.
+  - **Straż pożarna.** Pożary budynków w miastach, remiza jako baza, szczeble.
+  - **Pomoc drogowa.** Praca na lawecie.
+  - **Kondycja.** Jedna cecha od 1 do 10: rośnie od siłowni, pływalni i lodowiska, daje dłuższy sprint. Nigdy nie spada.
+  - **Zasługi.** Wspólna skala dla wszystkich służb i medale na ścianie w domu.
+- Po co: służby to trzy nowe kariery z jasną drabiną i poczuciem, że gracz komuś pomaga. Szpital zamienia porażkę w scenę, a ubezpieczenie daje sensowny wydatek.
+- Jak sprawdzić: po utracie zdrowia gracz budzi się w szpitalu, a rachunek z ubezpieczeniem jest niższy. Karetka dojeżdża w 30 sekund w każdym mieście. Każda mini-gra da się przejść palcem na ekranie 926×428. Pożar budynku nie obniża płynności.
+
+**Aktualizacja 7, część nowa. Oferty dnia, rangi zawodów, firmy (5 godz.)**
+- Co: tablica ofert w telefonie i przy biurowcu, codziennie trzy zawody z premią. Każdy z 26 zawodów dostaje nazwane rangi i jedną korzyść na randze 5 i 10 (taksówkarz: darmowe taksówki, kurier: skuter służbowy pod domem). Biznesy przestają być skarbonką: mają poziomy, kierownika i drobne kłopoty do rozwiązania z telefonu. Raz w tygodniu podsumowanie: ile zarobiłeś i na czym.
+- Po co: dziś zawód po 18 zmianach się kończy. Rangi i korzyści dają powód, żeby zostać w jednym zawodzie albo spróbować wszystkich.
+- Jak sprawdzić: dwa telefony tego samego dnia mają te same oferty. Ranga 5 w taksówce daje darmowy przejazd. Biznes bez opieki zarabia mniej, ale nigdy nie traci.
+
+**Aktualizacja 8, część nowa. Rozkład dnia mieszkańców (3 godz.)**
+- Co: rano na ulicach są uczniowie i ludzie jadący do pracy, wieczorem pełne jest kino i klub, w nocy miasto pustoszeje. Mieszkańcy reagują na gracza: znają go z imienia przy wysokim szacunku, uciekają przed piratem drogowym, świadek dzwoni na policję.
+- Po co: miasto, które żyje swoim rytmem, chce się oglądać. Reakcje ludzi pokazują, że szacunek coś znaczy.
+- Jak sprawdzić: o 8:00 i o 22:00 w grze na tej samej ulicy jest wyraźnie inny ruch. Liczba ludzi na ekranie nie rośnie ponad dzisiejszą, więc płynność zostaje.
+
+**Aktualizacja 9. Auta i garaż (10 godz.)**
+- Co: auta specjalne (z kroku 4), komis z ofertą dnia, uszkodzenia, które czuć w prowadzeniu, i naprawa w warsztacie, liga wyścigów z tabelą i rywalami, prawo jazdy z egzaminem na kolejne kategorie, album aut, naklejki i felgi, wyzwania kierowcy na mapie (skoki, strefy driftu, fotoradary na rekord).
+- Po co: auta to serce takiej gry. Komis zmienia się codziennie, liga co tydzień, album chce się zapełnić.
+- Jak sprawdzić: oferta komisu zmienia się o północy. Po sezonie ligi tabela zeruje się i daje nagrodę. Auto po stłuczce ściąga na bok, a po naprawie jedzie prosto.
+
+**Aktualizacja 10. Pieniądze i majątek (8 godz.)**
+- Co: lokaty i historia konta, kredyt na dom ze spłatą w ratach, mieszkania na wynajem, nowe biznesy w czterech miastach, targ (kup taniej w jednym mieście, sprzedaj drożej w innym, ceny dnia), ranking najbogatszych w mieście z postaciami z gry.
+- Po co: pieniądze muszą mieć na co iść także po kupieniu willi. Ranking daje kogoś do prześcignięcia.
+- Jak sprawdzić: rata kredytu schodzi raz na dobę gry i nigdy nie zabiera domu. Handel między dwoma miastami daje zysk, ale mniejszy niż praca na tym samym poziomie. Gracz widzi swoje miejsce w rankingu.
+
+**Aktualizacja 11. Ferajna i nowa historia (15 godz.)**
+- Co: własna ekipa. Gracz przyjmuje do niej postacie z umiejętnościami (kierowca, mechanik, ratownik), ma klub jako bazę, wysyła ludzi na zlecenia i buduje wpływy w każdym z pięciu miast. Jest ekipa rywali, z którą mierzy się w wyścigach i meczach. Do tego nowa historia w 5 rozdziałach po 3 misje. Każdy rozdział używa innego nowego systemu: rodziny, szpitala, policji, biura, ekipy.
+- Po co: gra nazywa się Ferajna, a własnej ferajny w niej nie ma. Nowa historia daje powód wrócić tym, którzy starą już skończyli.
+- Jak sprawdzić: ekipa z trzech osób wykonuje zlecenie, gdy gracz robi coś innego, i wynik czeka w telefonie. Wpływy w mieście rosną po zdarzeniach i dają zniżki. Każdy rozdział da się przejść od początku do końca bez wychodzenia z gry.
+
+**Aktualizacja 12, część nowa. Więcej rzeczy we dwoje (4 godz.)**
+- Co: trzy misje tylko dla dwóch graczy, prezenty i pożyczanie aut, wspólna impreza w domu, tabela wyników pokoju i pojedynki jeden na jednego.
+- Po co: kolega w grze to najsilniejszy powód, żeby wrócić.
+- Jak sprawdzić: dwa okna przeglądarki przechodzą razem misję. Pożyczone auto wraca do właściciela po rozłączeniu.
+
+**Aktualizacja 13. Pory roku i święta (10 godz.)**
+- Co: pora roku według prawdziwej daty (z wyłącznikiem), wiosna i lato bez śniegu, jesień z liśćmi i deszczem, zajęcia sezonowe (zimą kulig, latem łowienie ryb na molo), sześć świąt w roku z dekoracjami i zadaniem, nagrody sezonowe do albumu.
+- Po co: świat, który zmienia się z kalendarzem, daje powód zajrzeć nawet po miesiącu przerwy.
+- Ryzyko: gra jest dziś cała zimowa. Jeśli po 2 godzinach lato nie będzie wyglądać dobrze, zostaje zima, a robimy tylko święta i zajęcia.
+- Jak sprawdzić: po przestawieniu daty zmienia się pora roku. Płynność latem nie jest gorsza niż zimą.
+
+### 15.5 Tempo
+
+Plan jest na rok, ale robimy go tak szybko, jak się da:
+
+| Ile pracy w tygodniu | Kiedy koniec |
+|---|---|
+| 3 godziny | około roku |
+| 10 godzin | około 15 tygodni |
+| 20 godzin | około 8 tygodni |
+
+Po każdej aktualizacji gra jest gotowa do wydania. Aktualizacje 0 i 1 muszą być pierwsze. Kolejność po aktualizacji 4 można zmieniać, ale 8 korzysta z 6, a 11 i 12 z prawie wszystkich wcześniejszych.
+
+### 15.6 Ryzyka
+
+- **Płynność i pamięć.** Każdy nowy system to nowe obiekty. Dlatego każdy etap w `ETAPY.md` ma test płynności i nie przechodzi dalej, jeśli gra zwolniła.
+- **Nowe modele 3D.** Plan używa modeli, które już są. Zupełnie nowe auta i postacie wymagają nowych plików i nie są w tych godzinach.
+- **Rzeczy z zegara bez serwera.** Zadania dnia, oferty, komis i zdarzenia liczą się z daty w telefonie. Gracz może przestawić zegar. Plan chroni tylko przed podwójną nagrodą, nie przed oszukiwaniem samego siebie.
+- **Godziny.** 151 godzin to szacunek. Warto doliczyć 10–15% na poprawki po testach na telefonach.
+
+## 16. Podsumowanie w 5 zdaniach
 
 1. Gra na iPhonie 14 Plus najpewniej zacina się dlatego, że rysuje za duży obraz jak na ten telefon (1920×887), a jej automat jakości zatrzymuje się na 46–55 klatkach, co na ekranie 60 Hz widać jako szarpanie; 14 Pro ma szybszy układ i ekran 120 Hz, więc tego nie widać.
 2. Do tego dochodzą krótkie zacięcia przy dosyłaniu dużych obrazów postaci w trakcie jazdy i duże zużycie pamięci; logika gry, zapis i sieć są lekkie i nie są przyczyną.
 3. Pierwszy krok (15 godzin) to licznik płynności w grze, równe 60 albo 30 klatek, lżejszy obraz i mniej pamięci, a wszystko trzeba potwierdzić na prawdziwych telefonach, bo moje pomiary są z komputera.
-4. Potem gra dostaje to, czego dziś nie ma: dziennik celów z poziomem szacunku, domy i drogie auta, zadania dzienne, policję w każdym mieście, biuro z awansami i zdarzenia w mieście, bez paska jedzenia.
-5. Całość to około 70 godzin w 10 krokach, każdy krok można wydać osobno, a w kodzie i na stronie gry nic jeszcze nie zostało zmienione.
+4. Potem gra dostaje to, czego dziś nie ma i co wciąga na długo: cele i poziom szacunku, własny dom, rodzinę i znajomych, zadania dnia, policję w każdym mieście, szpital i służby, karierę, żywe miasto, ligę aut, majątek, własną ferajnę z nową historią i pory roku, bez paska jedzenia.
+5. Pełna mapa drogowa to około 151 godzin w 15 aktualizacjach (pierwsza wersja planu miała 70 godzin), każdą aktualizację można wydać osobno, rozpiska na etapy jest w `ETAPY.md`, a w kodzie i na stronie gry nic jeszcze nie zostało zmienione.
