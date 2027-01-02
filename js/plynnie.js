@@ -47,7 +47,7 @@ const PLN = {
   // 30 klatek to ostateczność: dopiero gdy przy najmniejszym obrazie gra przez 15 sekund nie trzyma nawet 38. Wszystko powyżej zostaje bez ograniczenia
   zwolnij(f) {
     if (!touch || SET.q < 1) return false; if (this.lim) { this.lz = SET.q === 1 && SET.lv >= EKO.MAX && f < 26 ? this.lz + 1 : 0; if (this.lz > (this.andr ? 4 : 15)) return this.lekka(); return this.wroc(f); } if (this.pr) return this.proba(f); this.rowne60(f);
-    if (this.zlv !== SET.lv) { this.zlv = SET.lv; this.zle = 0; } this.zle = f < (this.andr ? 50 : 38) && (SET.q > 1 || (SET.lv | 0) > 3) ? this.zle + 1 : Math.max(0, this.zle - 2);
+    if (this.zlv !== SET.lv) { this.zlv = SET.lv; this.zle = 0; } this.zle = f < (this.andr ? 50 : 38) && (this.andr /* Android bywa przyklejony do 30 klatek i mniejszy obraz nic nie daje: liczy się każdy stopień */ || SET.q > 1 || (SET.lv | 0) > 3) ? this.zle + 1 : Math.max(0, this.zle - 2);
     if (this.zle < 15) return false; if (SET.q === 1 && this.andr) return this.lekka(); /* Android: 60 klatek z lekkim obrazem jest ważniejsze niż 30 z ładnym */ this.na30(Math.min(SET.lv | 0, 1)); return true;
   },
   // „średnia” nie daje rady nawet przy najmniejszym obrazie: lekki obraz. Android zapamiętuje to na następny start, iPhone nie (tam to zwykle chwilowe przegrzanie) i dopiero po 16 sekundach poniżej 26 klatek
