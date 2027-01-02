@@ -5,9 +5,9 @@ const PIO = {
   // drzwi na zewnątrz: [x, z, kierunek wyjścia]
   D: { bied: MIEJ.bied, pol: MIEJ.pol, dw: MIEJ.dw },
   init() { for (const k in this.D) { const [x, z, h] = this.D[k]; POI[k] = { x, z }; PLACE.doors[k] = { x: x + Math.sin(h) * 1.6, z: z + Math.cos(h) * 1.6, h }; } this.st = [{ n: 'Pionki', get x() { return PLACE.doors.dw.x; }, get z() { return PLACE.doors.dw.z; }, h: Math.PI / 2 }, { n: 'Garbatka-Letnisko', ...wolne(GP(24, -436)), h: -Math.PI / 2 }, { n: 'Bąkowiec', ...wolne(GP(824.5, -1318)), h: Math.PI / 2 }]; },
-  // wnętrze powstaje dopiero, gdy ktoś podchodzi do drzwi: gra szybciej startuje i nie zacina się przy wejściu
+  // wnętrze powstaje przed wejściem do miasta albo przy samym wejściu, pod zaciemnieniem. Dawniej budowało się, gdy gracz przechodził lub przejeżdżał obok drzwi, i zatrzymywało obraz na 50-100 ms
   step(dt) { if ((this.t -= dt) > 0) return; this.t = .7; if (!this.st) this.init(); for (const k in this.D) if (!ROOMS[k].g && !G.room && dist2(POI[k], G.player) < 42) { this.gotowe(k); break; } },
-  gotowe(k) { const R = ROOMS[k]; if (R.g) return; PLACE.build(k); try { const t = ren.getRenderTarget(); ren.setRenderTarget(POST.on ? POST.rt : null); ren.compile(R.g, camera, scene); ren.setRenderTarget(t); } catch (e) { console.error(e); } },
+  gotowe(k, teraz) { const R = ROOMS[k]; if (R.g || G.on && !teraz && !PLN.trwa) return; PLACE.build(k); try { const t = ren.getRenderTarget(); ren.setRenderTarget(POST.on ? POST.rt : null); ren.compile(R.g, camera, scene); ren.setRenderTarget(t); } catch (e) { console.error(e); } },
   near() { const p = G.player; if (!this.st || p.car || G.room) return null; const s = this.st.find((q, i) => i && dist2(q, p) < 3); return s ? { t: 'Pociąg', f: () => this.pociag(s), i: 'car' } : null; },
   kup(t, L, back, note) { panel(t, L.map(i => { const r = RZ[i]; return { t: r.n, s: r.b ? 'biegasz szybciej przez minutę' : r.h ? `+${r.h} zdrowia` : 'na prezent, daj w rozmowie', p: zl(r.p), go: buy(r.p, () => { PLE.add(i); HUD.toast(`Kupione: ${r.n}`); back(); }) }; }), false, note && el('p', 'note', note)); },
   sklep() { this.kup('Biedronka', ['chleb', 'jablko', 'paczek', 'drozd', 'cola', 'chipsy', 'energ', 'lody', 'pierogi', 'kiszona', 'roza'], () => this.sklep(), 'Zakupy trafiają do plecaka.'); },

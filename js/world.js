@@ -5,7 +5,9 @@ const P = 64, RW = 14, NB = 8, HALF = 256, BH = 25;           // skok siatki, sz
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const angDiff = (a, b) => { let d = (a - b) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
-const dist2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+// Math.hypot w przeglądarce przy każdym wywołaniu zajmuje kawałek pamięci, a gra liczy odległości tysiące razy na klatkę; pamięć po nich trzeba potem sprzątać, co zatrzymuje obraz
+{ const h = Math.hypot; Math.hypot = function (a, b, c, d) { switch (arguments.length) { case 2: return Math.sqrt(a * a + b * b); case 3: return Math.sqrt(a * a + b * b + c * c); case 4: return Math.sqrt(a * a + b * b + c * c + d * d); default: return h.apply(Math, arguments); } }; }
+const dist2 = (a, b) => { const x = a.x - b.x, z = a.z - b.z; return Math.sqrt(x * x + z * z); };
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const R = rng(77), rr = (a, b) => a + R() * (b - a), pick = a => a[R() * a.length | 0];
 const rnd = (a, b) => a + Math.random() * (b - a), rpick = a => a[Math.random() * a.length | 0];

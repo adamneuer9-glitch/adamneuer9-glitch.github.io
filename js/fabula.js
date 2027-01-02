@@ -27,16 +27,16 @@ Object.setPrototypeOf(Kurs.prototype, Driver.prototype); // pętla gry prowadzi 
 // ogon: jedzie za graczem
 class Ogon extends Kurs {
   constructor(car, v) { super(car, [], v); this.done = false; this.re = 0; }
-  step(dt) { const p = G.player, c = this.car, d = dist2(c, p); if (d < 9 && !p.car) { c.in = { t: c.speed > .4 ? -1 : 0, s: 0, hb: 0 }; return; } if (d < 55 && NAV.line(c, p, 1.5)) { this.L = null; return this.steerTo(p.x, p.z, this.cruise, dt); } if (!this.L || (this.re -= dt) < 0) { this.L = NAV.path(c, p, 1.7); this.k = 1; this.re = 3; } this.done = false; const n = this.L; if (!n) return; super.step(dt); if (this.done) { this.done = false; this.L = n; this.re = 0; } }
+  step(dt) { const p = G.player, c = this.car, d = dist2(c, p); if (d < 9 && !p.car) { c.in = { t: c.speed > .4 ? -1 : 0, s: 0, hb: 0 }; return; } if (d < 55 && NAV.line(c, p, 1.5)) { this.L = null; return this.steerTo(p.x, p.z, this.cruise, dt); } if (!this.L || (this.re -= dt) < 0) { this.re = 3; NAV.wTle(this, c, p, 1.7, L => { this.L = L; this.k = 1; }); } this.done = false; const n = this.L; if (!n) return; super.step(dt); if (this.done) { this.done = false; this.L = n; this.re = 0; } }
 }
 
 /* ---- trasa do pokazania na mapie ---- */
 const TRASA = {
-  // liczona po kawałku, najwyżej kilka milisekund na klatkę
-  g: null, step() { const n0 = performance.now(), dl = n0 - (this.kt || n0); this.kt = n0; if (!this.g) return; const e = n0 + clamp(dl * .16, 3, 24); do { const o = this.g.next(); if (o.done) { this.g = null; this.L = o.value || [PLACE.P(), this.t]; this.at = performance.now(); return; } } while (performance.now() < e); },
+  // liczona w tle razem z innymi długimi trasami (NAV.praca): najwyżej 1,5 ms na klatkę zamiast do 24 ms co siódmą klatkę
+  g: null, step() { },
   t: null, L: null, at: 0, ms: 0, get(t) {
     const p = PLACE.P(), now = performance.now(), mv = this.t ? dist2(this.t, t) : 1e9; let off = 1e9; if (this.L) for (let i = 1; i < this.L.length; i++) off = Math.min(off, segD(p, this.L[i - 1], this.L[i]));
-    if (!this.g && (!this.L || now - this.at > 900 && (mv > 6 || off > 22))) { if (mv > 30) this.L = null; this.at = now; this.t = { x: t.x, z: t.z }; this.g = NAV.pathG({ x: p.x, z: p.z }, this.t, 1.7); } if (!this.L) return [{ x: p.x, z: p.z }];
+    if (!this.g && (!this.L || now - this.at > 900 && (mv > 6 || off > 22))) { if (mv > 30) this.L = null; this.at = now; this.t = { x: t.x, z: t.z }; this.g = 1; NAV.wTle(this, p, this.t, 1.7, o => { this.g = null; this.L = o || [PLACE.P(), this.t]; this.at = performance.now(); }); } if (!this.L) return [{ x: p.x, z: p.z }];
     let b = 1, bd = 1e9; for (let i = 1; i < this.L.length; i++) { const d = segD(p, this.L[i - 1], this.L[i]); if (d < bd - .5) { bd = d; b = i; } } const o = [{ x: p.x, z: p.z }, ...this.L.slice(b)]; if (dist2(o.at(-1), t) > 2) o.push({ x: t.x, z: t.z }); return o;
   }
 };
