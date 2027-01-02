@@ -421,3 +421,8 @@ body.gada::before,body.gada::after{display:none!important}body.gada #dymki{displ
 .chatting #toasts{visibility:hidden}
 @media(max-height:460px){.kla #clog{gap:4px!important}.kla #clog p{padding:4px 11px 5px!important;border-radius:11px!important;font-size:17px!important}.kla #clog p b{display:inline!important;margin-right:7px}.kla #clog .me b{display:none!important}#kla button{height:36px}#kla{gap:4px!important}.kla #ckto{min-height:30px}.kla #ckto button{min-height:30px}
 #bauto{transform:scale(.78)!important;transform-origin:100% 100%!important}}
+#bwid{position:absolute;right:calc(14px + var(--r));top:calc(112px + var(--t));width:46px;height:46px;border-radius:23px;border:1px solid var(--line);background:#12161bcc;display:flex;align-items:center;justify-content:center;z-index:2;touch-action:none;pointer-events:auto}
+#bwid svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linejoin:round}
+.chatting #bwid,.cine #bwid{display:none}
+#licz{position:absolute;left:50%;transform:translateX(-50%);top:calc(52px + var(--t));max-width:60vw;padding:3px 10px;border-radius:9px;background:#000c;color:#fff;font:600 12px/1.35 Archivo,system-ui,sans-serif;text-align:center;pointer-events:none;z-index:9}
+@media(orientation:portrait){#bwid{top:calc(190px + var(--t))}}
