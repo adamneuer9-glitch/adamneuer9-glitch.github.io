@@ -72,6 +72,25 @@ Jak to działa razem z „Płynnością”:
 - **Komputer:** gra pokaże tyle klatek, ile ma monitor (144 albo 240), jeśli karta nadąża. Stąd uczucie „200 klatek”.
 - **Wygląd jak GTA 5:** tego w przeglądarce na telefonie nie obiecuję. Obiecuję obraz ostry, czysty i równy.
 
+## Podział prac między czatami
+
+Dwa czaty zmieniają tę samą grę. Żeby się nie zderzały, każdy ma swoje pliki.
+
+| Kto | Co robi | Pliki |
+|---|---|---|
+| Czat płynności | ostrość, klatki, automat jakości, pamięć, start bez zacięć (kroki K2–K9, etapy E03–E12) | `plynnie.js`, `grafika.js`, `gfx.js`, `lekko.js`, `twarz.js`, a w `game.js` tylko `SET`, `quality`, `EKO`, `PERF`, `frame` |
+| Główny czat gry | zawartość i wygląd menu, sklep, misje, policja, domy, auta, praca, zwierzaki, czat, kamera oraz licznik na ekranie (etap E02) | wszystkie pozostałe pliki i reszta `game.js` |
+| Wspólne | numer wersji i „Co nowego” (`wspolne.js`), znaczniki `?v=` w `index.html`, `style.css` | każdy dopisuje swoje, niczego cudzego nie usuwa |
+
+Zasady:
+
+1. Jeden etap to jedna gałąź, zaczęta od najnowszego `main`.
+2. Przed publikacją: pobrać `main`, połączyć, powtórzyć testy. Jeśli w tym czasie `main` znowu się zmienił, jeszcze raz.
+3. Nowe ustawienie w zapisie gry dostaje nazwę od tego, co robi (na przykład `ostry`), a nie kolejny numer `a8`, `a9`. Numery zderzyły się już trzy razy (`a5`, `a6`, `a7`).
+4. Numer wersji podnosi ten, kto publikuje, zawsze o jeden więcej niż w `main`.
+5. Gdy trzeba zmienić coś w cudzych plikach, zmiana jest jak najmniejsza i opisana w opisie commita.
+6. Nowa rzecz w świecie gry (dom, auto, ludzie) przed publikacją przechodzi test BP z `ETAPY.md`, żeby nie zabierała klatek.
+
 ## Część 1. Ostry obraz i równe klatki (20,5 godz.)
 
 Każdy krok sprawdza się licznikiem w grze (Menu → Ustawienia → „Licznik płynności”) i testem z `ETAPY.md`.
@@ -120,5 +139,5 @@ Rodzina, szpital, pory roku i nowa historia z długiego planu czekają. Wracamy 
 
 ## Co wypada z długiego planu
 
-- Pomysł zmniejszenia obrazu startowego na telefonie (etap E03). Był dobry dla klatek, zły dla ostrości.
+- Pomysł zmniejszenia obrazu startowego na telefonie (etap E05). Był dobry dla klatek, zły dla ostrości.
 - Podział na 114 etapów. Zostaje 9 kroków części 1, a części 2 i 3 rozpiszę dopiero, gdy do nich dojdziemy.
