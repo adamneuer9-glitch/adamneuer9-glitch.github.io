@@ -5,8 +5,8 @@ const DRZWI = {
   // najbliższe prawdziwe wejście: wnętrza i sklepy razem
   wejscie(r) {
     const p = G.player; if (p.car || p.ride || G.room) return null; let b = null, d = r;
-    for (const k in ROOMS) { const q = POI[k]; if (!q) continue; const e = dist2(q, p); if (e < d) { d = e; b = { x: q.x, z: q.z, t: this.NAZ[k] || ROOMS[k].go || 'Wejdź', f: () => PLACE.enter(k) }; } }
-    for (const s of SKLEP) { const e = Math.hypot(s.ox - p.x, s.oz - p.z); if (e < d) { d = e; b = { x: s.ox, z: s.oz, t: `Wejdź: ${SKLEPY.D[s.k][0]}`, f: () => SKLEPY.go(s) }; } }
+    for (const k in ROOMS) { const q = POI[k]; if (!q) continue; const e = dist2(q, p); if (e < d) { d = e; b = k; } } let sk = null;
+    for (const s of SKLEP) { const dx = s.ox - p.x, dz = s.oz - p.z; if (dx > d || dx < -d || dz > d || dz < -d) continue; const e = Math.hypot(dx, dz); if (e < d) { d = e; sk = s; } } if (sk) { const s = sk; b = { x: s.ox, z: s.oz, t: `Wejdź: ${SKLEPY.D[s.k][0]}`, f: () => SKLEPY.go(s) }; } else if (b) { const k = b, q = POI[k]; b = { x: q.x, z: q.z, t: this.NAZ[k] || ROOMS[k].go || 'Wejdź', f: () => PLACE.enter(k) }; }
     if (b) b.d = d; return b;
   },
   przycisk(b) { const w = PLACE.why(); return w ? { t: b.t, d: b.d, off: 1, i: 'door', f: () => { SND.bad(); HUD.toast(w); } } : { t: b.t, d: b.d, i: 'door', f: b.f }; },

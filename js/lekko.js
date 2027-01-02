@@ -5,8 +5,9 @@ const GPU = (() => { let name = ''; try { const c = document.createElement('canv
 const LEK = {
   on: false, C: new Map(), U: { uD: { value: null } },
   // tani odpowiednik materiału: światło liczone prosto, śnieg z jednej tekstury zamiast szumów
-  tani(m) {
-    const min = this.lv > 2, C = min ? this.C3 ||= new Map() : this.C; if (C.has(m)) return C.get(m); const key = Object.keys(MAT).find(k => MAT[k] === m), kol = m === this.kol; let l = null;
+  // osobna kopia dla siatek powielanych (i): wspólny materiał silnik ustawiał od nowa kilka razy w każdej klatce
+  tani(m, i) {
+    const min = this.lv > 2, C = i ? min ? this.D3 ||= new Map() : this.D ||= new Map() : min ? this.C3 ||= new Map() : this.C; if (C.has(m)) return C.get(m); const key = Object.keys(MAT).find(k => MAT[k] === m), kol = m === this.kol; let l = null;
     if ((key || kol) && m.isMeshStandardMaterial && key !== 'glow') {
       l = new T.MeshLambertMaterial({ map: m.map, vertexColors: m.vertexColors, side: m.side, alphaTest: m.alphaTest, transparent: m.transparent, opacity: m.opacity, depthWrite: m.depthWrite, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits, emissiveMap: m.emissiveMap });
       l.color = m.color; l.emissive = m.emissive; Object.defineProperty(l, 'emissiveIntensity', { get: () => m.emissiveIntensity, set() { } }); l.userData.tani = 1;
@@ -34,7 +35,7 @@ const LEK = {
   grunt(m) { return m === this.kol || (this.gm ||= new Set(['grass', 'flat', 'sand', 'szpave', 'szroad', 'road', 'pave', 'bank', 'plask'].map(k => MAT[k]))).has(m); },
   lv: 0, set(v) {
     v = +v; if (v === this.lv) return; this.lv = v; this.on = v > 1; G.lek = this.on;
-    scene.traverse(o => { if (!o.isMesh || Array.isArray(o.material) || !o.material) return; const m = o.userData.m0 || o.material; if (v > 2 !== !!o.userData.m3 && o.receiveShadow !== undefined) o.userData.m3 = v > 2; const w = v > 1 || v && this.grunt(m), l = w && this.tani(m); if (l) { o.userData.m0 = m; o.material = l; } else if (o.userData.m0) { o.material = m; o.userData.m0 = null; } });
+    scene.traverse(o => { if (!o.isMesh || Array.isArray(o.material) || !o.material) return; const m = o.userData.m0 || o.material; if (v > 2 !== !!o.userData.m3 && o.receiveShadow !== undefined) o.userData.m3 = v > 2; const w = v > 1 || v && this.grunt(m), l = w && this.tani(m, o.isInstancedMesh); if (l) { o.userData.m0 = m; o.material = l; } else if (o.userData.m0) { o.material = m; o.userData.m0 = null; } });
   },
   // kolejność rysowania: najpierw bliskie, ziemia na końcu, bo i tak zasłaniają ją domy i drogi
   f: 0, rz(r) { const o = r.object; if (o._kf === this.f) return o._kz; o._kf = this.f; const m = o.userData.m0 || o.material, n = m === MAT.grass ? 3e6 : m !== this.kol && this.grunt(m) ? 2e6 : m === this.kol ? 1e6 : 0, b = !o.isSkinnedMesh && o.geometry.boundingSphere; let d = r.z; if (b && !o.isInstancedMesh) { const e = o.matrixWorld.elements, c = b.center, p = camera.position; d = Math.hypot(c.x + e[12] - p.x, c.z + e[14] - p.z) - b.radius; } return o._kz = n + (touch ? 0 : d); }, // telefon: razem to, co ma ten sam materiał (mniej przełączania programów), zasłonięte piksele i tak odrzuca karta
