@@ -410,6 +410,11 @@ body.gada::before,body.gada::after{display:none!important}body.gada #dymki{displ
 #kla .spc{flex-grow:4;font-size:15px;color:#c6ced8}
 #kla .ok{flex-grow:2;background:var(--amb);color:#1a1203;font-size:17px;font-weight:800}
 #kla .wc{filter:brightness(1.6)}
+#klad{position:fixed;left:0;top:0;z-index:99;width:52px;height:56px;border-radius:12px;background:#fff;color:#12161c;font:700 32px/56px Archivo,system-ui,sans-serif;text-align:center;box-shadow:0 4px 14px #0009;pointer-events:none}
+#klad[hidden]{display:none}
+#kla .sp{min-width:0;overflow:hidden}
+@media(orientation:portrait){.kla #kla{gap:7px}#kla button{height:50px;font-size:23px}#kla .sp{font-size:14px}#kla [data-k=sys]{font-size:12px}#kla .ok{font-size:15px}#kla .spc{flex-grow:3.4}}
+@media(orientation:landscape){#kla button{height:42px}}
 .kla #chat{top:calc(6px + var(--t))!important;bottom:auto!important;height:calc(100dvh - 12px - var(--t) - min(var(--b),10px))!important;max-height:none!important;width:min(820px,calc(100vw - 20px - var(--l) - var(--r)))!important;padding:8px 10px!important;gap:6px!important;background:#0b0e12d9!important}
 .kla #chips,.kla #cform button{display:none!important}
 .kla #clog{flex:1 1 0!important;max-height:none!important;min-height:0;display:flex!important}
