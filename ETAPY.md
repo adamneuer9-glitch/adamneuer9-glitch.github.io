@@ -749,6 +749,10 @@ Jeden wiersz na każdy test. Wzór:
 | E01 | 2.01.2027 | chmura bez karty | ×6 | TZ | 12,1 | 121,0 | 4 | 22,9 | mini | licznik włączony |
 | E01 | 2.01.2027 | chmura bez karty | ×6 | TM | 10,0 | 134,5 | 4 | 30,5 | mini | licznik włączony |
 | E01 | 2.01.2027 | chmura bez karty | ×6 | TP | 11,0 | 154,7 | 5 | 23,3 | mini | licznik włączony |
+| K2 | 2.01.2027 | chmura bez karty | ×6 | TG | 11,7 | 132,2 | 5 | 22,2 | mini | krok K2 z `PLAN.md` |
+| K2 | 2.01.2027 | chmura bez karty | ×6 | TZ | 12,3 | 124,7 | 8 | 23,4 | mini | |
+| K2 | 2.01.2027 | chmura bez karty | ×6 | TM | 10,7 | 129,0 | 4 | 28,9 | mini | |
+| K2 | 2.01.2027 | chmura bez karty | ×6 | TP | 12,6 | 115,2 | 7 | 23,3 | mini | |
 
 Punkt wyjścia, reszta liczb (kod przed jakąkolwiek zmianą):
 
@@ -757,6 +761,17 @@ Punkt wyjścia, reszta liczb (kod przed jakąkolwiek zmianą):
 - PAMIĘĆ w Garbatce: siatki 129 MB, obrazy na karcie 296 MB (70 obrazów). W Porcie Wilczym: siatki 140 MB, obrazy 302 MB (75 obrazów). Największy obraz 2048×7446, 81 MB.
 
 Etap E01, sprawdzenie licznika: średnie wskazanie licznika różni się od wyniku testu o 0,1–0,2 klatki na sekundę na każdej z 4 tras. Pojedyncze odczyty zgadzają się z osobnym pomiarem w granicy 2 klatek w 89–96% przypadków, największa różnica 3,1. Przełącznik jest w Menu → Ustawienia → „Pokaż licznik”, zaraz po „Jakość obrazu”.
+
+Krok K2, sprawdzenie automatu sztucznymi odczytami klatek na profilu iPhone 14 Plus:
+
+- zejście przy 25 klatkach: stopnie 1 → 5, obraz 1920×887, 1920×887, 1713×791, 1481×684, 1481×684. Najmniejsza szerokość w całym zejściu: 1481,
+- powrót przy 60 klatkach: ze stopnia 4 do 1 w trzech krokach po 26 sekund,
+- nieudany powrót (spadek w ciągu 90 sekund): blokada 2 minuty, przy drugim 4 minuty,
+- stary zapis „szybka, stopień 8” i „średnia, stopień 7” startuje jako „średnia”, stopień 1, 1920×887,
+- „Stała jakość” włączona: przez 80 sekund przy 1 klatce na sekundę stopień 1 i 1920×887 bez zmian,
+- kod sprzed K2 dla porównania: zapis na stopniu 7 startuje z 740×342, po 90 sekundach z 60 klatkami ma 926×428.
+
+Nie sprawdzone: prawdziwy telefon. To jest do zrobienia licznikiem na iPhonie 14 Plus.
 
 „Chmura bez karty” znaczy: obraz liczy procesor, więc test jedzie z opcją `mini`. Kolumna „Klatek/s” mówi wtedy tylko o procesorze, a nie o karcie telefonu.
 
