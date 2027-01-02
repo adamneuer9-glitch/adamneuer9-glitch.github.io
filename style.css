@@ -28,7 +28,10 @@ input{height:54px;border:1px solid var(--line);border-radius:14px;padding:0 18px
 #top button,.pad button{display:grid;place-items:center;border:1px solid var(--line);background:var(--glass);color:var(--ink);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}#top button{width:44px;height:44px;border-radius:13px}#top svg{width:22px;height:22px}
 
 #stat{right:calc(18px + var(--r));top:calc(14px + var(--t));text-align:right;pointer-events:none;filter:drop-shadow(0 1px 3px #000a)}
-#cash{position:relative;font-weight:800;font-size:27px;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}#delta{position:absolute;right:0;top:100%;font-size:18px;color:#7be6a4;opacity:0;white-space:nowrap}#delta.neg{color:#ff9a8f}#delta.go{animation:dl 1.8s}@keyframes dl{0%{opacity:0;transform:translateY(12px)}15%,70%{opacity:1;transform:translateY(28px)}100%{opacity:0;transform:translateY(34px)}}
+#cash{position:relative;font-weight:800;font-size:27px;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+#licz{right:calc(16px + var(--r));top:calc(118px + var(--t));padding:5px 9px;border-radius:9px;background:#0d1014a8;color:#fff;font-size:11px;font-weight:600;line-height:1.4;font-variant-numeric:tabular-nums;text-align:right;white-space:pre;pointer-events:none}
+#licz b{display:block;font-size:15px;font-weight:800}
+@media(orientation:portrait) and (pointer:coarse){#licz{top:calc(200px + var(--t))}}#delta{position:absolute;right:0;top:100%;font-size:18px;color:#7be6a4;opacity:0;white-space:nowrap}#delta.neg{color:#ff9a8f}#delta.go{animation:dl 1.8s}@keyframes dl{0%{opacity:0;transform:translateY(12px)}15%,70%{opacity:1;transform:translateY(28px)}100%{opacity:0;transform:translateY(34px)}}
 #stars{display:flex;gap:4px;justify-content:flex-end;margin-top:6px;opacity:0;transition:opacity .3s}#stars:not(.s0){opacity:1}#stars i{width:19px;height:19px;background:#0d101499;clip-path:polygon(50% 0,63% 35%,100% 38%,71% 61%,81% 97%,50% 77%,19% 97%,29% 61%,0 38%,37% 35%)}
 .s1 i:nth-child(n+5),.s2 i:nth-child(n+4),.s3 i:nth-child(n+3),.s4 i:nth-child(n+2),.s5 i{background:var(--amb)!important}#stars.hide i{animation:bl .5s infinite alternate}@keyframes bl{to{opacity:.35}}
 
