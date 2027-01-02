@@ -69,17 +69,19 @@ const SND = {
 const AU = {
   el: null, t0: -1, bad: 0, live: false, broken: false,
   ios: /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1),
-  wav() { const n = 88200, b = new ArrayBuffer(44 + n), v = new DataView(b), s = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0))); s(0, 'RIFF'); v.setUint32(4, 36 + n, true); s(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 44100, true); v.setUint32(28, 88200, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, n, true); return URL.createObjectURL(new Blob([b], { type: 'audio/wav' })); },
+  /* cicha pętla potrzebna tylko starszym iPhone'om. Miała 1 s i każde jej przewinięcie zatrzymywało obraz na ok. 80 ms, dlatego nowsze jej nie używają, a dla starszych trwa 5 minut */
+  get petla() { return this.ios && !('audioSession' in navigator); },
+  wav() { const n = 2400000, b = new ArrayBuffer(44 + n), v = new DataView(b), s = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0))); s(0, 'RIFF'); v.setUint32(4, 36 + n, true); s(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); new Uint8Array(b, 44).fill(128); s(36, 'data'); v.setUint32(40, n, true); return URL.createObjectURL(new Blob([b], { type: 'audio/wav' })); },
   // wołane w trakcie dotknięcia ekranu; cicha pętla przełącza iPhone'a w tryb odtwarzania
   unlock() {
     if (document.hidden) return; try { navigator.audioSession.type = this.mic ? 'play-and-record' : 'playback'; } catch { }
-    if (this.ios) { if (!this.el) { const e = this.el = document.createElement('audio'); e.loop = true; e.preload = 'auto'; e.setAttribute('playsinline', ''); e.disableRemotePlayback = true; e.src = this.wav(); document.body.append(e); } if (this.el.paused) this.el.play().catch(e => { this.err = e.name; }); }
+    if (this.petla) { if (!this.el) { const e = this.el = document.createElement('audio'); e.loop = true; e.preload = 'auto'; e.setAttribute('playsinline', ''); e.disableRemotePlayback = true; e.src = this.wav(); document.body.append(e); } if (this.el.paused) this.el.play().catch(e => { this.err = e.name; }); }
     if (this.broken || SND.a?.state === 'closed') { SND.a?.close().catch(() => { }); SND.a = SND.cur = null; SND.foot = undefined; SND.wi = null; SND.real = false; this.broken = false; this.bad = 0; this.t0 = -1; SND.start(); SND.mute(SET.mute); }
     if (SND.a && SND.a.state !== 'running') SND.a.resume().catch(() => { });
   },
   show() { if (!SND.a) return; this.t0 = -1; this.bad = 0; this.unlock(); setTimeout(() => this.unlock(), 350); },
   hide() { this.el?.pause(); SND.a?.suspend().catch(() => { }); },
-  check() { const a = SND.a; if (!a || document.hidden) return; this.live = a.state === 'running' && this.t0 >= 0 && a.currentTime > this.t0; this.t0 = a.currentTime; this.bad = this.live ? 0 : this.bad + 1; if (this.bad === 2) a.resume().catch(() => { }); if (this.bad >= 4) this.broken = true; const silent = this.ios && (!this.el || this.el.paused); document.getElementById('sndhint').hidden = SET.mute || (this.bad < 3 && !(this.live && silent)); }
+  check() { const a = SND.a; if (!a || document.hidden) return; this.live = a.state === 'running' && this.t0 >= 0 && a.currentTime > this.t0; this.t0 = a.currentTime; this.bad = this.live ? 0 : this.bad + 1; if (this.bad === 2) a.resume().catch(() => { }); if (this.bad >= 4) this.broken = true; const silent = this.petla && (!this.el || this.el.paused); document.getElementById('sndhint').hidden = SET.mute || (this.bad < 3 && !(this.live && silent)); }
 };
 for (const t of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(t, () => { if (SND.a) AU.unlock(); }, { capture: true, passive: true });
 document.addEventListener('visibilitychange', () => document.hidden ? AU.hide() : AU.show()); addEventListener('pageshow', () => AU.show()); addEventListener('focus', () => AU.show()); setInterval(() => AU.check(), 1000);
