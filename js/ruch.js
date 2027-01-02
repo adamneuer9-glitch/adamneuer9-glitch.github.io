@@ -13,7 +13,7 @@ const RUCH = {
   // koniec ulicy: najbliższa inna ulica przy tym punkcie
   dalej(r, e, min) { const c = []; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const q of this.K.get((Math.floor(e[0] / 60) + i) + ',' + (Math.floor(e[1] / 60) + j)) || []) { if (q[0] === r || q[0].w < min || c.some(o => o[0] === q[0])) continue; const P = q[0].P; for (let k = 0; k + 1 < P.length; k++) { const dx = P[k + 1][0] - P[k][0], dz = P[k + 1][1] - P[k][1], t = clamp(((e[0] - P[k][0]) * dx + (e[1] - P[k][1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); if (Math.hypot(P[k][0] + dx * t - e[0], P[k][1] + dz * t - e[1]) < 5) { const o = []; if (k + 1 < P.length && t < .9) o.push([q[0], k + 1, 1]); if (t > .1) o.push([q[0], k, -1]); if (o.length) c.push(rpick(o)); break; } } } return c.length ? rpick(c) : null; },
   ludzie(pd) {
-    if (pd.length >= Math.min(CFG.peds, touch ? EKO.v > 1 ? 5 : 8 : 13)) return; const q = this.punkt(G.fresh ? 9 : 38, G.fresh ? 60 : 78, 3.5); if (!q) return; const [r, i, x, z] = q, s = Math.random() < .5 ? 1 : -1, dir = Math.random() < .5 ? 1 : -1, A = r.P[i], B = r.P[i + 1], l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, off = (r.w / 2 + 1.1) * s * dir, o = { x: x - (B[1] - A[1]) / l * off * dir, z: z + (B[0] - A[0]) / l * off * dir };
+    if (pd.length >= Math.min(CFG.peds, touch ? G.poscig ? 3 : EKO.v > 1 ? 5 : 8 : 13)) return; const q = this.punkt(G.fresh ? 9 : 38, G.fresh ? 60 : 78, 3.5); if (!q) return; const [r, i, x, z] = q, s = Math.random() < .5 ? 1 : -1, dir = Math.random() < .5 ? 1 : -1, A = r.P[i], B = r.P[i + 1], l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, off = (r.w / 2 + 1.1) * s * dir, o = { x: x - (B[1] - A[1]) / l * off * dir, z: z + (B[0] - A[0]) / l * off * dir };
     if (!G.fresh && dist2(o, G.player) < 62 && inView(o) || insideSolid(o.x, o.z, .5)) return; const p = new Person('ped', rpick(pedPool), o.x, o.z); p.sp = rnd(1.1, 1.6); p.bl = [0, 0]; p.side = 0; p.dirn = 1; p.off = 22; p.ul = { r, i: dir > 0 ? i + 1 : i, dir, off: (r.w / 2 + 1.1) * s };
   },
   krok(p, dt) {
@@ -23,7 +23,7 @@ const RUCH = {
   },
   zawroc(u) { const n = u.i - u.dir; u.dir *= -1; u.off *= -1; if (n >= 0 && n < u.r.P.length) u.i = n; },
   auta(tr) {
-    if (tr.length >= Math.min(CFG.traffic, touch ? EKO.v > 1 ? NET.peers.size && (SET.lv > 4 || !SET.q) ? 2 : 3 : 5 : 9)) return; const q = this.punkt(G.fresh ? 30 : 90, 150, 5); if (!q) return; const [r, i, x, z] = q, dir = Math.random() < .5 ? 1 : -1, A = r.P[dir > 0 ? i : i + 1], B = r.P[dir > 0 ? i + 1 : i], l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, ux = (B[0] - A[0]) / l, uz = (B[1] - A[1]) / l, off = Math.min(1.9, r.w / 4), o = { x: x - uz * off, z: z + ux * off };
+    if (tr.length >= Math.min(CFG.traffic, touch ? G.poscig ? 2 : EKO.v > 1 ? NET.peers.size && (SET.lv > 4 || !SET.q) ? 2 : 3 : 5 : 9)) return; const q = this.punkt(G.fresh ? 30 : 90, 150, 5); if (!q) return; const [r, i, x, z] = q, dir = Math.random() < .5 ? 1 : -1, A = r.P[dir > 0 ? i : i + 1], B = r.P[dir > 0 ? i + 1 : i], l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, ux = (B[0] - A[0]) / l, uz = (B[1] - A[1]) / l, off = Math.min(1.9, r.w / 4), o = { x: x - uz * off, z: z + ux * off };
     if (dist2(o, G.player) < 110 && inView(o) && !G.fresh || insideSolid(o.x, o.z, 1.1) || G.cars.some(c => dist2(c, o) < 13)) return; const t = randType(), c = new Car(t, paintFor(t), o.x, o.z, Math.atan2(ux, uz)); new UliDriver(c, r, dir > 0 ? i + 1 : i, dir); c.vx = ux * 7; c.vz = uz * 7;
   }
 };
