@@ -3,11 +3,11 @@
 const GPU = (() => { let name = ''; try { const c = document.createElement('canvas'), g = c.getContext('webgl2') || c.getContext('webgl'), x = g.getExtension('WEBGL_debug_renderer_info'); name = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); g.getExtension('WEBGL_lose_context')?.loseContext(); } catch { }
   const soft = /swiftshader|llvmpipe|softpipe|basic render|software/i.test(name), strong = /rtx|gtx 1[06-9]|gtx 9[78]|radeon.{0,8}(rx|pro) ?\d|apple m\d|arc.{0,6}[ab]\d{3}/i.test(name) && !/vega|rx ?5[0-6]0/i.test(name), m = name.match(/ANGLE \([^,]*, ([^,(]+(?:\([RTM]+\)[^,(]*)*)/); return { name, soft, strong, kr: soft ? 'brak, liczy procesor' : (m ? m[1] : name).replace(/\((R|TM)\)/g, '').replace(/ Direct3D.*| \(0x.*/, '').trim() || 'nieznana' }; })();
 const LEK = {
-  on: false, C: new Map(), U: { uD: { value: null } },
+  on: false, C: new Map(), bez: new WeakSet(), U: { uD: { value: null } },
   // tani odpowiednik materiału: światło liczone prosto, śnieg z jednej tekstury zamiast szumów
   // osobna kopia dla siatek powielanych (i): wspólny materiał silnik ustawiał od nowa kilka razy w każdej klatce
   tani(m, i) {
-    const min = this.lv > 2, C = i ? min ? this.D3 ||= new Map() : this.D ||= new Map() : min ? this.C3 ||= new Map() : this.C; if (C.has(m)) return C.get(m); const key = Object.keys(MAT).find(k => MAT[k] === m), kol = m === this.kol; let l = null;
+    const min = this.lv > 2, C = i ? min ? this.D3 ||= new Map() : this.D ||= new Map() : min ? this.C3 ||= new Map() : this.C; if (C.has(m)) return C.get(m); if (this.bez.has(m)) return null; const key = Object.keys(MAT).find(k => MAT[k] === m), kol = m === this.kol; let l = null;
     if ((key || kol) && m.isMeshStandardMaterial && key !== 'glow') {
       l = new T.MeshLambertMaterial({ map: m.map, vertexColors: m.vertexColors, side: m.side, alphaTest: m.alphaTest, transparent: m.transparent, opacity: m.opacity, depthWrite: m.depthWrite, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits, emissiveMap: m.emissiveMap });
       l.color = m.color; l.emissive = m.emissive; Object.defineProperty(l, 'emissiveIntensity', { get: () => m.emissiveIntensity, set() { } }); l.userData.tani = 1;
@@ -29,7 +29,8 @@ const LEK = {
       const f0 = l.onBeforeCompile; l.onBeforeCompile = (s, r) => { f0.call(l, s, r); s.uniforms.uNg = NIGHT; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNg;').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse+=diffuseColor.rgb*mix(vec3(.315,.345,.395),vec3(.05,.07,.13),uNg);'); }; // światło nieba w cieniu
       l.customProgramCacheKey = () => 'tani11' + (min ? 'm' : '') + (kol ? 'kol' : fac ? key === 'shop' ? 'shop' : 'fac' : key);
     }
-    C.set(m, l); return l;
+    // materiał pojedynczego auta albo osoby nie ma taniego odpowiednika. Dawniej trafiał tu do spisu na stałe i zostawał w pamięci po usunięciu auta; teraz jest w spisie, który sam o nim zapomina
+    if (l || key || kol) C.set(m, l); else this.bez.add(m); return l;
   },
   // 0: pełne materiały, 1: tylko ziemia i drogi uproszczone (zajmują pół ekranu), 2: wszystko uproszczone
   grunt(m) { return m === this.kol || (this.gm ||= new Set(['grass', 'flat', 'sand', 'szpave', 'szroad', 'road', 'pave', 'bank', 'plask'].map(k => MAT[k]))).has(m); },

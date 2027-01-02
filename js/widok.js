@@ -18,13 +18,14 @@ const WID = {
     LICZ.init();
   }
 };
-// Co zatrzymuje obraz: każda przerwa ponad 55 ms, przypisana pomiarem do jednego z trzech źródeł.
-//  gra: czas w samej klatce gry (ruch, rysowanie, napisy i mapa, dźwięk)
-//  tło: wątek gry był zajęty poza klatką (doczytywanie, porządki w pamięci, odpowiedzi z sieci). Widzi to osobny zegarek, który tyka co 10 ms i spóźnia się dokładnie o tyle, ile wątek był zajęty
-//  karta: wątek gry był wolny, a obraz i tak nie doszedł, czyli karta graficzna nie zdążyła z obrazem albo telefon zajął się czymś innym
-// Dawniej wszystko poza trzema funkcjami gry trafiało do „telefon”, także praca samej gry wykonywana w tle
+// Co zatrzymuje obraz: każda przerwa ponad 55 ms, przypisana pomiarem do jednego z czterech źródeł.
+//  kod: czas w samej klatce gry (ruch, rysowanie, napisy i mapa, szukanie tras)
+//  doczytywanie: w tej klatce gra kazała karcie przygotować coś nowego (obraz, siatkę albo program do rysowania). Liczby bierze z silnika
+//  tło: wątek gry był zajęty poza klatką: zegary gry, sprzątanie pamięci albo przeglądarka kończąca obraz. Widzi to zegarek, który tyka co 10 ms i spóźnia się o tyle, ile wątek był zajęty
+//  karta: wątek gry był wolny, a obraz i tak nie doszedł, czyli karta graficzna albo sam telefon
+// Dawniej wszystko poza trzema funkcjami gry trafiało do „telefon”, także doczytywanie i praca gry w tle
 const LICZ = {
-  e: null, H: [], last: 0, w: {}, n: 0, gra: 0, tlo: 0, poza: 0, ost: '', k: 0, t0: 0, kl: 0, blok: 0, hb: 0, zeg: 0, czas: 0,
+  e: null, H: [], last: 0, w: {}, n: 0, gra: 0, docz: 0, tlo: 0, poza: 0, ost: '', k: 0, t0: 0, kl: 0, blok: 0, hb: 0, zeg: 0, czas: 0, z0: 0, d1: 0,
   tyk() { const t = performance.now(), d = t - LICZ.hb - 10; LICZ.hb = t; if (d > 4) LICZ.blok += d; },
   init() {
     const mierz = (nazwa, f) => function (...a) { if (!SET.licz) return f.apply(this, a); const s = performance.now(); try { return f.apply(this, a); } finally { LICZ.w[nazwa] = (LICZ.w[nazwa] || 0) + performance.now() - s; } };
@@ -35,15 +36,17 @@ const LICZ = {
     const p = this.e = el('div'); p.id = 'licz'; p.hidden = true; $('hud').append(p); document.addEventListener('visibilitychange', () => { this.last = 0; });
     const f = t => { requestAnimationFrame(f); const now = performance.now(), g = this.last ? now - this.last : 0; this.last = now;
       if (!SET.licz || !G.on || document.hidden) { p.hidden = true; this.w = {}; this.t0 = now; this.k = this.kl = this.blok = 0; if (this.zeg) { clearInterval(this.zeg); this.zeg = 0; } return; } p.hidden = false;
-      if (!this.zeg) { this.hb = now; this.blok = 0; this.zeg = setInterval(this.tyk, 10); } if (g < 5000) this.czas += g;
+      if (!this.zeg) { this.hb = now; this.blok = 0; this.zeg = setInterval(this.tyk, 10); } else this.tyk(); /* po długim postoju przeglądarka woła klatkę przed spóźnionym zegarkiem, więc spóźnienie doliczam tutaj */ if (g < 5000) this.czas += g;
+      const I = ren.info, zas = I.programs.length + I.memory.textures + I.memory.geometries, dz = zas - this.z0, nowe = Math.max(dz, this.d1); this.z0 = zas; this.d1 = dz; // nowe rzeczy dla karty w tej i poprzedniej klatce
       if (g > 55 && g < 5000) {
         const W = Object.entries(this.w).filter(q => q[0] !== 'koledzy' && q[0] !== 'zapis').sort((a, b) => b[1] - a[1]), s = Math.max(this.kl, W.reduce((m, q) => m + q[1], 0)), tlo = Math.max(0, Math.min(this.blok, g) - s); this.n++;
-        if (s > g * .45) { this.gra++; this.ost = `${Math.round(g)} ms: gra, ${W[0] ? W[0][0] + ' ' + Math.round(W[0][1]) + ' ms' : 'klatka ' + Math.round(s) + ' ms'}`; }
-        else if (s + tlo > g * .45) { this.tlo++; this.ost = `${Math.round(g)} ms: praca w tle ${Math.round(tlo)} ms`; }
+        if (s > g * .45) { this.gra++; this.ost = `${Math.round(g)} ms: kod, ${W[0] ? W[0][0] + ' ' + Math.round(W[0][1]) + ' ms' : 'klatka ' + Math.round(s) + ' ms'}`; }
+        else if (nowe > 0) { this.docz++; this.ost = `${Math.round(g)} ms: doczytywanie, nowych rzeczy dla karty ${nowe}`; }
+        else if (s + tlo > g * .45) { this.tlo++; this.ost = `${Math.round(g)} ms: tło ${Math.round(tlo)} ms`; }
         else { this.poza++; this.ost = `${Math.round(g)} ms: karta graficzna albo telefon`; }
       }
       this.w = {}; this.kl = this.blok = 0;
-      if (now - this.t0 > 1000) { const v = Math.round(this.k * 1000 / (now - this.t0)), m = this.czas / 60000; this.H.push(v); if (this.H.length > 30) this.H.shift(); p.textContent = `${v} FPS · min ${Math.min(...this.H)} · zacięcia ${this.n}${m > .5 ? ' (' + (this.n / m).toFixed(1).replace('.', ',') + '/min)' : ''}: gra ${this.gra}, tło ${this.tlo}, karta ${this.poza} · ${$('cv').width}×${$('cv').height}`; this.t0 = now; this.k = 0; } };
+      if (now - this.t0 > 1000) { const v = Math.round(this.k * 1000 / (now - this.t0)), m = this.czas / 60000; this.H.push(v); if (this.H.length > 30) this.H.shift(); p.textContent = `${v} FPS · najmniej ${Math.min(...this.H)} · zacięcia ${this.n}${m > .5 ? ' (' + (this.n / m).toFixed(1).replace('.', ',') + '/min)' : ''}: kod ${this.gra}, doczytywanie ${this.docz}, tło ${this.tlo}, karta ${this.poza} · ${$('cv').width}×${$('cv').height}`; this.t0 = now; this.k = 0; } };
     requestAnimationFrame(f);
   }
 };

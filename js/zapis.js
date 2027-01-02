@@ -1,4 +1,4 @@
-/* Zapis gry: od razu po zarobku, co 30 s, przy schowaniu lub zamknięciu strony, razem z miejscem gracza. */
+/* Zapis gry: od razu po zarobku, co 8 s gdy coś się zmieniło (inaczej co 30 s), przy schowaniu lub zamknięciu strony, razem z miejscem gracza. */
 'use strict';
 const TRWA = {
   t: 0, last: 0,
@@ -15,7 +15,9 @@ const TRWA = {
   tytul() { const e = $('gop'); if (!e) return; const j = this.postep(); $('got').textContent = j ? 'Graj dalej' : 'Graj'; e.hidden = !j; e.textContent = j ? ZAPIS.opis({ ...G.save, nick: G.nick }) : ''; }
 };
 { const P = G.persist; G.persist = () => { if (G.on) G.save.pos = TRWA.gdzie(); P(); TRWA.last = performance.now(); }; }
-{ const z = () => { if (G.on) G.persist(); }; addEventListener('pagehide', z); document.addEventListener('visibilitychange', () => { if (document.hidden) z(); }); setInterval(() => { if (G.on && !document.hidden && performance.now() - TRWA.last > 29000) z(); }, 5000); }
+{ const z = () => { if (G.on) G.persist(); }; addEventListener('pagehide', z); document.addEventListener('visibilitychange', () => { if (document.hidden) z(); }); 
+  // zapis co 8 s: dawniej w środku klatki gry, teraz między klatkami i tylko wtedy, gdy coś się zmieniło (miejsce, pieniądze, misja). Bez zmian i tak co 30 s
+  let zn = ''; setInterval(() => { if (!G.on || document.hidden) return; const t = performance.now() - TRWA.last; if (t < 7500) return; const p = G.player, k = `${G.save.money}|${G.save.mis}|${G.room}|${p.car ? 1 : 0}|${Math.round(p.x)}|${Math.round(p.z)}`; if (k === zn && t < 29000) return; zn = k; z(); }, 2000); }
 /* ---- kopia zapasowa w postaci kodu: zapis da się przenieść z Safari do ikony albo na inny telefon ---- */
 const KOPIA = {
   kod() { G.persist(); const s = { ...G.save, nick: G.nick }; delete s.set; const b = new TextEncoder().encode(JSON.stringify(s)); let t = ''; for (const c of b) t += String.fromCharCode(c); return 'FER1.' + btoa(t) + '.' + this.suma(t); },
