@@ -12,8 +12,8 @@ const KWIATY = {
   zadaj(z) { this.kz = z; this.nr = (this.nr || 0) + 1; }, zrobil() { const q = this.kolega(); return !!q && q.r.pom?.[1] === this.nr; },
   // kartka, którą widzi tylko kolega: [tytuł, treść, przycisk, co wpisać na czacie]
   nt: null,
-  async zapros() {
-    if (!NET.peers.size || this.blisko()) return; const i = await HUD.choice('Kurier z kwiatami', ['Zaproś kolegę i poczekaj', 'Jadę sam']); if (i) return; NET.call(); const t0 = G.time; let ok = false; HUD.obj('Czekasz na kolegę'); G.pick = this.tu('Jedź bez czekania', () => { ok = true; }); await until(() => ok || this.blisko() || G.time - t0 > 60); G.pick = null;
+  async zapros(ty = 'Kurier z kwiatami') {
+    if (!NET.peers.size || this.blisko()) return; const i = await HUD.choice(ty, ['Zaproś kolegę i poczekaj', 'Jadę sam']); if (i) return; NET.call(); const t0 = G.time; let ok = false; HUD.obj('Czekasz na kolegę'); G.pick = this.tu('Jedź bez czekania', () => { ok = true; }); await until(() => ok || this.blisko() || G.time - t0 > 60); G.pick = null;
   },
   blisko() { for (const r of NET.peers.values()) if (r.x !== undefined && !r.car && dist2(r, G.player) < 40) return true; return false; },
   // przycisk, który działa w każdym miejscu
@@ -105,16 +105,16 @@ const KWIATY = {
     if (r) { HUD.obj(`${r.nick} odpala fajerwerki`); const t = G.time; await until(() => { bum = this.zrobil(); return bum || G.time - t > 14; }); } this.kz = null; KOM.salut(p.x, p.z, 1); HUD.obj('Sto lat!'); await wait(3.2);
   },
   /* ---- dane do kolegi i jego ekran ---- */
-  stan() { return { n: this.nt, z: this.kz && [...this.kz.slice(0, 2).map(v => Math.round(v * 10) / 10), ...this.kz.slice(2)], nr: this.nr | 0, kw: G.player.prez ? 1 : 0 }; },
-  hear(s) { if (!s || typeof s !== 'object') return null; const S = (v, n) => NET.str(v, n), Z = Array.isArray(s.z) ? s.z : null, N = Array.isArray(s.n) ? s.n : null; return { n: N && [S(N[0], 24), S(N[1], 60), S(N[2], 20), S(N[3], 70)], z: Z && [NET.num(Z[0], -1290, 900), NET.num(Z[1], -1880, 1900), NET.num(Z[2], 1, 20, 2), S(Z[3], 50), S(Z[4], 20)], nr: NET.num(s.nr, 0, 2e6) | 0, kw: s.kw ? 1 : 0 }; },
+  stan() { return { n: this.nt, z: this.kz && [...this.kz.slice(0, 2).map(v => Math.round(v * 10) / 10), ...this.kz.slice(2)], nr: this.nr | 0, kw: G.player.prez ? 1 : 0, ...(SLAD.on ? { tx: SLAD.tx, sl: SLAD.paczka() } : 0) }; },
+  hear(s) { if (!s || typeof s !== 'object') return null; const S = (v, n) => NET.str(v, n), Z = Array.isArray(s.z) ? s.z : null, N = Array.isArray(s.n) ? s.n : null; return { n: N && [S(N[0], 24), S(N[1], 60), S(N[2], 20), S(N[3], 70)], z: Z && [NET.num(Z[0], -1290, 900), NET.num(Z[1], -1880, 1900), NET.num(Z[2], 1, 20, 2), S(Z[3], 50), S(Z[4], 20)], nr: NET.num(s.nr, 0, 2e6) | 0, kw: s.kw ? 1 : 0, tx: s.tx ? S(s.tx, 60) : '', sl: SLAD.hear(s.sl) }; },
   kartka(n) { const k = n ? n.join('|') : ''; if (k === this.kk) return; this.kk = k; this.ke?.remove(); this.ke = null; if (!n) return; const e = this.ke = el('div'), b = el('button', '', n[2]); e.id = 'kartka'; b.type = 'button'; b.onclick = () => { NET.say(n[3]); SND.ui(); b.textContent = 'Wysłane'; b.disabled = true; setTimeout(() => { b.textContent = n[2]; b.disabled = false; }, 2500); }; e.append(el('b', '', n[0]), el('p', '', n[1].replace(/ (\d)/g, '\u00a0$1')), b); $('hud').append(e); SND.ding(); },
   // u kolegi: kartka, znacznik i przycisk
   tx: '', gosc(key, r, k) {
-    this.kartka(k?.n); if (!k) { this.tx = ''; return; } const T0 = k.z ? k.z[3] : ['Przeczytaj koledze zamówienie z kartki', r.ride || r.car && G.player.ride !== key ? 'Wsiądź obok i trzymaj kwiaty' : 'Trzymasz kwiaty. Jedziecie pod adres', 'Jedź z kolegą na następny adres', k.n ? 'Powiedz, jak wygląda Ania' : 'Jedźcie na skwer Szymanowskiego'][KROKI.i] || ''; if (T0 !== this.tx && !(this.pk && this.pk[1] === k.nr)) this.tx = T0; if (k?.kw && !r.car && !r.ride && !r.m.prez) PREZ.reka(r.m, 'bukiet', 2); const z = k?.z, s = z ? `${k.nr}` : ''; if (s === this.gs) return; this.gs = s; this.posprz(); if (!z) return; const nr = k.nr; this.gt = G.target = { x: z[0], z: z[1], r: z[2], mark: true, foot: true }; if (z[4]) this.gp = G.pick = z[2] > 5 ? this.tu(z[4], () => this.klik(key, nr)) : { x: z[0], z: z[1], t: z[4], f: () => this.klik(key, nr) };
+    this.kartka(k?.n); SLAD.rys(k?.sl); if (!k) { this.tx = ''; return; } const T0 = k.z ? k.z[3] : k.tx || ['Przeczytaj koledze zamówienie z kartki', r.ride || r.car && G.player.ride !== key ? 'Wsiądź obok i trzymaj kwiaty' : 'Trzymasz kwiaty. Jedziecie pod adres', 'Jedź z kolegą na następny adres', k.n ? 'Powiedz, jak wygląda Ania' : 'Jedźcie na skwer Szymanowskiego'][KROKI.i] || ''; if (T0 !== this.tx && !(this.pk && this.pk[1] === k.nr && k.z)) this.tx = T0; if (k?.kw && !r.car && !r.ride && !r.m.prez) PREZ.reka(r.m, 'bukiet', 2); const z = k?.z, s = z ? `${k.nr}` : ''; if (s === this.gs) return; this.gs = s; this.posprz(); if (!z) return; const nr = k.nr; this.gt = G.target = { x: z[0], z: z[1], r: z[2], mark: true, foot: true }; if (z[4]) this.gp = G.pick = z[2] > 5 ? this.tu(z[4], () => this.klik(key, nr)) : { x: z[0], z: z[1], t: z[4], f: () => this.klik(key, nr) };
   },
   klik(key, nr) { this.pk = [key, nr]; NET.t = 0; SND.ding(); if (this.gp && G.pick === this.gp) G.pick = null; this.gp = null; this.tx = 'Gotowe!'; },
   posprz() { if (this.gt) { if (G.target === this.gt) G.target = null; this.gt = null; } if (this.gp) { if (G.pick === this.gp) G.pick = null; this.gp = null; } },
-  koniecGosc() { this.tx = ''; this.kartka(null); this.posprz(); this.gs = ''; this.pk = null; },
+  koniecGosc() { this.tx = ''; SLAD.rys(null); this.kartka(null); this.posprz(); this.gs = ''; this.pk = null; },
   // kolega mówi, komu pomaga i które zadanie właśnie zrobił
   pomaga() { return KROKI.gosc && KROKI.key ? [KROKI.key, this.pk && this.pk[0] === KROKI.key ? this.pk[1] : 0] : null; }, pomHear(v) { return Array.isArray(v) ? [NET.str(v[0], 80), NET.num(v[1], 0, 2e6) | 0] : null; }
 };

@@ -7,7 +7,7 @@ const MIS = {
   fail(why) { if (!this.cur) return; const w = this.waits; this.waits = []; this.why = why; w.forEach(x => x.no(new Error('fail'))); HUD.sayDone?.(); },
   async start(i) {
     const m = typeof i === 'number' ? STORY[i] : i; if (!m || this.cur || GAME.cur || G.caught) return; this.cur = m; if (m.t && STORY.includes(m) || m.side) G.save.wat = WAT.key(m); this.junk = []; this.why = ''; G.way = null; if (m.hour != null) hour(m.hour); $('ban').hidden = true; HUD.obj(null); $('dist').textContent = ''; if (i) { HUD.big(m.t, WAT.seria(m)); SND.ding(); }
-    try { await m.run(); if (this.why) throw new Error('fail'); if (m.ser) { const k = WAT.S[m.ser].k; G.save[k] = Math.max(G.save[k] | 0, m.no + 1); } else if (m.side) G.save.cor = Math.max(G.save.cor | 0, m.no + 1); else G.save.mis = Math.max(G.save.mis, i + 1); let a = m.pay; const f = NET.friendsNear(70); if (f) { a = Math.round(a * 1.25); NET.share(Math.round(a / 2)); } G.pay(a); HUD.big('MISJA ZALICZONA', `+${a} zł`); SND.pass(); m.side ? WAT.next(m) : this.next(); }
+    try { await m.run(); if (this.why) throw new Error('fail'); if (m.ser) { const k = WAT.S[m.ser].k; G.save[k] = Math.max(G.save[k] | 0, m.no + 1); } else if (m.side) G.save.cor = Math.max(G.save.cor | 0, m.no + 1); else G.save.mis = Math.max(G.save.mis, i + 1); let a = m.pay; const f = NET.friendsNear(70) || m.wsp && KWIATY.kolega(); if (f) { a = Math.round(a * 1.25); NET.share(m.wsp ? a : Math.round(a / 2)); } /* misje na dwoje: po równo */ G.pay(a); HUD.big('MISJA ZALICZONA', `+${a} zł`); SND.pass(); m.side ? WAT.next(m) : this.next(); }
     catch (e) { if (e.message !== 'fail') console.error(e); HUD.big('MISJA NIEUDANA', this.why || 'Spróbuj jeszcze raz'); SND.fail(); if (this.why !== 'Przerwana') setTimeout(() => this.again(i), G.caught ? 4600 : 2600); }
     this.end();
   },
@@ -63,7 +63,7 @@ function shot(px, py, pz, lx, ly, lz, o = {}) { G.cine = { p: [px, py, pz], l: [
 function cut() { G.cine = null; G.cdd = null; document.body.classList.remove('cine'); }
 // rozmowa twarzą w twarz, kamera zza ramienia gracza
 async function talk(p, lines) {
-  const pl = G.player; if (pl.car) G.leaveCar(true); let dx = p.x - pl.x, dz = p.z - pl.z, d = Math.hypot(dx, dz) || 1; if (d < 1.5 || d > 3) { pl.x = p.x - dx / d * 1.9; pl.z = p.z - dz / d * 1.9; d = 1.9; } dx = (p.x - pl.x) / d; dz = (p.z - pl.z) / d; pl.vx = pl.vz = 0; pl.h = Math.atan2(dx, dz); p.h = pl.h + Math.PI; p.lockH = true; p.y = groundY(p.x, p.z); G.freeze = true; const S = p.y + 1.62;
+  const pl = G.player; if (pl.car) G.leaveCar(true); let dx = p.x - pl.x, dz = p.z - pl.z, d = Math.hypot(dx, dz) || 1; if (d < 1.5 || d > 3) { pl.x = p.x - dx / d * 1.9; pl.z = p.z - dz / d * 1.9; d = 1.9; } dx = (p.x - pl.x) / d; dz = (p.z - pl.z) / d; pl.vx = pl.vz = 0; pl.h = Math.atan2(dx, dz); p.h = pl.h + Math.PI; p.lockH = true; p.y = groundY(p.x, p.z); G.freeze = true; const S = p.y + 1.62 * (p.mal || 1);
   const over = () => shot(pl.x - dx * 1.15 - dz * .62, S + .12, pl.z - dz * 1.15 + dx * .62, p.x, S - .13, p.z, { fov: innerWidth < innerHeight ? 30 : 25 }), back = () => shot(p.x + dx * 1.15 - dz * .62, S + .12, p.z + dz * 1.15 + dx * .62, pl.x, S - .13, pl.z, { fov: innerWidth < innerHeight ? 30 : 25 });
   try { for (const [w, t] of lines) { w === 'Ty' ? back() : over(); await say(w === 'Ty' ? G.nick : w, t); } } finally { G.freeze = false; cut(); G.yaw = pl.h; p.lockH = false; }
 }

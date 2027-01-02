@@ -485,3 +485,9 @@ body.gada::before,body.gada::after{display:none!important}body.gada #dymki{displ
 #kartka b{color:#a8243a}#kartka p{margin:3px 0 9px;font-size:18px;font-weight:800}#kartka button{width:100%;min-height:44px;border:0;border-radius:10px;background:#a8243a;color:#fff;font:800 16px/1 Archivo,system-ui,sans-serif;touch-action:manipulation}#kartka button:disabled{background:#4d7a4a}
 .cine #kartka,.talk #kartka,.chatting #kartka{display:none}
 @media(orientation:portrait){#bukiet{grid-template-columns:1fr;justify-items:stretch}#bukiet .kwr{grid-row:auto;justify-self:center}#kartka{top:calc(210px + var(--t))}}
+/* „Trzy dni ciszy”: wybór śladu i zdjęcie z telefonu */
+#bukiet.pod{grid-template-columns:1fr}#bukiet.pod p{min-height:0}#bukiet.pod .kwb{grid-template-columns:repeat(3,1fr)}#bukiet.pod .kwb svg{height:96px;width:auto}#bukiet.pod .kwb span{font-size:16px}#bukiet.pod .kwb button:disabled{opacity:.3}#bukiet.pod .kwd[hidden]{display:none}
+#bukiet.foto .kadr svg{display:block;width:min(300px,76vh);height:auto;margin:auto;border-radius:10px}#bukiet.foto .kadr svg *{vector-effect:none}
+@media(orientation:portrait){#bukiet.foto .kadr svg{width:100%}}
+/* w pionie plecak nie zasłania przycisku „Zaprowadź mnie” */
+@media(orientation:portrait) and (pointer:coarse){body:not(.car) #bauto{bottom:calc(244px + var(--b))}}
