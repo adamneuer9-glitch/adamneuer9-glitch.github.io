@@ -41,7 +41,7 @@ class Ogon extends Kurs {
 
 /* ---- trasa do pokazania na mapie ---- */
 const TRASA = {
-  // liczona w tle razem z innymi długimi trasami (NAV.praca): najwyżej 1,5 ms na klatkę zamiast do 24 ms co siódmą klatkę
+  // liczona w tle razem z innymi długimi trasami (NAV.praca): 1,5–6 ms w każdej klatce zamiast do 24 ms co siódmą klatkę
   g: null, step() { },
   t: null, L: null, at: 0, ms: 0, get(t) {
     const p = PLACE.P(), now = performance.now(), mv = this.t ? dist2(this.t, t) : 1e9; let off = 1e9; if (this.L) for (let i = 1; i < this.L.length; i++) off = Math.min(off, segD(p, this.L[i - 1], this.L[i]));
