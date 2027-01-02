@@ -440,3 +440,4 @@ body.gada::before,body.gada::after{display:none!important}body.gada #dymki{displ
 .eqs{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.eqs .sl{width:38px;height:38px}.eqs .sl span{font-size:18px}
 .eqf{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
 @media(orientation:portrait){.eq{grid-template-columns:1fr}.eqg{max-height:30vh}}
+.pomin{display:block;margin:8px auto 0;min-height:40px;padding:0 18px;border:0;border-radius:12px;background:var(--amb,#ffb62e);color:#17120a;font-weight:700;font-size:15px;position:relative;z-index:2;pointer-events:auto}

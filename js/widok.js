@@ -20,14 +20,16 @@ const WID = {
 };
 // co zatrzymuje obraz: każda przerwa ponad 55 ms i to, ile z niej zajęła sama gra
 const LICZ = {
-  e: null, last: 0, w: {}, n: 0, gra: 0, poza: 0, ost: '', k: 0, t0: 0,
+  e: null, H: [], last: 0, w: {}, n: 0, gra: 0, poza: 0, ost: '', k: 0, t0: 0,
   init() {
     const mierz = (nazwa, f) => function (...a) { if (!SET.licz) return f.apply(this, a); const s = performance.now(); try { return f.apply(this, a); } finally { LICZ.w[nazwa] = (LICZ.w[nazwa] || 0) + performance.now() - s; } };
+    /* chwilowo włączony u wszystkich, żeby zebrać pomiary z telefonów; wyłącza się w ustawieniach */ if (!SET.a7) { SET.a7 = 1; SET.licz = true; }
+    { const d = draw; draw = function (...a) { LICZ.k++; return d.apply(this, a); }; }
     world = mierz('ruch', world); draw = mierz('rysowanie', draw); ui = mierz('napisy i mapa', ui); G.persist = mierz('zapis', G.persist); NET.update = mierz('koledzy', NET.update);
     const p = this.e = el('div'); p.id = 'licz'; p.hidden = true; $('hud').append(p);
-    const f = t => { requestAnimationFrame(f); const now = performance.now(), g = now - this.last; this.last = now; if (!SET.licz || !G.on || document.hidden) { p.hidden = true; this.w = {}; this.t0 = now; this.k = 0; return; } p.hidden = false; this.k++;
+    const f = t => { requestAnimationFrame(f); const now = performance.now(), g = now - this.last; this.last = now; if (!SET.licz || !G.on || document.hidden) { p.hidden = true; this.w = {}; this.t0 = now; this.k = 0; return; } p.hidden = false;
       if (g > 55 && g < 5000) { const W = Object.entries(this.w).sort((a, b) => b[1] - a[1]), s = W.reduce((m, q) => q[0] === 'koledzy' || q[0] === 'zapis' ? m : m + q[1], 0); this.n++; if (s > g * .45) this.gra++; else this.poza++; this.ost = `ostatnie ${Math.round(g)} ms: ${s > g * .45 ? W[0][0] + ' ' + Math.round(W[0][1]) + ' ms' : 'poza grą (telefon lub przeglądarka)'}`; }
-      this.w = {}; if (now - this.t0 > 1000) { p.textContent = `${Math.round(this.k * 1000 / (now - this.t0))} kl/s · ${$('cv').width}×${$('cv').height} · zacięcia ${this.n}: gra ${this.gra}, telefon ${this.poza}${this.ost ? ' · ' + this.ost : ''}`; this.t0 = now; this.k = 0; } };
+      this.w = {}; if (now - this.t0 > 1000) { const v = Math.round(this.k * 1000 / (now - this.t0)); this.H.push(v); if (this.H.length > 30) this.H.shift(); p.textContent = `${v} FPS · najmniej ${Math.min(...this.H)} · zacięcia ${this.n} (gra ${this.gra}, telefon ${this.poza}) · ${$('cv').width}×${$('cv').height}`; this.t0 = now; this.k = 0; } };
     requestAnimationFrame(f);
   }
 };
