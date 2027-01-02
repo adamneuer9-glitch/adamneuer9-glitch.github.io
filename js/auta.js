@@ -1,6 +1,6 @@
 /* ---- realistyczne auta: nadwozia z modeli, lakier i światła sterowane maskami ---- */
 const WOZ = {
-  of: { taxi: 'lux', policja: 'sedan' }, m: {}, mats: {},
+  of: { taxi: 'lux', policja: 'sedan', gti: 'kompakt', rajd: 'sedan', zubrp: 'suv', baron: 'lux', osar: 'sport', szer: 'sport' }, m: {}, mats: {},
   // z: szyba tylna dół/góra, przednia góra/dół; h: maska, b: linia okien
   dim: { kompakt: { L: 3.97, W: 1.74, H: 1.5, hood: .98, trunk: 1.0, cab: [-1.78, -1.5, .06, .72] }, sedan: { L: 4.7, W: 1.8, H: 1.42, hood: .98, trunk: 1.06, cab: [-1.85, -1.12, .4, 1.1] }, lux: { L: 4.7, W: 1.78, H: 1.42, hood: .98, trunk: 1.05, cab: [-1.82, -1.18, .37, 1.06] }, sport: { L: 4.5, W: 1.92, H: 1.2, hood: .84, trunk: .95, cab: [-1.76, -.88, .2, .86] }, suv: { L: 4.62, W: 2.0, H: 1.82, hood: 1.33, trunk: 1.34, cab: [-2.1, -1.85, .56, 1.05] }, van: { L: 5.12, W: 1.96, H: 2.22, hood: 1.24, trunk: 1.2, cab: [-2.55, -2.4, 1.06, 1.78] } },
   model(type) {
@@ -108,4 +108,4 @@ CROWD.batch = function (type) {
   if (type === 'policja' || type === 'taxi') { const d = inst(scene, WOZ.decal(type, 1), WOZ.decMat(type), 48, false); d.instanceMatrix = k.instanceMatrix; d.count = 0; d.onBeforeRender = () => { }; k.dec = d; (WOZ.decs ||= []).push([k, d]); }
   return this.far[type] = k;
 };
-{ const f = CROWD.flush; CROWD.flush = function () { f.call(this); const n = ENV.night > .2 || WX.r > .3; for (const u of WOZ.farU || []) u.uL.value.set(n ? 4.2 : 1.1, n ? 1.7 : .15, 0, 0); for (const [k, d] of WOZ.decs || []) d.count = k.count; }; }
+{ const f = CROWD.flush; CROWD.flush = function () { f.call(this); const n = ENV.night > .2 || WX.r > .3; for (const u of WOZ.farU || []) u.uL.value.set(n ? 4.2 : 1.1, n ? 1.7 : .15, 0, 0); for (const [k, d] of WOZ.decs || []) { d.count = k.count; d.visible = k.count > 0; } }; }

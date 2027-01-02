@@ -40,13 +40,13 @@ const CAB = {
   on: false, car: null, ly: 0, lp: 0, geo: {}, neon: () => NEON[SET.neon % NEON.length][1],
   // wspólne wnętrze dopasowane do nadwozia: oko (.36, 1.13, 0), deska .93, podłoga .30
   shape(type) {
-    if (this.geo[type]) return this.geo[type]; const c = CARS[type], M = WOZ.model(type), [rb, rt, wt, wb] = c.cab, eye = { x: .36, y: c.H - (type === 'sport' ? .235 : c.cargo ? .42 : c.H > 1.7 ? .36 : .27), z: wt - .34 }, HW = M.D.W - (c.cargo ? .1 : .085), kx = HW / .80, fl = c.cargo ? .62 : c.H > 1.7 ? .60 : type === 'sport' ? .20 : .27, dT = eye.y - .19, dz = eye.z + .64, zk = Math.min(1, (wb + .03 - dz) / .8);
+    if (this.geo[type]) return this.geo[type]; const c = CARS[type], M = WOZ.model(type), [rb, rt, wt, wb] = c.cab, eye = { x: .36, y: c.H - ((WOZ.of[type] || type) === 'sport' ? .235 : c.cargo ? .42 : c.H > 1.7 ? .36 : .27), z: wt - .34 }, HW = M.D.W - (c.cargo ? .1 : .085), kx = HW / .80, fl = c.cargo ? .62 : c.H > 1.7 ? .60 : (WOZ.of[type] || type) === 'sport' ? .20 : .27, dT = eye.y - .19, dz = eye.z + .64, zk = Math.min(1, (wb + .03 - dz) / .8);
     const R = AUTA_D.wn, p = WOZ.bin(R.p, Int16Array), n = WOZ.bin(R.n, Int8Array), k = WOZ.bin(R.c, Uint8Array), I = WOZ.bin(R.i, Uint16Array), P = new Float32Array(p.length), N = new Float32Array(p.length), K = new Float32Array(p.length); for (let i = 0; i < p.length; i += 3) { const x = p[i] / 8192, y = p[i + 1] / 8192, z = p[i + 2] / 8192, w = Math.abs(x) > .5 ? 1 : 0; P[i] = Math.abs(x) < .56 ? x : Math.sign(x) * (.56 + (Math.abs(x) - .56) * (HW - .56) / .24); P[i + 1] = y > .93 ? y - .93 + dT : fl + (y - .30) * (dT - fl) / .63; P[i + 2] = eye.z + (z > .74 && y > .84 ? .74 + (z - .74) * Math.max(.05, (zk * .8 - .1) / .7) : z); for (let e = 0; e < 3; e++) { N[i + e] = n[i + e] / 127; K[i + e] = (k[i + e] / 255) ** 2.2; } }
     // kubełek zostaje w środku nadwozia: tył za słupkiem odcięty
-    const J = []; for (let i = 0; i < I.length; i += 3) { const z = (P[I[i] * 3 + 2] + P[I[i + 1] * 3 + 2] + P[I[i + 2] * 3 + 2]) / 3, y = P[I[i] * 3 + 1], back = c.cargo || type === 'sport' ? eye.z - .75 : rb + .22; if (z > back && !(y > c.H - .16)) J.push(I[i], I[i + 1], I[i + 2]); }
+    const J = []; for (let i = 0; i < I.length; i += 3) { const z = (P[I[i] * 3 + 2] + P[I[i + 1] * 3 + 2] + P[I[i + 2] * 3 + 2]) / 3, y = P[I[i] * 3 + 1], back = c.cargo || (WOZ.of[type] || type) === 'sport' ? eye.z - .75 : rb + .22; if (z > back && !(y > c.H - .16)) J.push(I[i], I[i + 1], I[i + 2]); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); g.setAttribute('color', new T.BufferAttribute(K, 3)); g.setIndex(J);
     const mz = wt + (wb - wt) * .20, my = c.H - .165, X = { x: .02, y: my, z: mz };
-    return this.geo[type] = { inn: g, eye, dT, dz, M: X, wb, wt, belt: c.hood + .02, HW, H: c.H, tw: c.cargo ? .12 : type === 'sport' ? .27 : .2 };
+    return this.geo[type] = { inn: g, eye, dT, dz, M: X, wb, wt, belt: c.hood + .02, HW, H: c.H, tw: c.cargo ? .12 : (WOZ.of[type] || type) === 'sport' ? .27 : .2 };
   },
   icons: ['⇦', '⚠', '⇨', '☀', '⌁', '♪', '◉'],
   build(c) {

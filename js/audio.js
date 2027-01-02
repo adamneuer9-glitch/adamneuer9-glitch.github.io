@@ -23,7 +23,7 @@ const SND = {
   ready(k, B) { const A = this.a, lp = (L, to) => { const s = A.createBufferSource(); s.buffer = B; s.loop = true; s.loopStart = .06; s.loopEnd = .06 + L; s.connect(to); s.start(0, .06); return s; }; if (k === 'wiatr') { this.wi = this.gain(0, this.m); lp(12, this.wi); } if (k === 'silnik') { this.e1.stop(); this.e2.stop(); this.e1 = lp(4, this.g1); this.e2 = lp(4, this.g2); this.real = true; } },
   play1(k, v = 1, r = 1, off = 0, dur) { const B = this.smp[k]; if (!this.a || !B) return false; const s = this.a.createBufferSource(), g = this.gain(v, this.m); s.buffer = B; s.playbackRate.value = r; s.connect(g); s.start(0, off, dur); return true; },
   phone() { this.play1('tel', .8) || this.chord([880, 1175], .12, .4, .1); }, pass() { this.play1('misja', .85) || this.win(); }, fail() { this.play1('porazka', .8) || this.bad(); }, clue() { this.play1('trop', 1) || this.ding(); }, siren() { this.play1('syrena', .75); },
-  mute(v) { this.on = !v; if (this.m) this.m.gain.setTargetAtTime(v ? 0 : 1.15, this.a.currentTime, .05); },
+  mute(v) { this.on = !v; if (this.m) this.m.gain.setTargetAtTime(v ? 0 : AU.mic ? .4 : 1.15, /* przy rozmowie głosowej gra jest cichsza, żeby było Cię słychać */ this.a.currentTime, .05); },
   to(p, v, t = .1) { p.setTargetAtTime(v, this.a.currentTime, t); },
   gear(v, max) { const g = [0, .15, .3, .48, .68, .9, 1.5]; const r = v / max; let i = 1; while (r > g[i]) i++; return { g: i, rpm: 900 + 4300 * (i === 1 ? r / g[1] : .38 + .62 * (r - g[i - 1]) / (g[i] - g[i - 1])) }; },
   engine(v, thr, c, o = {}) {

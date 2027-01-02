@@ -762,14 +762,19 @@ Punkt wyjścia, reszta liczb (kod przed jakąkolwiek zmianą):
 
 Etap E01, sprawdzenie licznika: średnie wskazanie licznika różni się od wyniku testu o 0,1–0,2 klatki na sekundę na każdej z 4 tras. Pojedyncze odczyty zgadzają się z osobnym pomiarem w granicy 2 klatek w 89–96% przypadków, największa różnica 3,1. Przełącznik jest w Menu → Ustawienia → „Pokaż licznik”, zaraz po „Jakość obrazu”.
 
-Krok K2, sprawdzenie automatu sztucznymi odczytami klatek na profilu iPhone 14 Plus:
+Krok K2 po scaleniu z `main` (`5548a89`), sprawdzenie automatu sztucznymi odczytami klatek na profilu iPhone 14 Plus:
 
-- zejście przy 25 klatkach: stopnie 1 → 5, obraz 1920×887, 1920×887, 1713×791, 1481×684, 1481×684. Najmniejsza szerokość w całym zejściu: 1481,
+- zejście przy 25 klatkach: stopnie 1 → 5, obraz 1852×856, 1713×791, 1574×727, 1481×684, 1481×684. Najmniejsza szerokość w całym zejściu: 1481,
+- dalej 25 klatek na stopniu 5: gra przechodzi na równe 30 i wraca do 1852×856,
 - powrót przy 60 klatkach: ze stopnia 4 do 1 w trzech krokach po 26 sekund,
 - nieudany powrót (spadek w ciągu 90 sekund): blokada 2 minuty, przy drugim 4 minuty,
-- stary zapis „szybka, stopień 8” i „średnia, stopień 7” startuje jako „średnia”, stopień 1, 1920×887,
-- „Stała jakość” włączona: przez 80 sekund przy 1 klatce na sekundę stopień 1 i 1920×887 bez zmian,
-- kod sprzed K2 dla porównania: zapis na stopniu 7 startuje z 740×342, po 90 sekundach z 60 klatkami ma 926×428.
+- stare zapisy, także z opublikowanej gry („szybka”, „średnia” stopień 7): start jako „średnia”, stopień 1, 1852×856,
+- gra sama zeszła na „szybką”: przy następnym włączeniu próbuje „średniej” na stopniu 5,
+- „Stała jakość”: przełącznik między „Płynność” a „Pokaż licznik”, włącza pełny obraz, zapisuje się,
+- „szybka” przy 16 klatkach i limicie 30: 1157×535, przy 9 klatkach 694×321, najniżej 555×256. Po 63 sekundach z 60 klatkami wraca 1481×684,
+- licznik nie zasłania niczego na 4 rozmiarach ekranu, pieszo i w aucie.
+
+Kod sprzed K2 dla porównania: zapis na stopniu 7 startował z 740×342, po 90 sekundach z 60 klatkami miał 926×428.
 
 Nie sprawdzone: prawdziwy telefon. To jest do zrobienia licznikiem na iPhonie 14 Plus.
 
