@@ -4,8 +4,21 @@ const HD = {
   L: new T.TextureLoader(), c: {}, nil: null, use: 0,
   one() { return this.nil ||= (() => { const t = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); t.needsUpdate = true; return t; })(); },
   // obraz dekoduje się w tle, a na kartę graficzną trafia najwyżej jedna tekstura na klatkę
-  Q: [], tex(k, srgb) { return new Promise(ok => { const t = this.L.load(`img/${k}.webp`, async () => { try { await t.image.decode?.(); } catch { } this.Q.push([t, ok]); }, undefined, () => ok(null)); if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = touch ? 4 : 8; }); },
-  step() { const q = this.Q.shift(); if (!q) return; try { ren.initTexture(q[0]); } catch { } q[1](q[0]); },
+  Q: [], stary(k, srgb) { return new Promise(ok => { const t = this.L.load(`img/${k}.webp`, async () => { try { await t.image.decode?.(); } catch { } this.Q.push([t, ok]); }, undefined, () => ok(null)); if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = touch ? 4 : 8; }); },
+  // zwykły obrazek przeglądarka rozpakowywała dopiero przy wysyłaniu na kartę (ok. 40 ms postoju przy każdej teksturze). Bitmapa rozpakowuje się w tle; najpierw próba, czy przeglądarka umie ją odwrócić
+  OP: { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }, um: null,
+  umie() { return this.um ||= (async () => { try { const c = document.createElement('canvas'); c.width = 1; c.height = 2; const g = c.getContext('2d'); g.fillStyle = '#f00'; g.fillRect(0, 0, 1, 1); g.fillStyle = '#00f'; g.fillRect(0, 1, 1, 1); const b = await createImageBitmap(await new Promise(r => c.toBlob(r)), this.OP); g.clearRect(0, 0, 1, 2); g.drawImage(b, 0, 0); b.close(); const d = g.getImageData(0, 0, 1, 1).data; return d[2] > 200 && d[0] < 50; } catch { return false; } })(); },
+  async tex(k, srgb) {
+    if (!await this.umie()) return this.stary(k, srgb); let b; try { const r = await fetch(`img/${k}.webp`); if (!r.ok) return null; b = await createImageBitmap(await r.blob(), this.OP); } catch { return this.stary(k, srgb); }
+    const t = new T.Texture(b); t.flipY = false; if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = touch ? 4 : 8; t.needsUpdate = true; t.onUpdate = () => { t.onUpdate = null; b.close(); }; return new Promise(ok => this.Q.push([t, ok]));
+  },
+  nk: 0, step() { if (!this.Q.length || touch && ++this.nk % 3) return; const q = this.Q.shift(); try { ren.initTexture(q[0]); } catch { } q[1](q[0]); },
+  // twarze osób z najbliższej misji i scenki wczytane, zanim scenka się zacznie
+  wt: 0, W: new Map(), obsada(m) { if (this.W.has(m)) return this.W.get(m); const S = new Set(); for (const [, c, k] of String(m.run).matchAll(/\bLOOK(C?)\.(\w+)/g)) { let o = (c ? LOOKC : LOOK)[k]; try { if (typeof o === 'function') o = o(); } catch { o = null; } if (o) S.add(LU.who(o)); } if (m.ser === undefined && m.side && WAT.pre) S.add(WAT.pre.av); const L = [...S].filter(Boolean).slice(0, 3); this.W.set(m, L); return L; },
+  zawczasu(dt) {
+    if ((this.wt -= dt) > 0 || !G.on || G.cine || SET.q < 1 || LITE) return; this.wt = .7; const p = G.player, L = []; if (MIS.cur) { for (const q of G.people) if (q.kind === 'npc' && q.av && dist2(q, p) < 28) L.push(q.av); } else { const m = WAT.near(), a = m?.at(); if (a && dist2(a, p) < 60) L.push(...this.obsada(m)); }
+    if (L.length) { if (p.av) this.get(p.av, 1); for (const a of L.slice(0, 3)) this.get(a, 1); }
+  },
   // tekstury twarzy (i ubrania, gdy body) pobierane dopiero, gdy ktoś stoi blisko; zwalniane, gdy danej postaci nie było widać 10 s
   get(id, body) {
     const now = performance.now(), c = this.c[id] ||= { u: {}, t: [] }; c.at = now; const G1 = (n, k, s) => { if (c[n]) return; c[n] = 1; this.tex(k, s).then(t => { if (!t) return; if (this.c[id] !== c) return t.dispose(); c.u[n] = t; c.t.push(t); }); };

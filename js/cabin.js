@@ -75,6 +75,8 @@ void main(){float c=1.;if(w>0.){float s=min(since(vec2(.46,-.04)),since(vec2(-.2
     this.dm.uniforms.L.value = this.wL; this.drops = new T.Mesh(sg, this.dm); gl.add(this.drops); this.wp = [.46, -.2].map(x => { const k = new T.Mesh(this.wpG ||= tr(new T.BoxGeometry(1, .012, .008), .5, 0, 0), CM.inn2); k.position.set(x, -.04, .012); k.scale.x = this.wL; gl.add(k); return k; });
     c.mesh.tilt.add(g); c.mesh.U.uCab.value = 1; c.mesh.paint.side = T.DoubleSide; c.mesh.paint.needsUpdate = true; this.car = c; this.lt = 0; this.st = '';
   },
+  // kabina powstaje, gdy ktoś podchodzi do auta, a nie w chwili wsiadania
+  got: new Set(), blisko() { if (!G.on || this.on || G.cine || G.room || G.player.car) return; const p = G.player; for (const c of G.cars) { if (this.got.has(c.type) || c.gone || Math.abs(c.x - p.x) > 9 || Math.abs(c.z - p.z) > 9) continue; this.got.add(c.type); try { PLN.mokro([this.shape(c.type).inn]); } catch (e) { console.error(e); } return; } },
   drop() { const c = this.car; if (!c) return; c.mesh.tilt.remove(this.g); c.mesh.U.uCab.value = 0; c.mesh.paint.side = T.FrontSide; c.mesh.paint.needsUpdate = true; this.g.traverse(o => { if (o.geometry && ![this.s.inn, this.stG, this.hbG, this.wpG, this.rimG, this.mirG, this.mirS, this.podG].includes(o.geometry)) o.geometry.dispose(); }); this.car = null; this.g = null; },
   /* ---- przełączniki ---- */
   view(n) { SET.view = n ?? (SET.view + 1) % 3; this.ly = this.lp = 0; G.cdd = undefined; SND.sw(); },
@@ -135,3 +137,5 @@ void main(){float c=1.;if(w>0.){float s=min(since(vec2(.46,-.04)),since(vec2(-.2
   // obraz w lusterku wstecznym, rzadziej niż klatki gry
   mirror() { if (!this.g || !SET.mir || !SET.q || (this.mf = (this.mf || 0) + 1) % (SET.q > 1 ? 2 : 4)) return; const c = this.car, m = this.mc, s = this.s; camV.set(0, s.H - .1, CARS[c.type].cab[0] - .3); c.mesh.localToWorld(camV); m.position.copy(camV); m.rotation.set(-.03, c.h, 0, 'YXZ'); const o = c.mesh.visible, a = ren.shadowMap.autoUpdate; c.mesh.visible = false; ren.shadowMap.autoUpdate = false; const w = WX.mesh.visible; WX.mesh.visible = false; ren.setRenderTarget(this.rt); ren.render(scene, m); ren.setRenderTarget(null); c.mesh.visible = o; WX.mesh.visible = w; ren.shadowMap.autoUpdate = a; }
 };
+
+{ const u = ui; ui = function (dt) { u(dt); CAB.blisko(); }; }
